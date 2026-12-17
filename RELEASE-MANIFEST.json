@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "a0837317e456c1fb2a4c83b15b0a9cbfecb16b9e",
+      "commit": "14b4c5152334da7988c0e4b77e6d443925e0e01e",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -153,6 +153,6 @@
   "status": "Development snapshot of each repository's main branch. Not an approved release.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites were not run for this manifest."
+    "The repositories' own test suites do not all pass at these commits. Failing, 2026-12-16: ANIMUS 4 of 306, the host 4 of 66 (12 of 119 with its `oracle` feature), SCRIBE 5 of 141. NEXUS 1 of 163, OMEN 1 of 279, ORACLE 1 of 73. EDICT passes (252). `sdk check` itself passes."
   ]
 }

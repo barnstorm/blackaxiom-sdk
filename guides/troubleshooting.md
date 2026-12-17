@@ -16,8 +16,8 @@ journals say why; do not guess.
 | There is one development for all things, or one too many | a graph is named that should start by a trigger | [narrative](narrative-developments.md), "One development, or one for each thing?" |
 | A beat about *this* thing never happens | `scope: role` and the payload field has a name OMEN does not look at | call it `target` |
 | A precondition is never true, and `validate` is content | a record field that does not exist reads as unknown | `records` in [world-records.json](../schemas/world-records.json) |
-| An actor does each thing once and then nothing | it left a goal for another and cannot go back | [persistent agency](persistent-agency.md), "Two faults" |
-| An actor repeats one action every tick | its need is never lowered | the same |
+| An actor gave up a goal and never takes it up again | the world ended that goal: completed, expired, or cancelled by a command | set it again with `core:set_goal` |
+| An actor repeats one action every tick | its need is never lowered | [persistent agency](persistent-agency.md), "A fault to plan around" |
 | `PRECONDITION_FAILED` for work at a place, though the precondition holds | a place offers that action, and the actor has no place there | `core:take_offer` first |
 | `still applies after ... rounds` | a `stabilization` condition stays true after its effects | keep the tick it was last done, and test it |
 | A run ends too early | `until` counts ticks after tick 1 | one more |

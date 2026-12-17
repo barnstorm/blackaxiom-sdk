@@ -201,7 +201,11 @@
       "recipients": {"payload": "agents.who"}
     }
   ],
-  "goals": [{"id": "goal:live", "label": "Do what this part of the day is for", "wants": {"agent.content": true}, "priority_class": 10, "urgency": 100}],
+  "goals": [
+    {"id": "goal:rest", "label": "Rest at night", "wants": {"agent.content": true}, "only_if": {"clock:village.part": "night"}, "priority_class": 10, "urgency": 100},
+    {"id": "goal:earn", "label": "Work by day", "wants": {"agent.content": true}, "only_if": {"clock:village.part": "day"}, "priority_class": 10, "urgency": 100},
+    {"id": "goal:company", "label": "Be among people in the evening", "wants": {"agent.content": true}, "only_if": {"clock:village.part": "evening"}, "priority_class": 10, "urgency": 100}
+  ],
   "actions": [
     {
       "id": "action:go",
@@ -244,8 +248,8 @@
     }
   ],
   "archetypes": [
-    {"id": "archetype:villager", "label": "Villager", "goals": ["goal:live"], "actions": ["action:go", "action:take", "action:sleep", "action:work", "action:talk"]},
-    {"id": "archetype:loafer", "label": "Loafer", "goals": ["goal:live"], "actions": ["action:go", "action:take", "action:sleep", "action:talk"]}
+    {"id": "archetype:villager", "label": "Villager", "goals": ["goal:rest", "goal:earn", "goal:company"], "actions": ["action:go", "action:take", "action:sleep", "action:work", "action:talk"]},
+    {"id": "archetype:loafer", "label": "Loafer", "goals": ["goal:rest", "goal:company"], "actions": ["action:go", "action:take", "action:sleep", "action:talk"]}
   ],
   "actors": [
     {"id": "agent:ada", "archetype": "archetype:villager", "entity": "individual:ada", "knows": {"clock:village.part": "night"}},

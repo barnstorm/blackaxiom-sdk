@@ -41,13 +41,14 @@ A higher `priority_class` always comes first, even when what it wants is already
 make room for others. Within a class the more useful goal wins. A goal may also grow with a need (`need`, `need_min`; see
 `needs`).
 
-**Two faults to plan around today.** In a session:
+An actor goes back and forth between goals as their `only_if` comes and goes: rest at night, work by day, company in the
+evening, and rest again ([artificial-life](../domain-packs/artificial-life/project.json)). A goal the *world* ended
+(completed, expired, or cancelled by a command that is not the actor's own) is different: the actor does not take it up
+again until the world sets it.
 
-- *A goal an actor has left for another is not taken up again*, until the world sets it anew. An actor that goes back and
-  forth between goals (work, then rest, then work) stops after one round. Use one standing goal and several actions, each
-  with its own condition, as [artificial-life](../domain-packs/artificial-life/project.json) does.
-- *`satisfies` lowers no need when the world carries the action out*, so the actor repeats it every tick. It works when a
-  host carries it out and reports the need satisfied, and in SCRIBE's actors runs. Let a belief say it is done instead.
+**A fault to plan around today.** In a session `satisfies` lowers no need when the world carries the action out, so the
+actor repeats it every tick. It works when a host carries it out and reports the need satisfied, and in SCRIBE's actors
+runs. Let a belief say it is done instead.
 
 A **standing duty** ("deal with every one") is a goal for a belief nothing ever makes true, such as `agent.order_kept`,
 which the action is expected to produce. The actor takes it up again as long as there is a target. When there is none,
