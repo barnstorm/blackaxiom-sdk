@@ -46,9 +46,8 @@ evening, and rest again ([artificial-life](../domain-packs/artificial-life/proje
 (completed, expired, or cancelled by a command that is not the actor's own) is different: the actor does not take it up
 again until the world sets it.
 
-**A fault to plan around today.** In a session `satisfies` lowers no need when the world carries the action out, so the
-actor repeats it every tick. It works when a host carries it out and reports the need satisfied, and in SCRIBE's actors
-runs. Let a belief say it is done instead.
+**`satisfies`** on an action lowers a need when the action has succeeded, once, whoever carried it out: the world, or a
+host that reported it done. Without it nothing lowers the need, and the actor repeats the action every tick.
 
 A **standing duty** ("deal with every one") is a goal for a belief nothing ever makes true, such as `agent.order_kept`,
 which the action is expected to produce. The actor takes it up again as long as there is a target. When there is none,
@@ -78,8 +77,9 @@ again. Do not check the world's rules in advance on the actor's behalf: being wr
 ## What actors know at the start
 
 Either `knows`, for each actor, or `"perceive_setup": true` in the project: then each perceives the world's setup through
-the same perception rules, as far as it may see it. A Rust host must then call `Session::perceive_setup` after opening.
-Godot has no such call yet.
+the same perception rules, as far as it may see it. The host must then call `perceive_setup` after opening and before the
+first tick: the Godot template does when the export says so, a Rust host calls `Session::perceive_setup` itself. Forget it
+and the actors know of nothing that was there before them, and nothing says why.
 
 ## Telling
 

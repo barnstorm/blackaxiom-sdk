@@ -462,8 +462,10 @@
         "properties": {
           "activation_triggers": {},
           "allow_partial_binding_search": {},
+          "arc_policies": {},
           "arcs": {},
           "completion_condition": {},
+          "constraint_fallback": {},
           "constraints": {},
           "default_policy": {},
           "edges": {},
@@ -475,6 +477,7 @@
           "obligations": {},
           "outcome_groups": {},
           "roles": {},
+          "suspension_policy": {},
           "version": {}
         },
         "type": "object"
@@ -1064,20 +1067,34 @@
           "^x_": {}
         },
         "properties": {
+          "authority_scope": {},
+          "cancellation_effects": {},
           "command": {},
+          "costs": {},
+          "duration_ticks": {},
           "effects": {},
+          "execution_mode": {},
           "expected_benefit": {},
           "expected_risk": {},
+          "failure_effects": {},
           "goal_contribution": {},
           "id": {},
           "inputs": {},
+          "interruption_effects": {},
+          "interruption_policy": {},
           "label": {},
           "note": {},
+          "on_rival": {},
+          "outcomes": {},
+          "parameter_types": {},
           "parameters": {},
           "precondition": {},
           "preference": {},
           "required_capabilities": {},
+          "requires_authority": {},
+          "reservations": {},
           "resource_cost": {},
+          "targets": {},
           "time_cost": {}
         },
         "type": "object"

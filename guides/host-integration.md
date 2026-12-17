@@ -13,7 +13,7 @@ not write a loop that steps them one by one: you would lose the ordering, the au
 | You want to | Rust (`blackaxiom_host::Session`) | Godot (`BlackAxiomSession`) |
 |---|---|---|
 | open an export | `Session::open`, then `Session::set_action_route` with `"performs"` | `open`, `set_action_route` |
-| let actors know how things are at the start | `Session::perceive_setup` | not bound: give actors `knows` |
+| let actors know how things are at the start | `Session::perceive_setup`, before the first tick | `perceive_setup`, before the first `step` |
 | advance one tick | `Session::step_tick` | `step` |
 | have something done | `Session::submit` | `submit` |
 | ask what is true | `Session::query` | `query` |

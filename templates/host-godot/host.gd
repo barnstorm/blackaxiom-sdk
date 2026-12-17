@@ -23,6 +23,10 @@ func start(export_dir: String, world_id: String, graphs: Array = [], own_world: 
 	session = BlackAxiomSession.new()
 	if not _ok(session.open(export_dir, world_id, world_seed, own_world, graphs)):
 		return false
+	# The export says whether the actors perceive how things are at the start. Only before the first step.
+	var bindings = JSON.parse_string(FileAccess.get_file_as_string(export_dir.path_join(world_id + ".actorbindings.json")))
+	if bindings is Dictionary and bindings.get("perceive_setup", false) and not _ok(session.perceive_setup()):
+		return false
 	# Send each actor's action to the world as the world action its definition names in `performs`.
 	if not _ok(session.set_action_route("performs")):
 		return false

@@ -68,8 +68,8 @@ Missing or limited, and where:
 - **Not in the engine (ANIMUS):** two things learned in one tick about the same fact of the same person: the first one
   stays. The thief who steals and leaves within one hour is remembered where he stole.
 - **In this content:** a belief holds one value, so of two thefts by one thief the witness remembers the later.
-- **Host:** the project relies on `perceive_setup` (who is a guard, which places exist). The SDK says Godot does not
-  bind it; there, give the actors the same facts in `knows`.
+- **Host:** the project relies on `perceive_setup` (who is a guard, which places exist), so the host must call it before
+  the first tick.
 - **Host:** do not start `market:theft_followup` by name. Its trigger starts it, once for each theft; naming it as well
   starts a second one.
 

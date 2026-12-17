@@ -3,7 +3,8 @@
   "status": "Development snapshot of each repository's main branch. Not an approved release.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites do not all pass at these commits. Failing, 2026-12-16: ANIMUS 4 of 306, the host 4 of 66 (12 of 119 with its `oracle` feature), SCRIBE 5 of 141. NEXUS 1 of 163, OMEN 1 of 279, ORACLE 1 of 73. EDICT passes (252). `sdk check` itself passes."
+    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-16: NEXUS 165, EDICT 252, ANIMUS 307, OMEN 280, ORACLE 73, the host 70 (123 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
+    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them."
   ],
   "open": [
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",

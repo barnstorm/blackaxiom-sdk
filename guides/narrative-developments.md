@@ -15,7 +15,9 @@ Working content: [project-narrative](../templates/project-narrative/project.json
 | "when X has happened, ..." | a node whose `eligibility` is `{"op": "event_occurred", "event_type": "..."}` |
 | "... and it is now that kind of situation" | the node's outcome, or the effect `establish_assertion` |
 | "somebody must do Y", "within 5 days" | an obligation: `open_on` a node, `deadline_ticks`, `deadline_disposition` |
-| "only after Z" | an edge of kind `requires` |
+| "... or until that stops being true by itself" | the obligation's `resolution_conditions`: it closes without a beat |
+| "only after Z" | an edge of kind `requires`; with `binding_correlation` when both can happen more than once |
+| "if it cannot go as planned, then..." | `policy: scripted` with an `alternate_disposition` that names another outcome |
 | "the same person who..." | a role, bound once and used by several nodes |
 | "then the world should..." | the effect `request_world_action`. The world may refuse. |
 | "then show, play, ask the player..." | the effect `request_host_task`, with the task in `host_actions` |
@@ -25,7 +27,8 @@ Every operator and effect with its keys: [schemas/narrative-language.json](../sc
 of nodes, roles, edges and obligations: `graph_parts` in
 [schemas/project-sections.json](../schemas/project-sections.json). OMEN refuses a key it does not know.
 
-A node's `kind` says what it may ask for, and `validate` refuses the rest (`POLICY_VIOLATION`):
+A node's `kind` says what it may ask for when it starts, and `validate` refuses the rest (`POLICY_VIOLATION`). The outcome
+of a node that asked for something may ask for whatever follows from it:
 
 | `kind` | It may request |
 |---|---|

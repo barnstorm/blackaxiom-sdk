@@ -73,11 +73,17 @@
         "id",
         "label",
         "note",
+        "scope",
         "target_node",
+        "target_arc",
+        "evaluation_phase",
         "condition",
+        "severity",
         "hard",
         "soft_penalty",
-        "reason_code"
+        "reason_code",
+        "expires_at_tick",
+        "expiry"
       ],
       "nested": {}
     },
@@ -92,9 +98,17 @@
         "kind",
         "token",
         "status",
-        "urgency_delta"
+        "urgency_delta",
+        "instance_scope",
+        "binding_correlation"
       ],
-      "nested": {}
+      "nested": {
+        "binding_correlation": [
+          "kind",
+          "roles",
+          "ordinal"
+        ]
+      }
     },
     "nodes": {
       "keys": [
@@ -118,7 +132,9 @@
         "invalidation",
         "start_effects",
         "outcomes",
-        "late_result_policy"
+        "late_result_policy",
+        "suspension_policy",
+        "alternate_disposition"
       ],
       "nested": {
         "failure_policy": [
@@ -160,7 +176,9 @@
         "closure_required",
         "escalation",
         "deadline_disposition",
-        "priority"
+        "priority",
+        "disposition_states",
+        "resolution_conditions"
       ],
       "nested": {
         "deadline_disposition": [
@@ -173,6 +191,11 @@
           "urgency_delta",
           "target_node",
           "activate_gate"
+        ],
+        "resolution_conditions": [
+          "disposition",
+          "status",
+          "when"
         ]
       }
     },
@@ -183,7 +206,11 @@
         "note",
         "min_count",
         "max_count",
-        "members"
+        "members",
+        "resolution_scope",
+        "deadline_ticks",
+        "evaluation_boundary",
+        "fallback"
       ],
       "nested": {
         "members": [
@@ -522,7 +549,21 @@
         "preference",
         "resource_cost",
         "expected_risk",
-        "time_cost"
+        "time_cost",
+        "execution_mode",
+        "duration_ticks",
+        "reservations",
+        "costs",
+        "interruption_policy",
+        "interruption_effects",
+        "cancellation_effects",
+        "failure_effects",
+        "parameter_types",
+        "targets",
+        "requires_authority",
+        "authority_scope",
+        "outcomes",
+        "on_rival"
       ],
       "read_by": "world: the actions an actor's intent may name (EDICT 14.2)",
       "section": "world_actions"
@@ -604,7 +645,10 @@
         "constraints",
         "obligations",
         "outcome_groups",
-        "late_result_policy"
+        "late_result_policy",
+        "arc_policies",
+        "constraint_fallback",
+        "suspension_policy"
       ],
       "read_by": "narrative: OMEN progressions",
       "section": "graphs"

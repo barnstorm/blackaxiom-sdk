@@ -34,6 +34,7 @@ fn open(dir: &str) -> Outcome<Session> {
     // `None`: EDICT fills the world slot. `Some(Box::new(world))`, with a type that implements `HostWorld`, puts your
     // own world there instead.
     let mut s = Session::open(dir, WORLD_ID, 1, None, &graphs).map_err(|e| e.message)?;
+    // For a project that has `perceive_setup`, here and not after the first tick: s.perceive_setup()
     // Send each actor's action to the world as the world action its definition names in `performs`.
     s.set_action_route("performs").map_err(|e| e.message)?;
     // Only for a project whose decision profiles name this provider.

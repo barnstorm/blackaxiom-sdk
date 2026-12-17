@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "14b4c5152334da7988c0e4b77e6d443925e0e01e",
+      "commit": "f703950d9d08ea4b0f9db070e831a4ef9e990698",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -98,7 +98,7 @@
     },
     "blackaxiom-godot": {
       "access": "private",
-      "commit": "4a5bf191b85f8b4625ada14f7e6795c2e43f5d8c",
+      "commit": "edbdb82e92b0c7a549165c68d775aa3cab2a5e42",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot.git",
@@ -106,7 +106,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "6c0e9bba1ac7404d8db1a2d1968745f45cf8ce9c",
+      "commit": "ef1e27984edb762dc0ceb7c47b8a4f1972399e65",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host.git",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "7a301a9ca9c2f6e56d4457ee4b39d24e2a4ace46",
+      "commit": "8e32f16f7d80c9b2e993eb0a76417912a98c27c3",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -122,7 +122,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "d7a53c0e376524904ecf6ab08f786eb68b995e25",
+      "commit": "a6a2fa86777b8cd4049f9b3c53f5a459c7464268",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -130,7 +130,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "ba1d717b887fc8f4915912169b4c4ea474cf1fcc",
+      "commit": "c148543f69b243c7e34207ae2de0ef50a9d9afbb",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
@@ -138,7 +138,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "911270bbfbbcaf825d5da8a35659408141ccf7a5",
+      "commit": "2455fb1f3e00418e65208fa43a41e8cde6068401",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -153,6 +153,7 @@
   "status": "Development snapshot of each repository's main branch. Not an approved release.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites do not all pass at these commits. Failing, 2026-12-16: ANIMUS 4 of 306, the host 4 of 66 (12 of 119 with its `oracle` feature), SCRIBE 5 of 141. NEXUS 1 of 163, OMEN 1 of 279, ORACLE 1 of 73. EDICT passes (252). `sdk check` itself passes."
+    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-16: NEXUS 165, EDICT 252, ANIMUS 307, OMEN 280, ORACLE 73, the host 70 (123 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
+    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them."
   ]
 }
