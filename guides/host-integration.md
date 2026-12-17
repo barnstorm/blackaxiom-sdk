@@ -89,6 +89,8 @@ everyone in the place they are in. A tick runs on the thread that calls it.
 | 100, all in one place | 12 ms | 90 ms |
 | 400, all in one place | 60 ms | 1.4 s |
 
+- **Godot adds about a third.** Each step's report becomes Godot values: the 100 actors in places of ten take 16 ms there,
+  and 40 ms in the busiest ticks.
 - **Build with `--release` to play or to measure.** A debug build takes four times as long.
 - **A crowd costs its square.** Everyone in a place perceives what everyone there does. Use more and smaller places
   before you cut the number of actors.
