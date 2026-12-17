@@ -32,7 +32,7 @@ pub fn sections() -> Value {
         .iter()
         .filter_map(|p| schema::graph_part_keys(p).map(|(keys, nested)| (*p, keys, nested)))
         .map(|(p, keys, nested)| {
-            let nested = Value::Map(nested.into_iter().map(|(k, v)| (k.to_string(), strings(v))).collect());
+            let nested = Value::Map(nested.into_iter().map(|(k, v)| (k.into(), strings(v))).collect());
             (p, Value::map([("keys", strings(keys)), ("nested", nested)]))
         });
     Value::map([
@@ -53,7 +53,7 @@ pub fn json_schema() -> Value {
     let object = |keys: Vec<&str>| {
         Value::map([
             ("type", "object".into()),
-            ("properties", Value::Map(keys.into_iter().map(|k| (k.to_string(), any())).collect())),
+            ("properties", Value::Map(keys.into_iter().map(|k| (k.into(), any())).collect())),
             ("patternProperties", extension()),
             ("additionalProperties", false.into()),
         ])
@@ -94,7 +94,7 @@ pub fn vocabulary() -> Value {
         for s in v.symbols() {
             kinds.entry(s.kind.as_str().to_string()).or_default().push(s.id.as_str().into());
         }
-        Value::Map(kinds.into_iter().map(|(k, v)| (k, Value::List(v))).collect())
+        Value::Map(kinds.into_iter().map(|(k, v)| (k.into(), Value::List(v))).collect())
     };
     Value::map([
         ("nexus", one(nexus::vocabulary::builtin_vocabulary())),
@@ -118,10 +118,10 @@ pub fn narrative_language() -> Value {
                 continue;
             }
             let keys = rest.split(']').next().unwrap_or("").split('"').skip(1).step_by(2).filter(|k| *k != skip).map(Value::from).collect();
-            found.insert(name, Value::List(keys));
+            found.insert(name.into(), Value::List(keys));
         }
         assert!(found.len() > 5, "OMEN's loader no longer names the keys of a {what} where this looks");
-        Value::Map(found)
+        Value::Map(found.into())
     };
     Value::map([("conditions", read("cond", "op")), ("effects", read("effect", "type"))])
 }
@@ -144,15 +144,15 @@ pub fn world_records() -> Value {
         let page = session.query("world", &q).ok();
         let first = page.as_ref().and_then(|p| p.get("items")).and_then(Value::as_list).and_then(|l| l.first()).and_then(Value::as_map);
         if let (Some(c), Some(m)) = (c.as_str(), first) {
-            records.insert(c.to_string(), Value::List(m.keys().map(|k| k.as_str().into()).collect()));
+            records.insert(c.into(), Value::List(m.keys().map(|k| k.as_str().into()).collect()));
         }
     }
     assert!(records.contains_key("individuals") && records.contains_key("memberships"), "the world no longer shows its records here");
     use edict::schema::{CORE_EVENTS, GENERAL_EVENTS, SOCIETY_EVENTS};
     let events = CORE_EVENTS.iter().chain(SOCIETY_EVENTS).chain(GENERAL_EVENTS).map(|e| {
-        (e.event_type.to_string(), Value::Map(e.fields.iter().map(|(n, k)| (n.to_string(), Value::from(*k))).collect()))
+        (e.event_type.into(), Value::Map(e.fields.iter().map(|(n, k)| (n.into(), Value::from(*k))).collect()))
     });
-    Value::map([("records", Value::Map(records)), ("events", Value::Map(events.collect()))])
+    Value::map([("records", Value::Map(records.into())), ("events", Value::Map(events.collect()))])
 }
 
 /// Every generated file: its name under `schemas/` and its content.

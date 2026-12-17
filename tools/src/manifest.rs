@@ -30,7 +30,7 @@ pub fn build(workspace: &Path, held: Option<&Value>) -> Value {
         m.insert("remote".into(), git(&dir, &["remote", "get-url", "origin"]).as_str().into());
         m.insert("commit".into(), git(&dir, &["rev-parse", "HEAD"]).as_str().into());
         m.insert("version".into(), crate_version(&dir).as_str().into());
-        repos.insert(name.clone(), Value::Map(m));
+        repos.insert(name.clone(), Value::Map(m.into()));
     }
     let format = |name: &str, version: i64| Value::map([("format", name.into()), ("version", version.into())]);
     let formats = vec![
@@ -57,7 +57,7 @@ pub fn build(workspace: &Path, held: Option<&Value>) -> Value {
         ("verified", notes.get("verified").cloned().unwrap()),
         ("open", notes.get("open").cloned().unwrap()),
         ("not_part_of_the_sdk", notes.get("not_part_of_the_sdk").cloned().unwrap()),
-        ("repositories", Value::Map(repos)),
+        ("repositories", Value::Map(repos.into())),
         ("protocol", format!("{}.{}", p.major, p.minor).as_str().into()),
         ("formats", Value::List(formats)),
         (
