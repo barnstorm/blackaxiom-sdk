@@ -1,0 +1,31 @@
+{
+  "format": "scribe.design", "format_version": 1,
+  "source": {"title": "Logistics pack", "ref": "blackaxiom-sdk/domain-packs/logistics"},
+  "namespace": "logistics",
+  "units": [{"name": "parcels", "label": "Parcels"}],
+  "nouns": [{"name": "depot", "label": "Depot", "holds_resources": true}, {"name": "vehicle", "label": "Vehicle"}],
+  "facts": [{"name": "short", "of": "depot", "type": "bool"}, {"name": "serviceable", "of": "vehicle", "type": "bool"}],
+  "resources": [{"name": "parcel", "label": "Parcel", "unit": "parcels"}],
+  "places": [
+    {"name": "north", "noun": "depot", "facts": {"short": true}, "holds": {"parcel": 2}},
+    {"name": "van", "noun": "vehicle", "facts": {"serviceable": false}}],
+  "events": [
+    {"name": "replenished", "label": "A depot was replenished", "fields": ["target"]},
+    {"name": "repaired", "label": "A vehicle was repaired", "fields": ["target"]}],
+  "actions": [
+    {"name": "replenish", "label": "Replenish a depot", "event": "replenished", "target": "depot", "requires": {"short": true}, "sets": {"short": false}, "by": ["dispatcher"]},
+    {"name": "repair", "label": "Repair a vehicle", "event": "repaired", "target": "vehicle", "requires": {"serviceable": false}, "sets": {"serviceable": true}, "by": ["mechanic"]}],
+  "actors": [
+    {"name": "dispatch", "is": "north", "archetype": "dispatcher", "believes": {"north.short": true}},
+    {"name": "workshop", "is": "van", "archetype": "mechanic", "believes": {"van.serviceable": false}}],
+  "goals": [
+    {"name": "keep_supplied", "label": "Keep the north depot supplied", "for": "dispatcher", "wants": {"north.short": false}, "urgency": 200},
+    {"name": "keep_running", "label": "Keep the van running", "for": "mechanic", "wants": {"van.serviceable": true}, "urgency": 100}],
+  "developments": [
+    {"name": "recovery", "label": "The north route recovers",
+     "roles": [{"name": "depot_role", "noun": "depot", "is": "north"}],
+     "obligations": [{"name": "supply_due", "opened_by": "van_back", "dispositions": ["supplied"], "deadline_ticks": 10}],
+     "steps": [
+       {"name": "van_back", "label": "The van is back", "when": {"event": "repaired"}, "outcome": "back"},
+       {"name": "supplied", "label": "The depot is supplied", "when": {"event": "replenished"}, "with": ["depot_role"], "outcome": "supplied", "disposes": {"obligation": "supply_due", "as": "supplied"}}]}]
+}

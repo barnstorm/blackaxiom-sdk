@@ -1,0 +1,702 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "survival:needs",
+    "version": "0.1.0",
+    "label": "Eating, cold, weather, and sites that run out",
+    "world_id": "survival",
+    "seed": 1,
+    "profile": "persistent_society"
+  },
+  "modules": {"world": true, "actors": false, "narrative": true},
+  "resources": [
+    {"id": "survival:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false},
+    {"id": "survival:fuel", "label": "Fuel", "unit": "unit", "precision": 1, "allow_debt": false}
+  ],
+  "entity_types": [
+    {
+      "id": "survival:settlement",
+      "label": "Settlement",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "weather", "type": "string", "label": "clear, storm or frost"},
+        {"key": "sky", "type": "int", "label": "Bookkeeping: the day's draw, 0 to 99"},
+        {"key": "drawn_on", "type": "int", "label": "Bookkeeping: when the weather last turned"}
+      ]
+    },
+    {
+      "id": "survival:household",
+      "label": "Household",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "home", "type": "string", "label": "The settlement it lives in"},
+        {"key": "size", "type": "int", "label": "How many live in it"},
+        {"key": "hungry_days", "type": "int", "label": "Days in a row without enough food"},
+        {"key": "cold_days", "type": "int", "label": "Days in a row of frost without fuel"},
+        {"key": "ate_on", "type": "int", "label": "Bookkeeping: when it last ate"},
+        {"key": "warmed_on", "type": "int", "label": "Bookkeeping: when it last needed a fire"}
+      ]
+    },
+    {
+      "id": "survival:site",
+      "label": "Site",
+      "holds_resources": false,
+      "attributes": [
+        {"key": "gives", "type": "string", "label": "food or fuel"},
+        {"key": "where", "type": "string", "label": "The settlement whose weather it has"},
+        {"key": "left", "type": "int", "label": "What is left to take"},
+        {"key": "most", "type": "int", "label": "What it can hold"},
+        {"key": "regrows", "type": "int", "label": "What comes back in a day"},
+        {"key": "yields", "type": "int", "label": "What one trip brings"},
+        {"key": "grew_on", "type": "int", "label": "Bookkeeping: when it last grew"}
+      ]
+    }
+  ],
+  "event_types": [
+    {"id": "survival:hungry", "label": "A household went without enough food", "fields": [{"name": "target", "kind": "entity"}, {"name": "days", "kind": "integer"}]},
+    {"id": "survival:fed", "label": "A household that was hungry ate its fill", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "survival:cold", "label": "A household had no fuel in the frost", "fields": [{"name": "target", "kind": "entity"}, {"name": "days", "kind": "integer"}]},
+    {"id": "survival:worked_out", "label": "A site has nothing left", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "survival:gather_food", "label": "Food was gathered", "fields": [{"name": "target", "kind": "entity"}, {"name": "household", "kind": "entity"}]},
+    {"id": "survival:gather_fuel", "label": "Fuel was gathered", "fields": [{"name": "target", "kind": "entity"}, {"name": "household", "kind": "entity"}]}
+  ],
+  "host_actions": [{"id": "survival:ask_for_help", "label": "A household has been hungry too long: show it, or send help"}],
+  "world_actions": [
+    {
+      "id": "survival:gather_food",
+      "label": "Gather food at a site",
+      "command": "core:emit",
+      "inputs": ["target", "household"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]},
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "gives"}}, "food"]},
+          {
+            "op": "ne",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "where"}}, ""]}, "key": "weather"}}, "clear"]
+              },
+              "storm"
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "target"},
+            "key": "left",
+            "value": {"op": "sub", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]}
+          }
+        },
+        {
+          "type": "core:produce",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "household"}]},
+            "resource": "survival:food",
+            "quantity": {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "survival:gather_fuel",
+      "label": "Gather fuel at a site",
+      "command": "core:emit",
+      "inputs": ["target", "household"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]},
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "gives"}}, "fuel"]},
+          {
+            "op": "ne",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "where"}}, ""]}, "key": "weather"}}, "clear"]
+              },
+              "storm"
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "target"},
+            "key": "left",
+            "value": {"op": "sub", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]}
+          }
+        },
+        {
+          "type": "core:produce",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "household"}]},
+            "resource": "survival:fuel",
+            "quantity": {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}
+          }
+        }
+      ]
+    }
+  ],
+  "stabilization": [
+    {
+      "id": "survival:sky",
+      "label": "The weather turns every day",
+      "boundary": "tick",
+      "group": 2,
+      "entity_type": "survival:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+          {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "drawn_on"}}, 0]}, {"event_field": "$tick"}]}
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "sky", "value": {"rand": {"stream": "survival.weather", "bound": 100}}}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "drawn_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:storm",
+      "label": "Storm",
+      "boundary": "tick",
+      "group": 3,
+      "entity_type": "survival:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sky"}}, 100]}, 10]},
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "weather"}}, ""]}, "storm"]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "weather", "value": "storm"}}],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:frost",
+      "label": "Frost",
+      "boundary": "tick",
+      "group": 3,
+      "entity_type": "survival:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sky"}}, 100]}, 10]},
+          {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sky"}}, 100]}, 25]},
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "weather"}}, ""]}, "frost"]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "weather", "value": "frost"}}],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:clear",
+      "label": "Clear weather",
+      "boundary": "tick",
+      "group": 3,
+      "entity_type": "survival:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sky"}}, 100]}, 10]},
+          {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sky"}}, 100]}, 25]},
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "weather"}}, ""]}, "clear"]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "weather", "value": "clear"}}],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:regrow",
+      "label": "What was taken grows back, up to the most",
+      "boundary": "tick",
+      "group": 8,
+      "entity_type": "survival:site",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "grew_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "lt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "left"}}, {"attr": {"entity": {"event_field": "entity"}, "key": "most"}}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "left",
+            "value": {
+              "op": "min",
+              "args": [
+                {"attr": {"entity": {"event_field": "entity"}, "key": "most"}},
+                {
+                  "op": "add",
+                  "args": [
+                    {"attr": {"entity": {"event_field": "entity"}, "key": "left"}},
+                    {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "regrows"}}, 0]}
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "grew_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:eats",
+      "label": "A household with enough food eats",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "ge",
+                "args": [
+                  {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}},
+                  {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}
+                ]
+              },
+              {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 0]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:consume",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "survival:food",
+            "quantity": {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:eats_again",
+      "label": "One that was hungry is fed",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "ge",
+                "args": [
+                  {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}},
+                  {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}
+                ]
+              },
+              {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 0]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:consume",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "survival:food",
+            "quantity": {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "hungry_days", "value": 0}},
+        {"type": "core:emit", "args": {"event_type": "survival:fed", "payload": {"map": {"target": {"event_field": "entity"}}}}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:eats_little",
+      "label": "One with too little eats what there is, and is hungry",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}}, 0]},
+              {
+                "op": "lt",
+                "args": [
+                  {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}},
+                  {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:consume",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "survival:food",
+            "quantity": {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}}
+          }
+        },
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "hungry_days",
+            "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+          }
+        },
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "survival:hungry",
+            "payload": {
+              "map": {
+                "target": {"event_field": "entity"},
+                "days": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+              }
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:eats_nothing",
+      "label": "One with nothing is hungry",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:food"}}, 0]},
+              {"op": "gt", "args": [{"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "size"}}, 1]}, 1]}, 0]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "hungry_days",
+            "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+          }
+        },
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "survival:hungry",
+            "payload": {
+              "map": {
+                "target": {"event_field": "entity"},
+                "days": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+              }
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:burns",
+      "label": "In the frost a household burns fuel",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "warmed_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "home"}}, ""]}, "key": "weather"}}, "clear"]
+              },
+              "frost"
+            ]
+          },
+          {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:fuel"}}, 0]}
+        ]
+      },
+      "effects": [
+        {"type": "core:consume", "args": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:fuel", "quantity": 1}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "cold_days", "value": 0}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "warmed_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "survival:freezes",
+      "label": "Without fuel it is cold",
+      "boundary": "tick",
+      "group": 30,
+      "entity_type": "survival:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "warmed_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "home"}}, ""]}, "key": "weather"}}, "clear"]
+              },
+              "frost"
+            ]
+          },
+          {"op": "eq", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "survival:fuel"}}, 0]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "cold_days",
+            "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "cold_days"}}, 0]}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "warmed_on", "value": {"event_field": "$tick"}}},
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "survival:cold",
+            "payload": {
+              "map": {
+                "target": {"event_field": "entity"},
+                "days": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "cold_days"}}, 0]}, 1]}
+              }
+            }
+          }
+        }
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "rules": [
+    {
+      "id": "survival:no_food_left",
+      "label": "A site with less left than one trip brings is worked out",
+      "trigger": "survival:gather_food",
+      "priority": 100,
+      "condition": {"op": "lt", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]},
+      "effects": [{"type": "core:emit", "args": {"event_type": "survival:worked_out", "payload": {"map": {"target": {"event_field": "target"}}}}}]
+    },
+    {
+      "id": "survival:no_fuel_left",
+      "label": "A site with less left than one trip brings is worked out",
+      "trigger": "survival:gather_fuel",
+      "priority": 100,
+      "condition": {"op": "lt", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "left"}}, {"attr": {"entity": {"event_field": "target"}, "key": "yields"}}]},
+      "effects": [{"type": "core:emit", "args": {"event_type": "survival:worked_out", "payload": {"map": {"target": {"event_field": "target"}}}}}]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "survival:hardship",
+      "label": "A hungry household is fed in time, or help is asked for",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "survival:hardship_on", "event_type": "survival:hungry", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "survival:who",
+          "label": "A hungry household is fed in time, or help is asked for",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "survival:household"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "survival:hardship_fed", "outcome": "fed"}, {"op": "outcome_is", "node": "survival:hardship_help_asked", "outcome": "help_asked"}]
+      },
+      "nodes": [
+        {
+          "id": "survival:hardship_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["survival:who"],
+          "eligibility": {"op": "event_matched", "event_type": "survival:hungry", "scope": "role", "role": "survival:who"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "survival:hardship_fed",
+          "label": "Fed",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["survival:who"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "survival:fed", "scope": "role", "role": "survival:who"}]},
+              {"op": "obligation_is", "obligation": "survival:hardship_due", "status": "open"}
+            ]
+          },
+          "outcomes": [{"id": "fed", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "survival:hardship_due", "disposition": "fed", "status": "fulfilled"}]}]
+        },
+        {
+          "id": "survival:hardship_help_asked",
+          "label": "Help asked",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["survival:who"],
+          "eligibility": {"op": "obligation_is", "obligation": "survival:hardship_due", "status": "broken"},
+          "kind": "host_task",
+          "start_effects": [{"type": "request_host_task", "task": "survival:ask_for_help", "parameters": {}}],
+          "outcomes": [{"id": "help_asked", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "survival:hardship_then", "kind": "requires", "source": "survival:hardship_opened", "source_outcome": "opened", "target": "survival:hardship_fed"}],
+      "obligations": [
+        {
+          "id": "survival:hardship_due",
+          "label": "A hungry household is fed in time, or help is asked for",
+          "open_on": "survival:hardship_opened",
+          "deadline_ticks": 72,
+          "closure_required": true,
+          "permitted_dispositions": ["fed", "help_asked"],
+          "deadline_disposition": {"disposition": "help_asked", "status": "broken"}
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {"id": "settlement:hill", "type": "survival:settlement", "label": "A settlement", "attrs": {}},
+    {"id": "household:a", "type": "survival:household", "label": "A", "attrs": {"home": "settlement:hill", "size": 2}, "balances": {"survival:food": 3}},
+    {"id": "household:b", "type": "survival:household", "label": "B", "attrs": {"home": "settlement:hill", "size": 1}},
+    {"id": "household:c", "type": "survival:household", "label": "C", "attrs": {"home": "settlement:hill", "size": 1}, "balances": {"survival:food": 50}},
+    {
+      "id": "site:berries",
+      "type": "survival:site",
+      "label": "Berries",
+      "attrs": {"gives": "food", "where": "settlement:hill", "left": 5, "most": 6, "regrows": 1, "yields": 4}
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:hunger",
+      "label": "A storm stops the first trip; one household is fed in time, one is not, one never hungers",
+      "until": 130,
+      "graphs": [],
+      "steps": [
+        {"tick": 50, "command": "survival:gather_food", "params": {"target": "site:berries", "household": "household:a"}},
+        {"tick": 75, "command": "survival:gather_food", "params": {"target": "site:berries", "household": "household:a"}},
+        {"tick": 75, "command": "survival:gather_food", "params": {"target": "site:berries", "household": "household:b"}},
+        {"tick": 75, "command": "survival:gather_fuel", "params": {"target": "site:berries", "household": "household:b"}}
+      ],
+      "expect": [
+        {"id": "n_survival_gather_food", "label": "survival:gather_food", "kind": "event_count", "event_type": "survival:gather_food", "min": 1, "max": 1},
+        {"id": "n_survival_gather_fuel", "label": "survival:gather_fuel", "kind": "event_count", "event_type": "survival:gather_fuel", "min": 0, "max": 0},
+        {"id": "n_survival_worked_out", "label": "survival:worked_out", "kind": "event_count", "event_type": "survival:worked_out", "min": 1, "max": 1},
+        {"id": "n_survival_fed", "label": "survival:fed", "kind": "event_count", "event_type": "survival:fed", "min": 1, "max": 1},
+        {"id": "household_c_common_food", "label": "household:c: survival:food", "kind": "balance", "entity": "household:c", "resource": "survival:food", "equals": 45},
+        {
+          "id": "survival_hardship_fed.fed",
+          "label": "survival:hardship_fed: fed",
+          "kind": "occurrence_count",
+          "node": "survival:hardship_fed",
+          "outcome": "fed",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "survival_hardship_help_asked.help_asked",
+          "label": "survival:hardship_help_asked: help_asked",
+          "kind": "occurrence_count",
+          "node": "survival:hardship_help_asked",
+          "outcome": "help_asked",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "host": {"requests": "complete"}
+    }
+  ]
+}

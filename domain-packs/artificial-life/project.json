@@ -1,0 +1,289 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "life:village",
+    "version": "0.1.0",
+    "label": "People who tire, work and want company, who know what places offer and go there",
+    "world_id": "life",
+    "seed": 1,
+    "profile": "persistent_society"
+  },
+  "modules": {"world": true, "actors": true, "narrative": false},
+  "predicates": [
+    {"id": "part", "label": "Part of the day", "type": "string"},
+    {"id": "is_place", "label": "Is somewhere one can go", "type": "bool"},
+    {"id": "holds", "label": "Has a place in this", "type": "entity"},
+    {"id": "content", "label": "Has done what this part of the day is for", "type": "bool"}
+  ],
+  "society": [
+    {"id": "setup:cottage", "command": "core:create_place", "params": {"id": "place:cottage", "name": "The cottage"}},
+    {"id": "setup:field", "command": "core:create_place", "params": {"id": "place:field", "name": "The field"}},
+    {"id": "setup:inn", "command": "core:create_place", "params": {"id": "place:inn", "name": "The inn"}},
+    {"id": "setup:path1", "command": "core:link_places", "params": {"from": "place:cottage", "to": "place:field", "bidirectional": true}},
+    {"id": "setup:path2", "command": "core:link_places", "params": {"from": "place:cottage", "to": "place:inn", "bidirectional": true}},
+    {"id": "setup:path3", "command": "core:link_places", "params": {"from": "place:field", "to": "place:inn", "bidirectional": true}},
+    {"id": "setup:ada", "command": "core:create_individual", "params": {"id": "individual:ada", "display_name": "Ada", "place": "place:cottage"}},
+    {"id": "setup:ben", "command": "core:create_individual", "params": {"id": "individual:ben", "display_name": "Ben", "place": "place:inn"}}
+  ],
+  "offers": [
+    {"id": "offer:bed", "label": "A bed", "place": "place:cottage", "action": "life:sleep", "capacity": 4},
+    {"id": "offer:work", "label": "Work in the field", "place": "place:field", "action": "life:work", "capacity": 4},
+    {"id": "offer:table", "label": "A table at the inn", "place": "place:inn", "action": "life:talk", "capacity": 4}
+  ],
+  "event_types": [
+    {"id": "life:sleep", "label": "Someone slept", "fields": [{"name": "who", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "life:work", "label": "Someone did a day's work", "fields": [{"name": "who", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "life:talk", "label": "Someone spent time in company", "fields": [{"name": "who", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "life:day_turned", "label": "Another part of the day began", "fields": [{"name": "part", "kind": "string"}]}
+  ],
+  "world_actions": [
+    {
+      "id": "life:sleep",
+      "label": "Sleep",
+      "command": "core:emit",
+      "inputs": ["who", "place"],
+      "precondition": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "who"}, "field": "place_id"}}, {"event_field": "place"}]}
+    },
+    {
+      "id": "life:work",
+      "label": "Do a day's work",
+      "command": "core:emit",
+      "inputs": ["who", "place"],
+      "precondition": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "who"}, "field": "place_id"}}, {"event_field": "place"}]}
+    },
+    {
+      "id": "life:talk",
+      "label": "Spend time in company",
+      "command": "core:emit",
+      "inputs": ["who", "place"],
+      "precondition": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "who"}, "field": "place_id"}}, {"event_field": "place"}]}
+    }
+  ],
+  "entity_types": [
+    {
+      "id": "life:clock",
+      "label": "Clock",
+      "holds_resources": false,
+      "attributes": [{"key": "part", "type": "string", "label": "The part of the day: night, day or evening"}]
+    }
+  ],
+  "entities": [{"id": "clock:village", "type": "life:clock", "label": "The village clock", "attrs": {"part": "night"}}],
+  "stabilization": [
+    {
+      "id": "life:day_turns",
+      "label": "The day turns",
+      "boundary": "tick",
+      "group": 1,
+      "entity_type": "life:clock",
+      "condition": {
+        "op": "ne",
+        "args": [
+          {"attr": {"entity": {"event_field": "entity"}, "key": "part"}},
+          {
+            "op": "if",
+            "args": [
+              {"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 7]},
+              "night",
+              {"op": "if", "args": [{"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 17]}, "day", "evening"]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "part",
+            "value": {
+              "op": "if",
+              "args": [
+                {"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 7]},
+                "night",
+                {"op": "if", "args": [{"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 17]}, "day", "evening"]}
+              ]
+            }
+          }
+        },
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "life:day_turned",
+            "payload": {
+              "map": {
+                "part": {
+                  "op": "if",
+                  "args": [
+                    {"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 7]},
+                    "night",
+                    {"op": "if", "args": [{"op": "lt", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 17]}, "day", "evening"]}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "perceive_setup": true,
+  "perception_presets": ["affordances"],
+  "perception": [
+    {
+      "id": "perception:place",
+      "label": "Knowing the places there are",
+      "event_type": "place.created",
+      "subject": {"payload": "id"},
+      "predicate": {"value": "is_place"},
+      "value": {"value": true}
+    },
+    {
+      "id": "perception:part",
+      "label": "Noticing what part of the day it is",
+      "event_type": "life:day_turned",
+      "subject": {"value": "clock:village"},
+      "predicate": {"value": "part"},
+      "value": {"payload": "part"}
+    },
+    {
+      "id": "perception:again",
+      "label": "Each part of the day asks for something new",
+      "event_type": "life:day_turned",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "content"},
+      "value": {"value": false}
+    },
+    {
+      "id": "perception:taken",
+      "label": "Knowing the place is yours",
+      "event_type": "offer.taken",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "holds"},
+      "value": {"payload": "offer"},
+      "recipients": {"payload": "agents.individual"}
+    },
+    {
+      "id": "perception:left",
+      "label": "Knowing it no longer is",
+      "event_type": "offer.left",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "holds"},
+      "value": {"value": ""},
+      "recipients": {"payload": "agents.individual"}
+    },
+    {
+      "id": "perception:slept",
+      "label": "Knowing you slept",
+      "event_type": "life:sleep",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "content"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.who"}
+    },
+    {
+      "id": "perception:worked",
+      "label": "Knowing you worked",
+      "event_type": "life:work",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "content"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.who"}
+    },
+    {
+      "id": "perception:talked",
+      "label": "Knowing you had company",
+      "event_type": "life:talk",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "content"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.who"}
+    }
+  ],
+  "goals": [{"id": "goal:live", "label": "Do what this part of the day is for", "wants": {"agent.content": true}, "priority_class": 10, "urgency": 100}],
+  "actions": [
+    {
+      "id": "action:go",
+      "label": "Go somewhere",
+      "produces": {"agent.location": "{place}"},
+      "targets": [{"name": "place", "believed": "is_place", "equals": true}],
+      "performs": {"command": "core:relocate_individual", "params": {"individual": "$actor", "place": "{place}"}}
+    },
+    {
+      "id": "action:take",
+      "label": "Take a place that is offered",
+      "requires": {"agent.location": "{place}", "{offer}.at": "{place}"},
+      "produces": {"agent.holds": "{offer}"},
+      "targets": [{"name": "offer", "believed": "available", "equals": true}, {"name": "place", "believed": "is_place", "equals": true}],
+      "performs": {"command": "core:take_offer", "params": {"offer": "{offer}", "individual": "$actor"}}
+    },
+    {
+      "id": "action:sleep",
+      "label": "Sleep where there is a bed",
+      "requires": {"clock:village.part": "night", "agent.holds": "{offer}", "{offer}.at": "{place}"},
+      "produces": {"agent.content": true},
+      "targets": [{"name": "offer", "believed": "available", "also": {"offers": "life:sleep"}}, {"name": "place", "believed": "is_place", "equals": true}],
+      "performs": {"command": "life:sleep", "params": {"who": "$actor", "place": "{place}"}}
+    },
+    {
+      "id": "action:work",
+      "label": "Work where there is work",
+      "requires": {"clock:village.part": "day", "agent.holds": "{offer}", "{offer}.at": "{place}"},
+      "produces": {"agent.content": true},
+      "targets": [{"name": "offer", "believed": "available", "also": {"offers": "life:work"}}, {"name": "place", "believed": "is_place", "equals": true}],
+      "performs": {"command": "life:work", "params": {"who": "$actor", "place": "{place}"}}
+    },
+    {
+      "id": "action:talk",
+      "label": "Sit where there are people",
+      "requires": {"clock:village.part": "evening", "agent.holds": "{offer}", "{offer}.at": "{place}"},
+      "produces": {"agent.content": true},
+      "targets": [{"name": "offer", "believed": "available", "also": {"offers": "life:talk"}}, {"name": "place", "believed": "is_place", "equals": true}],
+      "performs": {"command": "life:talk", "params": {"who": "$actor", "place": "{place}"}}
+    }
+  ],
+  "archetypes": [
+    {"id": "archetype:villager", "label": "Villager", "goals": ["goal:live"], "actions": ["action:go", "action:take", "action:sleep", "action:work", "action:talk"]},
+    {"id": "archetype:loafer", "label": "Loafer", "goals": ["goal:live"], "actions": ["action:go", "action:take", "action:sleep", "action:talk"]}
+  ],
+  "actors": [
+    {"id": "agent:ada", "archetype": "archetype:villager", "entity": "individual:ada", "knows": {"clock:village.part": "night"}},
+    {"id": "agent:ben", "archetype": "archetype:loafer", "entity": "individual:ben", "knows": {"clock:village.part": "night"}}
+  ],
+  "fidelity": {
+    "default": "individual",
+    "hysteresis": 100,
+    "min_residence_ticks": 1,
+    "profiles": {"embodied": {"max_agents": 1}, "event_based": {"decision_interval": 4, "observes": "addressed"}},
+    "rules": [{"id": "detail:watched", "label": "Whoever the player watches closely", "profile": "embodied", "min_demand": 700}]
+  },
+  "living_runs": [
+    {
+      "id": "run:three_days",
+      "label": "Nobody is told where to go, and their days differ",
+      "until": 72,
+      "graphs": [],
+      "steps": [],
+      "expect": [
+        {"id": "n_life_sleep", "label": "life:sleep", "kind": "event_count", "event_type": "life:sleep", "min": 6, "max": 6},
+        {"id": "n_life_work", "label": "life:work", "kind": "event_count", "event_type": "life:work", "min": 3, "max": 3},
+        {"id": "n_life_talk", "label": "life:talk", "kind": "event_count", "event_type": "life:talk", "min": 6, "max": 6},
+        {"id": "only_ada_works", "label": "Ben never works", "kind": "intent_count", "action": "action:work", "actor": "agent:ben", "max": 0},
+        {"id": "n_individual.arrived", "label": "individual.arrived", "kind": "event_count", "event_type": "individual.arrived", "min": 6, "max": 40}
+      ]
+    },
+    {
+      "id": "run:no_bed",
+      "label": "When the bed is gone nobody sleeps, and the rest of life goes on",
+      "until": 72,
+      "graphs": [],
+      "steps": [{"tick": 2, "command": "core:set_offer", "params": {"offer": "offer:bed", "open": false}}],
+      "expect": [
+        {"id": "n_life_sleep", "label": "life:sleep", "kind": "event_count", "event_type": "life:sleep", "min": 0, "max": 0},
+        {"id": "n_life_work", "label": "life:work", "kind": "event_count", "event_type": "life:work", "min": 3, "max": 3},
+        {"id": "n_life_talk", "label": "life:talk", "kind": "event_count", "event_type": "life:talk", "min": 6, "max": 6}
+      ]
+    }
+  ]
+}

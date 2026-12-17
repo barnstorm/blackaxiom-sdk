@@ -1,0 +1,29 @@
+{
+  "format": "scribe.project", "format_version": 1,
+  "project": {"id": "sdk:records", "version": "0.1.0", "label": "One record of each kind, to read its fields from", "world_id": "records", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": false, "narrative": false},
+  "predicates": [{"id": "known", "label": "Known", "type": "bool"}],
+  "relationship_kinds": [{"id": "trust", "label": "Trust", "from": "individual", "to": "individual"}],
+  "resources": [{"id": "sdk:coin", "label": "Coin", "unit": "unit", "precision": 1, "allow_debt": false}],
+  "society": [
+    {"id": "setup:s1", "command": "core:create_place", "params": {"id": "place:a", "name": "A"}},
+    {"id": "setup:s2", "command": "core:create_place", "params": {"id": "place:b", "name": "B"}},
+    {"id": "setup:s3", "command": "core:link_places", "params": {"from": "place:a", "to": "place:b"}},
+    {"id": "setup:s4", "command": "core:create_individual", "params": {"id": "individual:a", "display_name": "A", "place": "place:a"}},
+    {"id": "setup:s5", "command": "core:create_individual", "params": {"id": "individual:b", "display_name": "B", "place": "place:a"}},
+    {"id": "setup:s6", "command": "core:create_institution", "params": {"id": "institution:a", "name": "I"}},
+    {"id": "setup:s7", "command": "core:add_member", "params": {"institution": "institution:a", "individual": "individual:a"}},
+    {"id": "setup:s8", "command": "core:create_office", "params": {"id": "office:a", "institution": "institution:a", "title": "O"}},
+    {"id": "setup:s9", "command": "core:appoint", "params": {"office": "office:a", "individual": "individual:a"}},
+    {"id": "setup:s10", "command": "core:grant_authority", "params": {"id": "grant:a", "subject": "individual:a", "action": "core:transfer", "effect": "allow"}},
+    {"id": "setup:s11", "command": "core:define_fact", "params": {"predicate": "known"}},
+    {"id": "setup:s12", "command": "core:assert_fact", "params": {"id": "fact:a", "subject": "place:a", "predicate": "known", "value": true}},
+    {"id": "setup:s13", "command": "core:set_belief", "params": {"holder": "individual:a", "fact": "fact:a", "confidence": 900}},
+    {"id": "setup:s14", "command": "core:create_channel", "params": {"id": "channel:a"}},
+    {"id": "setup:s15", "command": "core:create_commitment", "params": {"id": "commitment:a", "debtor": "individual:a", "creditor": "individual:b", "resource": "sdk:coin", "quantity": 1}},
+    {"id": "setup:s16", "command": "core:define_dimension", "params": {"name": "trust"}},
+    {"id": "setup:s17", "command": "core:set_dimension", "params": {"from": "individual:a", "to": "individual:b", "dimension": "trust", "value": 1}},
+    {"id": "setup:s18", "command": "core:set_goal", "params": {"individual": "individual:a", "name": "g"}},
+    {"id": "setup:s19", "command": "core:create_external_task", "params": {"id": "task:a", "kind": "k"}}
+  ]
+}

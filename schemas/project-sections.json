@@ -1,0 +1,844 @@
+{
+  "condition_keys": [
+    "op",
+    "value",
+    "args",
+    "arg",
+    "event_type",
+    "proposition",
+    "key",
+    "role",
+    "role_id",
+    "observer",
+    "fact",
+    "source",
+    "target",
+    "dimension",
+    "gate_id",
+    "audience",
+    "content",
+    "tick",
+    "ticks",
+    "node",
+    "outcome",
+    "obligation",
+    "status",
+    "scope",
+    "payload_equals",
+    "consume"
+  ],
+  "effect_keys": [
+    "type",
+    "proposition",
+    "perspective",
+    "obligation",
+    "disposition",
+    "action",
+    "actor",
+    "parameters",
+    "gate",
+    "old",
+    "new",
+    "task",
+    "node",
+    "delta",
+    "audience",
+    "content",
+    "status"
+  ],
+  "every_entry": [
+    "id",
+    "label",
+    "note"
+  ],
+  "extension_keys": "a key of your own starts with x_; any other key nothing reads is reported by `scribe validate`",
+  "graph_parts": {
+    "activation_triggers": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "event_type",
+        "condition",
+        "context_map",
+        "max_instances",
+        "cooldown_ticks",
+        "dedup_key",
+        "priority"
+      ],
+      "nested": {}
+    },
+    "constraints": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "target_node",
+        "condition",
+        "hard",
+        "soft_penalty",
+        "reason_code"
+      ],
+      "nested": {}
+    },
+    "edges": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "source",
+        "target",
+        "source_outcome",
+        "kind",
+        "token",
+        "status",
+        "urgency_delta"
+      ],
+      "nested": {}
+    },
+    "nodes": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "kind",
+        "arc_id",
+        "roles",
+        "eligibility",
+        "policy",
+        "priority",
+        "cost",
+        "exclusion_keys",
+        "visibility_policy",
+        "repeat",
+        "timeout_ticks",
+        "timeout_after_event",
+        "timeout_outcome",
+        "failure_policy",
+        "invalidation",
+        "start_effects",
+        "outcomes",
+        "late_result_policy"
+      ],
+      "nested": {
+        "failure_policy": [
+          "kind",
+          "max_attempts",
+          "outcome",
+          "role",
+          "max_substitutions"
+        ],
+        "invalidation": [
+          "when",
+          "states"
+        ],
+        "outcomes": [
+          "id",
+          "label",
+          "note",
+          "order",
+          "when",
+          "effects"
+        ],
+        "repeat": [
+          "scope",
+          "max_count",
+          "cooldown_ticks",
+          "count_on_select",
+          "key_roles"
+        ]
+      }
+    },
+    "obligations": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "open_on",
+        "permitted_dispositions",
+        "deadline_ticks",
+        "closure_required",
+        "escalation",
+        "deadline_disposition",
+        "priority"
+      ],
+      "nested": {
+        "deadline_disposition": [
+          "disposition",
+          "status"
+        ],
+        "escalation": [
+          "id",
+          "after_ticks",
+          "urgency_delta",
+          "target_node",
+          "activate_gate"
+        ]
+      }
+    },
+    "outcome_groups": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "min_count",
+        "max_count",
+        "members"
+      ],
+      "nested": {
+        "members": [
+          "node",
+          "outcome"
+        ]
+      }
+    },
+    "roles": {
+      "keys": [
+        "id",
+        "label",
+        "note",
+        "entity_type",
+        "mode",
+        "entity",
+        "context_key",
+        "from_node",
+        "from_role",
+        "min_cardinality",
+        "max_cardinality",
+        "binding_scope",
+        "distinct_from",
+        "required_fact",
+        "require_available",
+        "replacement_allowed",
+        "hold"
+      ],
+      "nested": {
+        "hold": [
+          "refuses",
+          "reason"
+        ]
+      }
+    }
+  },
+  "sections": [
+    {
+      "read_by": "SCRIBE: the document's format, \"scribe.project\"",
+      "section": "format"
+    },
+    {
+      "read_by": "SCRIBE: the document's format version",
+      "section": "format_version"
+    },
+    {
+      "keys": [
+        "id",
+        "version",
+        "label",
+        "world_id",
+        "seed",
+        "profile"
+      ],
+      "read_by": "the project's manifest: id, version, label, world_id, seed, profile",
+      "section": "project"
+    },
+    {
+      "keys": [
+        "world",
+        "narrative",
+        "actors"
+      ],
+      "read_by": "which views the project uses: world, narrative, actors",
+      "section": "modules"
+    },
+    {
+      "read_by": "the packages whose shared definitions the project uses (SCRIBE 4; NEXUS 15)",
+      "section": "imports"
+    },
+    {
+      "read_by": "the record of what was accepted from which generation proposal (SCRIBE 31)",
+      "section": "generated"
+    },
+    {
+      "keys": [
+        "graphs"
+      ],
+      "read_by": "which progressions a bundle starts",
+      "section": "bundle"
+    },
+    {
+      "read_by": "world: whether actors see the world's setup when a session opens",
+      "section": "perceive_setup"
+    },
+    {
+      "read_by": "world: how EDICT orders intents of equal priority",
+      "section": "intent_order"
+    },
+    {
+      "read_by": "world: the event types a bystander can witness",
+      "section": "witnessed_events"
+    },
+    {
+      "read_by": "narrative: the capabilities the content pack requires of its world",
+      "section": "narrative_capabilities"
+    },
+    {
+      "read_by": "actors: the engine's ready-made perception rule sets",
+      "section": "perception_presets"
+    },
+    {
+      "keys": [
+        "default",
+        "hysteresis",
+        "min_residence_ticks",
+        "rules",
+        "profiles"
+      ],
+      "read_by": "actors: who decides how much detail each actor gets",
+      "section": "fidelity"
+    },
+    {
+      "keys": [
+        "goal_hysteresis",
+        "failure_cooldown_ticks",
+        "max_planning_expansions"
+      ],
+      "read_by": "actors: the kernel settings the agent package carries",
+      "section": "actor_settings"
+    },
+    {
+      "entry_keys": [
+        "holds_resources",
+        "attributes"
+      ],
+      "read_by": "world: EDICT entity types and their attributes",
+      "section": "entity_types"
+    },
+    {
+      "entry_keys": [
+        "from",
+        "to"
+      ],
+      "read_by": "world: EDICT relationship kinds",
+      "section": "relationship_kinds"
+    },
+    {
+      "entry_keys": [
+        "unit",
+        "precision",
+        "allow_debt",
+        "max_per_account",
+        "expiry_ticks",
+        "conserved",
+        "conserved_total"
+      ],
+      "read_by": "world: EDICT resources",
+      "section": "resources"
+    },
+    {
+      "entry_keys": [
+        "fields",
+        "witnessed"
+      ],
+      "read_by": "world: event types, shared by every view",
+      "section": "event_types"
+    },
+    {
+      "entry_keys": [
+        "parameters",
+        "actor",
+        "result",
+        "authority",
+        "capabilities"
+      ],
+      "read_by": "shared: the action signatures a host carries out",
+      "section": "host_actions"
+    },
+    {
+      "read_by": "shared: observer policies (NEXUS)",
+      "section": "observer_policies"
+    },
+    {
+      "entry_keys": [
+        "type",
+        "subject",
+        "unit"
+      ],
+      "read_by": "shared: predicates",
+      "section": "predicates"
+    },
+    {
+      "entry_keys": [
+        "type",
+        "of",
+        "unit"
+      ],
+      "read_by": "shared: attributes of entity types",
+      "section": "attributes"
+    },
+    {
+      "read_by": "shared: units",
+      "section": "units"
+    },
+    {
+      "read_by": "shared: capabilities",
+      "section": "capabilities"
+    },
+    {
+      "entry_keys": [
+        "fields",
+        "codes"
+      ],
+      "read_by": "shared: result types",
+      "section": "result_types"
+    },
+    {
+      "entry_keys": [
+        "ticks",
+        "unit"
+      ],
+      "read_by": "shared: time types",
+      "section": "time_types"
+    },
+    {
+      "entry_keys": [
+        "authority",
+        "holder",
+        "operations",
+        "actors"
+      ],
+      "read_by": "shared: authority scopes (NEXUS 14)",
+      "section": "authority_scopes"
+    },
+    {
+      "entry_keys": [
+        "of",
+        "from",
+        "to"
+      ],
+      "read_by": "shared: transitions",
+      "section": "transitions"
+    },
+    {
+      "entry_keys": [
+        "type",
+        "attrs",
+        "balances"
+      ],
+      "read_by": "world: the instances that exist at the start",
+      "section": "entities"
+    },
+    {
+      "entry_keys": [
+        "kind",
+        "from",
+        "to"
+      ],
+      "read_by": "world: the relationships that exist at the start",
+      "section": "relationships"
+    },
+    {
+      "entry_keys": [
+        "command",
+        "params"
+      ],
+      "read_by": "world: the society records and setup commands (EDICT's signatures)",
+      "section": "society"
+    },
+    {
+      "entry_keys": [
+        "place",
+        "action",
+        "capacity",
+        "open",
+        "tags"
+      ],
+      "read_by": "world: places that offer work (EDICT core:offer_work)",
+      "section": "offers"
+    },
+    {
+      "entry_keys": [
+        "entity",
+        "holder",
+        "refuses",
+        "until",
+        "reason"
+      ],
+      "read_by": "world: entities held from the start (EDICT core:place_hold)",
+      "section": "holds"
+    },
+    {
+      "entry_keys": [
+        "title",
+        "body",
+        "event_type",
+        "severity",
+        "sources",
+        "source_field",
+        "when"
+      ],
+      "read_by": "world: report templates",
+      "section": "reports"
+    },
+    {
+      "entry_keys": [
+        "trigger",
+        "priority",
+        "condition",
+        "effects",
+        "cooldown",
+        "every",
+        "interval",
+        "max_applications_per_tick",
+        "phase"
+      ],
+      "read_by": "world: EDICT rules",
+      "section": "rules"
+    },
+    {
+      "entry_keys": [
+        "expr"
+      ],
+      "read_by": "world: checks of the committed state",
+      "section": "checks"
+    },
+    {
+      "entry_keys": [
+        "until",
+        "steps"
+      ],
+      "read_by": "world: scenario runs",
+      "section": "scenarios"
+    },
+    {
+      "entry_keys": [
+        "command",
+        "inputs",
+        "required_capabilities",
+        "precondition",
+        "parameters",
+        "effects",
+        "goal_contribution",
+        "expected_benefit",
+        "preference",
+        "resource_cost",
+        "expected_risk",
+        "time_cost"
+      ],
+      "read_by": "world: the actions an actor's intent may name (EDICT 14.2)",
+      "section": "world_actions"
+    },
+    {
+      "entry_keys": [
+        "expr"
+      ],
+      "read_by": "world: derived values",
+      "section": "projections"
+    },
+    {
+      "entry_keys": [
+        "when",
+        "terminal"
+      ],
+      "read_by": "world: end conditions",
+      "section": "conditions"
+    },
+    {
+      "entry_keys": [
+        "kind",
+        "members",
+        "capacity",
+        "exclusive",
+        "visibility",
+        "others",
+        "mutations",
+        "renew_incarnation",
+        "stream"
+      ],
+      "read_by": "world: collection definitions (EDICT Addendum 01)",
+      "section": "collections"
+    },
+    {
+      "entry_keys": [
+        "selection",
+        "order",
+        "reset_passes_on_submit",
+        "work_limit",
+        "deadline_ticks",
+        "steps"
+      ],
+      "read_by": "world: procedures (EDICT Addendum 01)",
+      "section": "procedures"
+    },
+    {
+      "entry_keys": [
+        "boundary",
+        "group",
+        "entity_type",
+        "condition",
+        "effects",
+        "max_iterations",
+        "on_limit"
+      ],
+      "read_by": "world: stabilization rules (EDICT Addendum 01)",
+      "section": "stabilization"
+    },
+    {
+      "entry_keys": [
+        "entity_type",
+        "condition"
+      ],
+      "read_by": "world: content invariants (EDICT Addendum 01)",
+      "section": "invariants"
+    },
+    {
+      "entry_keys": [
+        "version",
+        "arcs",
+        "default_policy",
+        "allow_partial_binding_search",
+        "completion_condition",
+        "activation_triggers",
+        "roles",
+        "nodes",
+        "edges",
+        "constraints",
+        "obligations",
+        "outcome_groups",
+        "late_result_policy"
+      ],
+      "read_by": "narrative: OMEN progressions",
+      "section": "graphs"
+    },
+    {
+      "entry_keys": [
+        "graph",
+        "until",
+        "source",
+        "world_scenario",
+        "complete_requests",
+        "participants",
+        "facts",
+        "knows",
+        "relationships",
+        "events",
+        "expect"
+      ],
+      "read_by": "narrative: trial runs",
+      "section": "trials"
+    },
+    {
+      "entry_keys": [
+        "rate_per_tick",
+        "threshold"
+      ],
+      "read_by": "actors: ANIMUS needs",
+      "section": "needs"
+    },
+    {
+      "entry_keys": [
+        "need",
+        "need_min",
+        "wants",
+        "priority_class",
+        "urgency",
+        "preference",
+        "obligation",
+        "expected_benefit",
+        "estimated_cost",
+        "risk",
+        "min_commitment_ticks",
+        "interruptible",
+        "only_if",
+        "weights",
+        "earliest_tick",
+        "deadline_tick"
+      ],
+      "read_by": "actors: ANIMUS goals",
+      "section": "goals"
+    },
+    {
+      "entry_keys": [
+        "requires",
+        "produces",
+        "cost",
+        "duration_ticks",
+        "capabilities",
+        "targets",
+        "interruptible",
+        "retry_after",
+        "reservations",
+        "satisfies",
+        "performs"
+      ],
+      "read_by": "actors: ANIMUS actions",
+      "section": "actions"
+    },
+    {
+      "entry_keys": [
+        "entity_type",
+        "capabilities",
+        "needs",
+        "goals",
+        "actions",
+        "preferences"
+      ],
+      "read_by": "actors: ANIMUS archetypes (profiles)",
+      "section": "archetypes"
+    },
+    {
+      "entry_keys": [
+        "archetype",
+        "entity",
+        "knows",
+        "location",
+        "needs",
+        "preferences",
+        "groups",
+        "profile",
+        "sees"
+      ],
+      "read_by": "actors: ANIMUS agents",
+      "section": "actors"
+    },
+    {
+      "entry_keys": [
+        "until",
+        "steps"
+      ],
+      "read_by": "actors: actors runs",
+      "section": "actor_runs"
+    },
+    {
+      "entry_keys": [
+        "event_type",
+        "subject",
+        "predicate",
+        "value",
+        "confidence",
+        "confidence_from",
+        "recipients",
+        "expires_after",
+        "evidence_fields"
+      ],
+      "read_by": "actors: sensor rules (ANIMUS perception rules)",
+      "section": "perception"
+    },
+    {
+      "entry_keys": [
+        "premises",
+        "output",
+        "confidence_factor"
+      ],
+      "read_by": "actors: inference rules (ANIMUS 8)",
+      "section": "inference_rules"
+    },
+    {
+      "entry_keys": [
+        "predicate",
+        "archetype",
+        "per_tick",
+        "forget_at"
+      ],
+      "read_by": "actors: how beliefs fade",
+      "section": "belief_decay"
+    },
+    {
+      "entry_keys": [
+        "group",
+        "leader",
+        "score",
+        "targets",
+        "assigns",
+        "speaks_for",
+        "compulsory",
+        "interval",
+        "lease_ticks",
+        "max_active",
+        "per_target",
+        "priority_class"
+      ],
+      "read_by": "actors: collectives (ANIMUS A4.4)",
+      "section": "collectives"
+    },
+    {
+      "entry_keys": [
+        "event_type",
+        "individual",
+        "archetype",
+        "agent_prefix",
+        "capabilities",
+        "needs",
+        "policies",
+        "beliefs",
+        "cap",
+        "when_full"
+      ],
+      "read_by": "actors: promotion rules (the host session's PromotionRule)",
+      "section": "promotions"
+    },
+    {
+      "entry_keys": [
+        "version",
+        "subject_archetypes",
+        "required_capabilities",
+        "goals",
+        "progress_units",
+        "conflict_scope",
+        "interruptible"
+      ],
+      "read_by": "actors: activities (ANIMUS A4.1)",
+      "section": "activities"
+    },
+    {
+      "entry_keys": [
+        "archetype",
+        "actor",
+        "activity",
+        "interval_ticks",
+        "first_tick",
+        "required_units",
+        "max_overlap",
+        "conflict_scope"
+      ],
+      "read_by": "actors: routines (ANIMUS A4.4)",
+      "section": "routines"
+    },
+    {
+      "entry_keys": [
+        "version",
+        "archetype",
+        "agent",
+        "group",
+        "fidelity",
+        "goal",
+        "plan"
+      ],
+      "read_by": "actors: decision profiles (ANIMUS A6.1, A9)",
+      "section": "decision_profiles"
+    },
+    {
+      "entry_keys": [
+        "until",
+        "graphs",
+        "steps",
+        "host",
+        "expect",
+        "save_load_at"
+      ],
+      "read_by": "runs: a living run through the host session",
+      "section": "living_runs"
+    },
+    {
+      "entry_keys": [
+        "run",
+        "seeds",
+        "seed_count",
+        "recorded",
+        "recorded_records",
+        "checks"
+      ],
+      "read_by": "runs: a calibration of simulated against played outcomes",
+      "section": "calibrations"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "my:help",
+    "version": "0.1.0",
+    "label": "Somebody decides: a neighbour who sees it helps, and nobody else does",
+    "world_id": "my",
+    "seed": 1,
+    "profile": "persistent_society"
+  },
+  "modules": {"world": true, "actors": true, "narrative": false},
+  "resources": [{"id": "my:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false}],
+  "entity_types": [
+    {
+      "id": "my:household",
+      "label": "Household",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "hungry_days", "type": "int", "label": "Days in a row without food"},
+        {"key": "ate_on", "type": "int", "label": "Bookkeeping: when it last should have eaten"}
+      ]
+    }
+  ],
+  "entities": [
+    {"id": "household:store", "type": "my:household", "label": "The common store", "attrs": {}, "balances": {"my:food": 100}},
+    {"id": "household:elm", "type": "my:household", "label": "Elm", "attrs": {"hungry_days": 0}, "balances": {"my:food": 1}},
+    {"id": "household:oak", "type": "my:household", "label": "Oak", "attrs": {"hungry_days": 0}, "balances": {"my:food": 50}}
+  ],
+  "predicates": [{"id": "in_need", "label": "Needs help", "type": "bool"}, {"id": "all_well", "label": "Nobody I know of needs help", "type": "bool"}],
+  "society": [{"id": "setup:ada", "command": "core:create_individual", "params": {"id": "individual:ada", "display_name": "Ada"}}],
+  "event_types": [
+    {"id": "my:seen_hungry", "label": "It shows that a household is hungry", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "my:share", "label": "Somebody shared food", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]}
+  ],
+  "stabilization": [
+    {
+      "id": "my:eats",
+      "label": "A household with food eats, every day",
+      "boundary": "tick",
+      "group": 10,
+      "entity_type": "my:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"event_field": "entity"}, "household:store"]},
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food"}}, 0]}
+        ]
+      },
+      "effects": [
+        {"type": "core:consume", "args": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food", "quantity": 1}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "hungry_days", "value": 0}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "my:goes_without",
+      "label": "One without goes hungry",
+      "boundary": "tick",
+      "group": 10,
+      "entity_type": "my:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"event_field": "entity"}, "household:store"]},
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food"}}, 0]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "hungry_days",
+            "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "rules": [
+    {
+      "id": "my:shows",
+      "label": "After three days it shows",
+      "trigger": "entity.attribute_set",
+      "priority": 100,
+      "condition": {"op": "and", "args": [{"op": "eq", "args": [{"event_field": "key"}, "hungry_days"]}, {"op": "eq", "args": [{"event_field": "value"}, 3]}]},
+      "effects": [{"type": "core:emit", "args": {"event_type": "my:seen_hungry", "payload": {"map": {"target": {"event_field": "entity"}}}}}]
+    }
+  ],
+  "world_actions": [
+    {
+      "id": "my:share",
+      "label": "Share food from the store",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "hungry_days"}}, 1]},
+          {"op": "ge", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", "household:store"]}, "resource": "my:food"}}, 5]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", "household:store"]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "target"}]},
+            "resource": "my:food",
+            "quantity": 5
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "hungry_days", "value": 0}}
+      ]
+    }
+  ],
+  "perception": [
+    {
+      "id": "perception:need",
+      "label": "Seeing who is hungry",
+      "event_type": "my:seen_hungry",
+      "subject": {"payload": "target"},
+      "predicate": {"value": "in_need"},
+      "value": {"value": true}
+    },
+    {
+      "id": "perception:shared",
+      "label": "Seeing that somebody was helped",
+      "event_type": "my:share",
+      "subject": {"payload": "target"},
+      "predicate": {"value": "in_need"},
+      "value": {"value": false}
+    }
+  ],
+  "goals": [{"id": "goal:help", "label": "Help whoever needs it", "wants": {"agent.all_well": true}, "priority_class": 10, "urgency": 100}],
+  "actions": [
+    {
+      "id": "action:share",
+      "label": "Share food",
+      "requires": {"{who}.in_need": true},
+      "produces": {"agent.all_well": true},
+      "targets": [{"name": "who", "believed": "in_need", "equals": true}],
+      "performs": {"command": "my:share", "params": {"target": "{who}", "by": "$actor"}}
+    }
+  ],
+  "archetypes": [{"id": "archetype:neighbour", "label": "Neighbour", "goals": ["goal:help"], "actions": ["action:share"]}],
+  "actors": [{"id": "agent:ada", "archetype": "archetype:neighbour", "entity": "individual:ada", "knows": {}}],
+  "living_runs": [
+    {
+      "id": "run:elm",
+      "label": "Ada sees it and helps",
+      "until": 120,
+      "graphs": [],
+      "steps": [],
+      "expect": [
+        {"id": "n_my_share", "label": "my:share", "kind": "event_count", "event_type": "my:share", "min": 1, "max": 1},
+        {"id": "household_store_my_food", "label": "household:store: my:food", "kind": "balance", "entity": "household:store", "resource": "my:food", "equals": 95},
+        {"id": "household_elm_my_food", "label": "household:elm: my:food", "kind": "balance", "entity": "household:elm", "resource": "my:food", "equals": 4}
+      ]
+    }
+  ]
+}

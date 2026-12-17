@@ -1,0 +1,103 @@
+# Host integration
+
+The host runs the simulation and shows it. It is the only part that may know a game engine. Start from
+[host-rust](../templates/host-rust/src/main.rs) or [host-godot](../templates/host-godot/README.md); both are checked against
+the warehouse example.
+
+## The session
+
+There is one session library, `blackaxiom-host`, and in Godot `BlackAxiomSession` over it. It opens an export folder, puts
+an engine or your code in each slot, and runs each tick in the right order. **Do not call the engines yourself,** and do
+not write a loop that steps them one by one: you would lose the ordering, the authority checks and the saves.
+
+| You want to | Rust (`blackaxiom_host::Session`) | Godot (`BlackAxiomSession`) |
+|---|---|---|
+| open an export | `Session::open`, then `Session::set_action_route` with `"performs"` | `open`, `set_action_route` |
+| let actors know how things are at the start | `Session::perceive_setup` | not bound: give actors `knows` |
+| advance one tick | `Session::step_tick` | `step` |
+| have something done | `Session::submit` | `submit` |
+| ask what is true | `Session::query` | `query` |
+| carry out an actor's actions yourself | `Session::claim`, `Session::host_intents`, `Session::report_outcome_as` | `claim`, `host_intents`, `report_outcome` |
+| answer the story's requests | `Session::host_requests`, `Session::report_outcome` | `host_requests`, `report_outcome` |
+| choose for the actors | `Session::set_decision_point` | `set_host_chooser` |
+| save, load | `Session::save`, `Session::load` | `save`, `load` |
+| find out why | `Session::explain`, `Session::provider_events` | `explain`, `provider_events` |
+
+In Godot a failed call returns a Dictionary with `error`. Check it every time.
+
+**Queries** answer `{frontier, items}`. Any world answers these kinds:
+
+| `kind` | With | Each item |
+|---|---|---|
+| `entity_attr` | `entity_id`, `key` | `{value}` |
+| `entities_of_type` | `entity_type` | `{id, entity_type, available}` |
+| `entity_available` | `entity_id` | `{available}` |
+| `facts`, `world_fact` | `subject`, `predicate` | a fact; its `value` |
+| `relationship` | `from`, `to`, `dimension` | the value |
+
+EDICT also answers `balance` (`account`, `resource`), `entity`, `entities`, `account`, `accounts`, `relationships`,
+`records` (`collection`, and `field` with `equals`), `route` and `authorised`. A host that uses those needs EDICT.
+
+**A receipt** has `operation_id`, `status`, and when refused `code` and `message`. **A request from the story**
+(`host_requests`) has `request_id`, `action_type` (the host action), `parameters`, `graph_id`, and `binding_references`:
+for each role of the beat, who or what it is (`entity_id`).
+
+**With no actors**, `set_action_route`, `claim`, the chooser and everything about `host_intents` fall away. Delete them
+from the template, and leave `animus` out of the features.
+
+## Rules for a host
+
+1. **Submit, then read the receipt.** `queued` means taken, not done. The answer is in the next step's `host_receipts`,
+   and the change in its `world_events`. Show the event, not the request.
+2. **Never keep your own copy of a fact** and change it. A label on screen may cache one; the world is asked again.
+3. **The simulation ticks, the screen has frames.** Step once for each simulation tick and animate between ticks. Do not
+   step every frame.
+4. **Saves are the session's.** Keep your own state (positions, camera) beside its block, never instead of it. Code is
+   not saved: set the chooser and providers again after a load.
+
+## Carrying out an actor's action
+
+By default the world carries out what actors decide, unseen. Claim an actor when its actions must happen on screen:
+
+```text
+claim(actor, "host:view")
+step                     -> host_intents has {id, actor, action, performs, params, executor, epoch, ...}
+play it
+ |- it happened          -> submit {intent, executor, epoch}. The world commits or refuses.
+ |                          Next step: host_receipts has the answer -> report it.
+ '- it could not (blocked) -> report ok = false with your own code. Submit nothing. The actor thinks again.
+release(actor)           when nobody is watching any more
+```
+
+Submit the held intent by its id, as above. Do not build the same command again under the host's name: the world would not
+know whose act it was. `epoch` stops an old owner from finishing an action that has been handed to someone else.
+
+The same actor can be claimed and released in play. Nothing else in the project changes, and that is the test that your
+content is right: it must come out the same with nobody watching.
+
+## Your own world
+
+A game that already has a world keeps it. Implement the world slot and leave EDICT out:
+
+- Godot: a node like [world.gd](../templates/host-godot/world.gd), passed to `open`.
+- Rust: a type that implements `nexus::Provider`, `Advance` and `Checkpoint`, given to `Session::open` as a `HostWorld`.
+  `blackaxiom-host/tests/support/mod.rs` has a small complete one.
+
+It reads the same export: `<world>.edictpack.json` has what exists under `initial_records`, as plain data. It must
+
+- take each operation id once, and answer a repeat from its receipt;
+- change nothing until it is advanced, so that no event can be seen before its tick;
+- emit an event for every change (and `entity.attribute_set` for attributes), or actors and developments are blind.
+
+The authored `world_actions` and `rules` are EDICT's to run. Your world does in its own code what they say.
+
+## Leaving parts out
+
+Each engine is a Cargo feature of `blackaxiom-host` and `blackaxiom-godot`: `edict`, `animus`, `omen` (on by default) and
+`oracle` (off; in `blackaxiom-host`). Turn off what you do not use. A project turns parts off in `modules`.
+
+## Other hosts
+
+C: each engine has a header in its `include/` folder, but the composed session has no C interface. Unity, Unreal, C# and
+network transports: not built (see `open` in [RELEASE-MANIFEST.json](../RELEASE-MANIFEST.json)). Say so; do not improvise
+one inside a game.

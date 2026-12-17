@@ -1,0 +1,551 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "story:threads",
+    "version": "0.1.0",
+    "label": "A campaign with more than one road, adventures on offer, and promises",
+    "world_id": "story",
+    "seed": 1,
+    "profile": "minimal"
+  },
+  "modules": {"world": true, "actors": false, "narrative": true},
+  "entity_types": [
+    {"id": "story:adventure", "label": "Adventure", "holds_resources": false, "attributes": [{"key": "state", "type": "string", "label": "offered, taken, done"}]},
+    {"id": "story:promise", "label": "Promise", "holds_resources": false, "attributes": [{"key": "state", "type": "string", "label": "given or kept"}]},
+    {
+      "id": "story:campaign",
+      "label": "Campaign",
+      "holds_resources": false,
+      "attributes": [
+        {"key": "threat_found", "type": "bool", "label": "The threat is known"},
+        {"key": "allies_won", "type": "bool", "label": "Allies stand with you"},
+        {"key": "way_in", "type": "bool", "label": "There is a hidden way in"},
+        {"key": "ended", "type": "bool", "label": "The threat is ended"}
+      ]
+    }
+  ],
+  "event_types": [
+    {"id": "story:find_threat", "label": "The threat was found", "fields": []},
+    {"id": "story:win_allies", "label": "Allies were won", "fields": []},
+    {"id": "story:find_way_in", "label": "A way in was found", "fields": []},
+    {"id": "story:end_threat", "label": "The threat was ended", "fields": []},
+    {"id": "story:offer", "label": "An adventure was offered", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "story:take_up", "label": "An adventure was taken up", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "story:finish", "label": "An adventure was finished", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "story:give_word", "label": "A promise was given", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "story:keep_word", "label": "A promise was kept", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "host_actions": [{"id": "story:show_regret", "label": "A promise was broken: show what it cost"}],
+  "world_actions": [
+    {
+      "id": "story:find_threat",
+      "label": "Find the threat",
+      "command": "core:emit",
+      "inputs": [],
+      "precondition": {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "threat_found"}}, false]}, true]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": "campaign:one", "key": "threat_found", "value": true}}]
+    },
+    {
+      "id": "story:win_allies",
+      "label": "Win allies",
+      "command": "core:emit",
+      "inputs": [],
+      "precondition": {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "allies_won"}}, false]}, true]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": "campaign:one", "key": "allies_won", "value": true}}]
+    },
+    {
+      "id": "story:find_way_in",
+      "label": "Find a way in",
+      "command": "core:emit",
+      "inputs": [],
+      "precondition": {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "way_in"}}, false]}, true]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": "campaign:one", "key": "way_in", "value": true}}]
+    },
+    {
+      "id": "story:end_threat",
+      "label": "End the threat: only with allies or a way in",
+      "command": "core:emit",
+      "inputs": [],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "ended"}}, false]}, true]},
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "allies_won"}}, false]}, true]},
+              {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": "campaign:one", "key": "way_in"}}, false]}, true]}
+            ]
+          }
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": "campaign:one", "key": "ended", "value": true}}]
+    },
+    {
+      "id": "story:offer",
+      "label": "Offer an adventure",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "ne", "args": [{"event_field": "target"}, ""]},
+      "effects": [{"type": "core:create_entity", "args": {"id": {"event_field": "target"}, "type": "story:adventure", "attrs": {"map": {"state": "offered"}}}}]
+    },
+    {
+      "id": "story:take_up",
+      "label": "Take an adventure up",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "state"}}, "offered"]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "state", "value": "taken"}}]
+    },
+    {
+      "id": "story:finish",
+      "label": "Finish an adventure",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "state"}}, "taken"]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "state", "value": "done"}}]
+    },
+    {
+      "id": "story:give_word",
+      "label": "Give one's word",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "ne", "args": [{"event_field": "target"}, ""]},
+      "effects": [{"type": "core:create_entity", "args": {"id": {"event_field": "target"}, "type": "story:promise", "attrs": {"map": {"state": "given"}}}}]
+    },
+    {
+      "id": "story:keep_word",
+      "label": "Keep it",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "state"}}, "given"]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "state", "value": "kept"}}]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "story:the_long_road",
+      "label": "A campaign in three acts: two roads through the middle, two ends",
+      "version": 1,
+      "arcs": ["main"],
+      "completion_condition": {"op": "any", "args": [{"op": "outcome_is", "node": "story:victory", "outcome": "won"}, {"op": "outcome_is", "node": "story:too_late", "outcome": "lost"}]},
+      "nodes": [
+        {
+          "id": "story:act_one",
+          "label": "Act one: the threat is found",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "eligibility": {"op": "event_occurred", "event_type": "story:find_threat"},
+          "outcomes": [{"id": "found", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:by_friendship",
+          "label": "Act two, one road: allies are won",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "eligibility": {"op": "all", "args": [{"op": "outcome_is", "node": "story:act_one", "outcome": "found"}, {"op": "event_occurred", "event_type": "story:win_allies"}]},
+          "outcomes": [{"id": "allied", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:by_stealth",
+          "label": "Act two, another road: a way in is found",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "eligibility": {"op": "all", "args": [{"op": "outcome_is", "node": "story:act_one", "outcome": "found"}, {"op": "event_occurred", "event_type": "story:find_way_in"}]},
+          "outcomes": [{"id": "hidden", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:victory",
+          "label": "Act three: by either road, the threat is ended in time",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {
+                "op": "any",
+                "args": [{"op": "outcome_is", "node": "story:by_friendship", "outcome": "allied"}, {"op": "outcome_is", "node": "story:by_stealth", "outcome": "hidden"}]
+              },
+              {"op": "event_occurred", "event_type": "story:end_threat"},
+              {"op": "obligation_is", "obligation": "story:time", "status": "open"}
+            ]
+          },
+          "outcomes": [{"id": "won", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "story:time", "disposition": "won", "status": "fulfilled"}]}]
+        },
+        {
+          "id": "story:too_late",
+          "label": "Or the time runs out",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "eligibility": {"op": "obligation_is", "obligation": "story:time", "status": "broken"},
+          "outcomes": [{"id": "lost", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [],
+      "obligations": [
+        {
+          "id": "story:time",
+          "label": "The threat must be ended in time",
+          "open_on": "story:act_one",
+          "deadline_ticks": 50,
+          "closure_required": true,
+          "permitted_dispositions": ["won", "lost"],
+          "deadline_disposition": {"disposition": "lost", "status": "broken"}
+        }
+      ]
+    },
+    {
+      "id": "story:offer_stands",
+      "label": "An adventure is taken up, or the chance goes by",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "story:offer_stands_on", "event_type": "story:offer", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "story:the_offer",
+          "label": "An adventure is taken up, or the chance goes by",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "story:adventure"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "story:offer_stands_taken", "outcome": "taken"}, {"op": "outcome_is", "node": "story:offer_stands_gone", "outcome": "gone"}]
+      },
+      "nodes": [
+        {
+          "id": "story:offer_stands_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["story:the_offer"],
+          "eligibility": {"op": "event_matched", "event_type": "story:offer", "scope": "role", "role": "story:the_offer"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:offer_stands_taken",
+          "label": "Taken",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["story:the_offer"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "story:take_up", "scope": "role", "role": "story:the_offer"}]},
+              {"op": "obligation_is", "obligation": "story:offer_stands_due", "status": "open"}
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "taken",
+              "order": 1,
+              "effects": [{"type": "dispose_obligation", "obligation": "story:offer_stands_due", "disposition": "taken", "status": "fulfilled"}]
+            }
+          ]
+        },
+        {
+          "id": "story:offer_stands_gone",
+          "label": "Gone",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["story:the_offer"],
+          "eligibility": {"op": "obligation_is", "obligation": "story:offer_stands_due", "status": "broken"},
+          "kind": "narrative",
+          "outcomes": [{"id": "gone", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "story:offer_stands_then", "kind": "requires", "source": "story:offer_stands_opened", "source_outcome": "opened", "target": "story:offer_stands_taken"}],
+      "obligations": [
+        {
+          "id": "story:offer_stands_due",
+          "label": "An adventure is taken up, or the chance goes by",
+          "open_on": "story:offer_stands_opened",
+          "deadline_ticks": 20,
+          "closure_required": true,
+          "permitted_dispositions": ["taken", "gone"],
+          "deadline_disposition": {"disposition": "gone", "status": "broken"}
+        }
+      ]
+    },
+    {
+      "id": "story:undertaking",
+      "label": "What was taken up is finished, or it drags on",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "story:undertaking_on", "event_type": "story:take_up", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "story:the_task",
+          "label": "What was taken up is finished, or it drags on",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "story:adventure"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [
+          {"op": "outcome_is", "node": "story:undertaking_finished", "outcome": "finished"},
+          {"op": "outcome_is", "node": "story:undertaking_overdue", "outcome": "overdue"}
+        ]
+      },
+      "nodes": [
+        {
+          "id": "story:undertaking_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["story:the_task"],
+          "eligibility": {"op": "event_matched", "event_type": "story:take_up", "scope": "role", "role": "story:the_task"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:undertaking_finished",
+          "label": "Finished",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["story:the_task"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "story:finish", "scope": "role", "role": "story:the_task"}]},
+              {"op": "obligation_is", "obligation": "story:undertaking_due", "status": "open"}
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "finished",
+              "order": 1,
+              "effects": [{"type": "dispose_obligation", "obligation": "story:undertaking_due", "disposition": "finished", "status": "fulfilled"}]
+            }
+          ]
+        },
+        {
+          "id": "story:undertaking_overdue",
+          "label": "Overdue",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["story:the_task"],
+          "eligibility": {"op": "obligation_is", "obligation": "story:undertaking_due", "status": "broken"},
+          "kind": "narrative",
+          "outcomes": [{"id": "overdue", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "story:undertaking_then", "kind": "requires", "source": "story:undertaking_opened", "source_outcome": "opened", "target": "story:undertaking_finished"}],
+      "obligations": [
+        {
+          "id": "story:undertaking_due",
+          "label": "What was taken up is finished, or it drags on",
+          "open_on": "story:undertaking_opened",
+          "deadline_ticks": 30,
+          "closure_required": true,
+          "permitted_dispositions": ["finished", "overdue"],
+          "deadline_disposition": {"disposition": "overdue", "status": "broken"}
+        }
+      ]
+    },
+    {
+      "id": "story:word_given",
+      "label": "A promise is kept, or broken",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "story:word_given_on", "event_type": "story:give_word", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "story:the_promise",
+          "label": "A promise is kept, or broken",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "story:promise"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "story:word_given_kept", "outcome": "kept"}, {"op": "outcome_is", "node": "story:word_given_broken", "outcome": "broken"}]
+      },
+      "nodes": [
+        {
+          "id": "story:word_given_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["story:the_promise"],
+          "eligibility": {"op": "event_matched", "event_type": "story:give_word", "scope": "role", "role": "story:the_promise"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "story:word_given_kept",
+          "label": "Kept",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["story:the_promise"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "story:keep_word", "scope": "role", "role": "story:the_promise"}]},
+              {"op": "obligation_is", "obligation": "story:word_given_due", "status": "open"}
+            ]
+          },
+          "outcomes": [{"id": "kept", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "story:word_given_due", "disposition": "kept", "status": "fulfilled"}]}]
+        },
+        {
+          "id": "story:word_given_broken",
+          "label": "Broken",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["story:the_promise"],
+          "eligibility": {"op": "obligation_is", "obligation": "story:word_given_due", "status": "broken"},
+          "kind": "host_task",
+          "start_effects": [{"type": "request_host_task", "task": "story:show_regret", "parameters": {}}],
+          "outcomes": [{"id": "broken", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "story:word_given_then", "kind": "requires", "source": "story:word_given_opened", "source_outcome": "opened", "target": "story:word_given_kept"}],
+      "obligations": [
+        {
+          "id": "story:word_given_due",
+          "label": "A promise is kept, or broken",
+          "open_on": "story:word_given_opened",
+          "deadline_ticks": 10,
+          "closure_required": true,
+          "permitted_dispositions": ["kept", "broken"],
+          "deadline_disposition": {"disposition": "broken", "status": "broken"}
+        }
+      ]
+    }
+  ],
+  "entities": [{"id": "campaign:one", "type": "story:campaign", "label": "The campaign", "attrs": {"threat_found": false, "allies_won": false, "way_in": false, "ended": false}}],
+  "living_runs": [
+    {
+      "id": "run:by_stealth",
+      "label": "The quiet road, in time",
+      "until": 30,
+      "graphs": ["story:the_long_road"],
+      "steps": [
+        {"tick": 2, "command": "story:find_threat", "params": {}},
+        {"tick": 3, "command": "story:end_threat", "params": {}},
+        {"tick": 6, "command": "story:find_way_in", "params": {}},
+        {"tick": 20, "command": "story:end_threat", "params": {}}
+      ],
+      "expect": [
+        {"id": "n_story_end_threat", "label": "story:end_threat", "kind": "event_count", "event_type": "story:end_threat", "min": 1, "max": 1},
+        {
+          "id": "story_by_stealth.hidden",
+          "label": "story:by_stealth: hidden",
+          "kind": "occurrence_count",
+          "node": "story:by_stealth",
+          "outcome": "hidden",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "story_by_friendship.allied",
+          "label": "story:by_friendship: allied",
+          "kind": "occurrence_count",
+          "node": "story:by_friendship",
+          "outcome": "allied",
+          "min": 0,
+          "max": 0
+        },
+        {"id": "story_victory.won", "label": "story:victory: won", "kind": "occurrence_count", "node": "story:victory", "outcome": "won", "min": 1, "max": 1}
+      ]
+    },
+    {
+      "id": "run:too_late",
+      "label": "Allies, but too late: the world changes and the story is already over",
+      "until": 70,
+      "graphs": ["story:the_long_road"],
+      "steps": [
+        {"tick": 2, "command": "story:find_threat", "params": {}},
+        {"tick": 6, "command": "story:win_allies", "params": {}},
+        {"tick": 65, "command": "story:end_threat", "params": {}}
+      ],
+      "expect": [
+        {"id": "n_story_end_threat", "label": "story:end_threat", "kind": "event_count", "event_type": "story:end_threat", "min": 1, "max": 1},
+        {"id": "story_victory.won", "label": "story:victory: won", "kind": "occurrence_count", "node": "story:victory", "outcome": "won", "min": 0, "max": 0},
+        {"id": "story_too_late.lost", "label": "story:too_late: lost", "kind": "occurrence_count", "node": "story:too_late", "outcome": "lost", "min": 1, "max": 1}
+      ]
+    },
+    {
+      "id": "run:small_threads",
+      "label": "Two adventures and two promises, each with its own ending",
+      "until": 60,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "story:offer", "params": {"target": "adventure:cave"}},
+        {"tick": 2, "command": "story:offer", "params": {"target": "adventure:tower"}},
+        {"tick": 5, "command": "story:take_up", "params": {"target": "adventure:cave"}},
+        {"tick": 15, "command": "story:finish", "params": {"target": "adventure:cave"}},
+        {"tick": 16, "command": "story:finish", "params": {"target": "adventure:tower"}},
+        {"tick": 3, "command": "story:give_word", "params": {"target": "promise:return"}},
+        {"tick": 3, "command": "story:give_word", "params": {"target": "promise:silence"}},
+        {"tick": 8, "command": "story:keep_word", "params": {"target": "promise:return"}}
+      ],
+      "expect": [
+        {
+          "id": "story_offer_stands_taken.taken",
+          "label": "story:offer_stands_taken: taken",
+          "kind": "occurrence_count",
+          "node": "story:offer_stands_taken",
+          "outcome": "taken",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "story_offer_stands_gone.gone",
+          "label": "story:offer_stands_gone: gone",
+          "kind": "occurrence_count",
+          "node": "story:offer_stands_gone",
+          "outcome": "gone",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "story_undertaking_finished.finished",
+          "label": "story:undertaking_finished: finished",
+          "kind": "occurrence_count",
+          "node": "story:undertaking_finished",
+          "outcome": "finished",
+          "min": 1,
+          "max": 1
+        },
+        {"id": "n_story_finish", "label": "story:finish", "kind": "event_count", "event_type": "story:finish", "min": 1, "max": 1},
+        {
+          "id": "story_word_given_kept.kept",
+          "label": "story:word_given_kept: kept",
+          "kind": "occurrence_count",
+          "node": "story:word_given_kept",
+          "outcome": "kept",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "story_word_given_broken.broken",
+          "label": "story:word_given_broken: broken",
+          "kind": "occurrence_count",
+          "node": "story:word_given_broken",
+          "outcome": "broken",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "host": {"requests": "complete"}
+    }
+  ]
+}

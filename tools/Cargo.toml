@@ -1,0 +1,22 @@
+[package]
+name = "blackaxiom-sdk-tools"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Generates and checks the BlackAxiom SDK: schemas and versions are read from the repositories' code, and every template, pack and example is run"
+
+[[bin]]
+name = "sdk"
+path = "src/main.rs"
+
+# The repositories are siblings of blackaxiom-sdk, as they are of each other.
+[dependencies]
+blackaxiom-nexus = { path = "../../blackaxiom-nexus" }
+blackaxiom-edict = { path = "../../blackaxiom-edict" }
+blackaxiom-animus = { path = "../../blackaxiom-animus" }
+blackaxiom-omen = { path = "../../blackaxiom-omen" }
+blackaxiom-oracle = { path = "../../blackaxiom-oracle" }
+blackaxiom-host = { path = "../../blackaxiom-host" }
+blackaxiom-scribe = { path = "../../blackaxiom-scribe" }
+
+[workspace]

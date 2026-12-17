@@ -1,0 +1,26 @@
+{
+  "id": "run:logistics",
+  "label": "The van is repaired, the depot supplied",
+  "until": 8,
+  "graphs": [
+    "logistics:recovery"
+  ],
+  "expect": [
+    {
+      "id": "supplied",
+      "label": "The depot is no longer short",
+      "kind": "attribute",
+      "entity": "depot:north",
+      "key": "short",
+      "equals": false
+    },
+    {
+      "id": "repaired",
+      "label": "The van was repaired once",
+      "kind": "event_count",
+      "event_type": "logistics:repaired",
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

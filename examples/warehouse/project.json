@@ -1,0 +1,157 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "wh:warehouse", "version": "0.1.0", "label": "A warehouse floor", "world_id": "warehouse", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+
+  "units": [{"id": "wh:crates", "label": "Crates"}],
+  "predicates": [{"id": "short", "label": "Short of goods", "type": "bool"}],
+  "entity_types": [
+    {"id": "wh:bay", "label": "Bay", "holds_resources": true, "attributes": [{"key": "short", "type": "bool"}]}
+  ],
+  "resources": [
+    {"id": "wh:crate", "label": "Crate", "unit": "wh:crates", "precision": 1, "allow_debt": false, "max_per_account": 10}
+  ],
+  "event_types": [
+    {"id": "wh:pick", "label": "Goods picked from a bay", "fields": [{"name": "target", "kind": "entity"}, {"name": "quantity", "kind": "integer"}]},
+    {"id": "wh:carry", "label": "A crate carried from the dock to a bay", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "wh:shortage", "label": "A bay ran short", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "wh:restocked", "label": "A short bay was restocked", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "host_actions": [{"id": "wh:notify_manager", "label": "Tell the floor manager"}],
+
+  "entities": [
+    {"id": "bay:dock", "type": "wh:bay", "attrs": {"short": false}, "balances": {"wh:crate": 6}},
+    {"id": "bay:shelf", "type": "wh:bay", "attrs": {"short": false}, "balances": {"wh:crate": 4}},
+    {"id": "bay:orders", "type": "wh:bay", "attrs": {"short": false}}
+  ],
+  "society": [
+    {"id": "setup:floor", "command": "core:create_place", "params": {"id": "place:floor", "name": "The floor"}},
+    {"id": "setup:wren", "command": "core:create_individual", "params": {"id": "individual:wren", "display_name": "Wren", "place": "place:floor"}}
+  ],
+
+  "world_actions": [
+    {
+      "id": "wh:pick", "label": "Pick goods for an order", "command": "core:emit", "inputs": ["target", "quantity"],
+      "precondition": {"op": "ge", "args": [
+        {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "wh:crate"}},
+        {"event_field": "quantity"}]},
+      "effects": [{"type": "core:transfer", "args": {"from": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "to": "account:bay:orders", "resource": "wh:crate", "quantity": {"event_field": "quantity"}}}]
+    },
+    {
+      "id": "wh:carry", "label": "Carry a crate from the dock", "command": "core:emit", "inputs": ["target"],
+      "precondition": {"op": "ge", "args": [{"balance": {"account": "account:bay:dock", "resource": "wh:crate"}}, 1]},
+      "effects": [{"type": "core:transfer", "args": {"from": "account:bay:dock", "to": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "wh:crate", "quantity": 1}}]
+    }
+  ],
+  "rules": [
+    {
+      "id": "wh:bay_runs_short", "label": "A bay with fewer than 2 crates is short", "trigger": "wh:pick", "priority": 100,
+      "condition": {"op": "and", "args": [
+        {"op": "lt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "wh:crate"}}, 2]},
+        {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "short"}}, false]}]},
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "short", "value": true}},
+        {"type": "core:emit", "args": {"event_type": "wh:shortage", "payload": {"map": {"target": {"event_field": "target"}}}}}]
+    },
+    {
+      "id": "wh:bay_restocked", "label": "A bay with 2 crates again is no longer short", "trigger": "wh:carry", "priority": 100,
+      "condition": {"op": "and", "args": [
+        {"op": "ge", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "wh:crate"}}, 2]},
+        {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "short"}}, true]}]},
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "short", "value": false}},
+        {"type": "core:emit", "args": {"event_type": "wh:restocked", "payload": {"map": {"target": {"event_field": "target"}}}}}]
+    }
+  ],
+  "checks": [
+    {"id": "check:conserved", "label": "Crates are moved, never made or lost", "expr": {"op": "eq", "args": [
+      {"op": "add", "args": [
+        {"balance": {"account": "account:bay:dock", "resource": "wh:crate"}},
+        {"op": "add", "args": [
+          {"balance": {"account": "account:bay:shelf", "resource": "wh:crate"}},
+          {"balance": {"account": "account:bay:orders", "resource": "wh:crate"}}]}]}, 10]}}
+  ],
+  "scenarios": [
+    {"id": "scenario:limits", "label": "What the world refuses", "until": 3, "steps": [
+      {"id": "step:too_many", "tick": 2, "label": "Moving more than the bay holds", "command": "core:transfer", "params": {"from": "account:bay:shelf", "to": "account:bay:orders", "resource": "wh:crate", "quantity": 5}, "expect": "failed", "expect_code": "INSUFFICIENT_RESOURCE"},
+      {"id": "step:fills", "tick": 2, "label": "The shelf takes 6 more", "command": "core:transfer", "params": {"from": "account:bay:dock", "to": "account:bay:shelf", "resource": "wh:crate", "quantity": 6}, "expect": "completed"},
+      {"id": "step:full", "tick": 3, "label": "A full shelf takes no more", "command": "core:produce", "params": {"account": "account:bay:shelf", "resource": "wh:crate", "quantity": 1}, "expect": "failed"}
+    ]}
+  ],
+
+  "perception": [
+    {"id": "perception:bay", "label": "Seeing that a bay is short, or no longer", "event_type": "entity.attribute_set", "subject": {"payload": "entity"}, "predicate": {"payload": "key"}, "value": {"payload": "value"}}
+  ],
+  "goals": [
+    {"id": "goal:keep_stocked", "label": "Keep the shelf stocked", "wants": {"bay:shelf.short": false}, "only_if": {"bay:shelf.short": true}, "priority_class": 10, "urgency": 100}
+  ],
+  "actions": [
+    {"id": "action:carry", "label": "Carry a crate to the short bay", "requires": {"{target}.short": true}, "produces": {"{target}.short": false}, "targets": [{"name": "target", "believed": "short", "equals": true}],
+     "performs": {"command": "wh:carry", "params": {"target": "{target}"}}}
+  ],
+  "archetypes": [{"id": "archetype:hand", "label": "Warehouse hand", "goals": ["goal:keep_stocked"], "actions": ["action:carry"]}],
+  "actors": [{"id": "agent:wren", "archetype": "archetype:hand", "entity": "individual:wren", "knows": {"bay:shelf.short": false}}],
+
+  "graphs": [
+    {
+      "id": "wh:shortage_followup", "label": "A shortage must be dealt with", "version": 1, "arcs": ["main"],
+      "completion_condition": {"op": "any", "args": [
+        {"op": "outcome_is", "node": "wh:dealt_with", "outcome": "closed"},
+        {"op": "outcome_is", "node": "wh:manager_told", "outcome": "told"}]},
+      "roles": [],
+      "nodes": [
+        {"id": "wh:noticed", "label": "The shortage is noticed", "arc_id": "main", "kind": "observe", "priority": 100,
+         "eligibility": {"op": "event_occurred", "event_type": "wh:shortage"},
+         "outcomes": [{"id": "noticed", "order": 1, "effects": []}]},
+        {"id": "wh:dealt_with", "label": "The bay is restocked in time", "arc_id": "main", "kind": "narrative", "priority": 50,
+         "eligibility": {"op": "all", "args": [{"op": "event_occurred", "event_type": "wh:restocked"}, {"op": "obligation_is", "obligation": "wh:restock_due", "status": "open"}]},
+         "outcomes": [{"id": "closed", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "wh:restock_due", "disposition": "restocked", "status": "fulfilled"}]}]},
+        {"id": "wh:manager_told", "label": "The manager is told it was not", "arc_id": "main", "kind": "host_task", "priority": 50,
+         "eligibility": {"op": "obligation_is", "obligation": "wh:restock_due", "status": "broken"},
+         "start_effects": [{"type": "request_host_task", "task": "wh:notify_manager", "parameters": {}}],
+         "outcomes": [{"id": "told", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]}
+      ],
+      "edges": [
+        {"id": "e:noticed_dealt", "kind": "requires", "source": "wh:noticed", "source_outcome": "noticed", "target": "wh:dealt_with"}
+      ],
+      "obligations": [
+        {"id": "wh:restock_due", "label": "Restock is due", "open_on": "wh:noticed", "deadline_ticks": 4, "closure_required": true,
+         "permitted_dispositions": ["restocked", "missed"], "deadline_disposition": {"disposition": "missed", "status": "broken"}}
+      ]
+    }
+  ],
+
+  "living_runs": [
+    {"id": "run:restock", "label": "The shelf runs short and the hand restocks it", "until": 6, "graphs": ["wh:shortage_followup"], "host": {"requests": "complete"},
+     "steps": [{"tick": 2, "command": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}}],
+     "expect": [
+       {"id": "saw_it", "label": "The hand acted on what it believed", "kind": "basis_cites", "action": "action:carry", "predicate": "short"},
+       {"id": "one_carry", "label": "One crate was carried, once", "kind": "intent_count", "action": "action:carry", "status": "committed", "min": 1, "max": 1},
+       {"id": "shelf", "label": "The shelf has 2 crates", "kind": "balance", "entity": "bay:shelf", "resource": "wh:crate", "equals": 2},
+       {"id": "not_short", "label": "The world says it is not short", "kind": "attribute", "entity": "bay:shelf", "key": "short", "equals": false},
+       {"id": "kept", "label": "The obligation was met", "kind": "obligation_count", "obligation": "wh:restock_due", "status": "fulfilled", "min": 1, "max": 1},
+       {"id": "conserved", "label": "No crate was made or lost", "kind": "check", "expr": {"op": "eq", "args": [{"op": "add", "args": [{"balance": {"account": "account:bay:dock", "resource": "wh:crate"}}, {"op": "add", "args": [{"balance": {"account": "account:bay:shelf", "resource": "wh:crate"}}, {"balance": {"account": "account:bay:orders", "resource": "wh:crate"}}]}]}, 10]}}
+     ]},
+    {"id": "run:dock_empty", "label": "Nothing on the dock: the world refuses, and the shortage runs its course", "until": 11, "graphs": ["wh:shortage_followup"], "host": {"requests": "complete"},
+     "steps": [
+       {"tick": 2, "command": "wh:pick", "params": {"target": "bay:dock", "quantity": 6}},
+       {"tick": 3, "command": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}}],
+     "expect": [
+       {"id": "refused", "label": "The carry is refused", "kind": "intent_count", "action": "action:carry", "status": "failed", "min": 1},
+       {"id": "unmoved", "label": "Nothing moved", "kind": "balance", "entity": "bay:shelf", "resource": "wh:crate", "equals": 1},
+       {"id": "missed", "label": "The obligation was broken at its deadline", "kind": "obligation_count", "obligation": "wh:restock_due", "status": "broken", "disposition": "missed", "min": 1, "max": 1},
+       {"id": "told", "label": "The manager was told", "kind": "occurrence_count", "node": "wh:manager_told", "outcome": "told", "min": 1, "max": 1}
+     ]},
+    {"id": "run:host_carries", "label": "A host carries the crate on screen and reports it", "until": 8, "graphs": ["wh:shortage_followup"],
+     "host": {"requests": "complete", "actions": {"action:carry": {"ok": true, "commands": [{"command": "wh:carry", "params": {"target": "{target}"}}]}}},
+     "steps": [
+       {"tick": 2, "kind": "claim", "actor": "agent:wren", "executor": "host:view"},
+       {"tick": 2, "command": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}}],
+     "expect": [
+       {"id": "by_host", "label": "The host carried it out", "kind": "outcome_count", "actor": "agent:wren", "executor": "host:view", "ok": true, "min": 1, "max": 1},
+       {"id": "committed", "label": "and the world moved one crate", "kind": "balance", "entity": "bay:shelf", "resource": "wh:crate", "equals": 2},
+       {"id": "kept", "label": "The same obligation was met", "kind": "obligation_count", "obligation": "wh:restock_due", "status": "fulfilled", "min": 1, "max": 1}
+     ]}
+  ]
+}

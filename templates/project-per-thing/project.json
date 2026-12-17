@@ -1,0 +1,81 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "my:tickets", "version": "0.1.0", "label": "One development for each thing: every ticket must be answered in time", "world_id": "tickets", "seed": 1, "profile": "minimal"},
+  "modules": {"world": true, "actors": false, "narrative": true},
+
+  "predicates": [{"id": "answered", "label": "Answered", "type": "bool"}, {"id": "weight", "label": "Weight", "type": "int"}],
+  "entity_types": [
+    {"id": "my:ticket", "label": "Ticket", "holds_resources": false, "attributes": [{"key": "answered", "type": "bool"}, {"key": "weight", "type": "int"}]}
+  ],
+  "event_types": [
+    {"id": "my:open_ticket", "label": "A ticket was opened", "fields": [{"name": "target", "kind": "entity"}, {"name": "weight", "kind": "integer"}]},
+    {"id": "my:answer_ticket", "label": "A ticket was answered", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "host_actions": [{"id": "my:remind", "label": "Remind someone of a ticket"}],
+
+  "world_actions": [
+    {"id": "my:open_ticket", "label": "Open a ticket: the thing is made in play", "command": "core:emit", "inputs": ["target", "weight"],
+     "precondition": {"op": "gt", "args": [{"event_field": "weight"}, 0]},
+     "effects": [{"type": "core:create_entity", "args": {"id": {"event_field": "target"}, "type": "my:ticket", "attrs": {"map": {"answered": false, "weight": {"event_field": "weight"}}}}}]},
+    {"id": "my:answer_ticket", "label": "Answer a ticket", "command": "core:emit", "inputs": ["target"],
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "answered"}}, false]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "answered", "value": true}}]}
+  ],
+  "invariants": [
+    {"id": "my:weight_is_positive", "label": "A ticket always weighs something", "entity_type": "my:ticket",
+     "condition": {"op": "gt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "weight"}}, 0]}}
+  ],
+
+  "graphs": [
+    {
+      "id": "my:ticket_due", "label": "A ticket is answered in time, or someone is reminded", "version": 1, "arcs": ["main"],
+      "activation_triggers": [
+        {"id": "my:on_open", "label": "One for each ticket opened", "event_type": "my:open_ticket", "context_map": {"ticket": "target"}, "dedup_key": ["ticket"], "max_instances": 1}
+      ],
+      "roles": [
+        {"id": "my:the_ticket", "label": "The ticket", "entity_type": "my:ticket", "mode": "context", "context_key": "ticket", "replacement_allowed": false}
+      ],
+      "completion_condition": {"op": "any", "args": [
+        {"op": "outcome_is", "node": "my:answered_in_time", "outcome": "answered"},
+        {"op": "outcome_is", "node": "my:reminded", "outcome": "reminded"}]},
+      "nodes": [
+        {"id": "my:opened", "label": "It is opened", "arc_id": "main", "kind": "observe", "priority": 100, "roles": ["my:the_ticket"],
+         "eligibility": {"op": "event_matched", "event_type": "my:open_ticket", "scope": "role", "role": "my:the_ticket"},
+         "outcomes": [{"id": "opened", "order": 1, "effects": []}]},
+        {"id": "my:answered_in_time", "label": "This ticket is answered", "arc_id": "main", "kind": "narrative", "priority": 50, "roles": ["my:the_ticket"],
+         "eligibility": {"op": "all", "args": [
+           {"op": "event_matched", "event_type": "my:answer_ticket", "scope": "role", "role": "my:the_ticket"},
+           {"op": "obligation_is", "obligation": "my:answer_due", "status": "open"}]},
+         "outcomes": [{"id": "answered", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "my:answer_due", "disposition": "answered", "status": "fulfilled"}]}]},
+        {"id": "my:reminded", "label": "Someone is reminded of this ticket", "arc_id": "main", "kind": "host_task", "priority": 50, "roles": ["my:the_ticket"],
+         "eligibility": {"op": "obligation_is", "obligation": "my:answer_due", "status": "broken"},
+         "start_effects": [{"type": "request_host_task", "task": "my:remind", "parameters": {}}],
+         "outcomes": [{"id": "reminded", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]}
+      ],
+      "edges": [{"id": "e:opened_answered", "kind": "requires", "source": "my:opened", "source_outcome": "opened", "target": "my:answered_in_time"}],
+      "obligations": [
+        {"id": "my:answer_due", "label": "An answer is due", "open_on": "my:opened", "deadline_ticks": 3, "closure_required": true,
+         "permitted_dispositions": ["answered", "waited"], "deadline_disposition": {"disposition": "waited", "status": "broken"}}
+      ]
+    }
+  ],
+
+  "living_runs": [
+    {"id": "run:two_tickets", "label": "Two tickets, one answered: each has its own development", "until": 8, "graphs": [], "host": {"requests": "complete"},
+     "steps": [
+       {"tick": 2, "command": "my:open_ticket", "params": {"target": "ticket:a", "weight": 1}},
+       {"tick": 3, "command": "my:open_ticket", "params": {"target": "ticket:b", "weight": 2}},
+       {"tick": 4, "command": "my:answer_ticket", "params": {"target": "ticket:a"}},
+       {"tick": 5, "command": "my:answer_ticket", "params": {"target": "ticket:a"}},
+       {"tick": 5, "command": "my:open_ticket", "params": {"target": "ticket:c", "weight": 0}}],
+     "expect": [
+       {"id": "two", "label": "Two developments, for the two tickets there are", "kind": "development", "graph": "my:ticket_due", "min": 2, "max": 2},
+       {"id": "a_kept", "label": "One was answered in time", "kind": "obligation_count", "obligation": "my:answer_due", "status": "fulfilled", "min": 1, "max": 1},
+       {"id": "b_late", "label": "The other was not", "kind": "obligation_count", "obligation": "my:answer_due", "status": "broken", "min": 1, "max": 1},
+       {"id": "reminded", "label": "One reminder", "kind": "occurrence_count", "node": "my:reminded", "outcome": "reminded", "min": 1, "max": 1},
+       {"id": "answered_once", "label": "Answering twice was refused", "kind": "event_count", "event_type": "my:answer_ticket", "min": 1, "max": 1},
+       {"id": "a", "label": "a is answered", "kind": "attribute", "entity": "ticket:a", "key": "answered", "equals": true},
+       {"id": "b", "label": "b is not", "kind": "attribute", "entity": "ticket:b", "key": "answered", "equals": false}]}
+  ]
+}

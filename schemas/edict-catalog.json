@@ -1,0 +1,1548 @@
+{
+  "commands": [
+    {
+      "command": "core:create_entity",
+      "emits": [
+        "entity.created"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": false
+        },
+        {
+          "kind": "entity_type",
+          "name": "type",
+          "required": true
+        },
+        {
+          "kind": "map",
+          "name": "attrs",
+          "required": false
+        }
+      ],
+      "summary": "Create an entity of a type with initial attributes"
+    },
+    {
+      "command": "core:set_attr",
+      "emits": [
+        "entity.attribute_set"
+      ],
+      "params": [
+        {
+          "kind": "entity",
+          "name": "entity",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "key",
+          "required": true
+        },
+        {
+          "kind": "value",
+          "name": "value",
+          "required": true
+        }
+      ],
+      "summary": "Set one attribute of an entity"
+    },
+    {
+      "command": "core:archive_entity",
+      "emits": [
+        "entity.archived",
+        "resource.transferred",
+        "relationship.removed"
+      ],
+      "params": [
+        {
+          "kind": "entity",
+          "name": "entity",
+          "required": true
+        },
+        {
+          "kind": "account",
+          "name": "transfer_to",
+          "required": false
+        }
+      ],
+      "summary": "Archive an entity; its holdings move to another account"
+    },
+    {
+      "command": "core:create_account",
+      "emits": [
+        "account.created"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": false
+        },
+        {
+          "kind": "entity",
+          "name": "owner",
+          "required": true
+        }
+      ],
+      "summary": "Open an account owned by an entity"
+    },
+    {
+      "command": "core:produce",
+      "emits": [
+        "resource.produced"
+      ],
+      "params": [
+        {
+          "kind": "account",
+          "name": "account",
+          "required": true
+        },
+        {
+          "kind": "resource",
+          "name": "resource",
+          "required": true
+        },
+        {
+          "kind": "quantity",
+          "name": "quantity",
+          "required": true
+        }
+      ],
+      "summary": "Add a quantity of a resource to an account"
+    },
+    {
+      "command": "core:consume",
+      "emits": [
+        "resource.consumed"
+      ],
+      "params": [
+        {
+          "kind": "account",
+          "name": "account",
+          "required": true
+        },
+        {
+          "kind": "resource",
+          "name": "resource",
+          "required": true
+        },
+        {
+          "kind": "quantity",
+          "name": "quantity",
+          "required": true
+        }
+      ],
+      "summary": "Remove a quantity of a resource from an account"
+    },
+    {
+      "command": "core:transfer",
+      "emits": [
+        "resource.transferred"
+      ],
+      "params": [
+        {
+          "kind": "account",
+          "name": "from",
+          "required": true
+        },
+        {
+          "kind": "account",
+          "name": "to",
+          "required": true
+        },
+        {
+          "kind": "resource",
+          "name": "resource",
+          "required": true
+        },
+        {
+          "kind": "quantity",
+          "name": "quantity",
+          "required": true
+        }
+      ],
+      "summary": "Move a quantity of a resource between two accounts"
+    },
+    {
+      "command": "core:reserve",
+      "emits": [
+        "resource.reserved"
+      ],
+      "params": [
+        {
+          "kind": "account",
+          "name": "account",
+          "required": true
+        },
+        {
+          "kind": "resource",
+          "name": "resource",
+          "required": true
+        },
+        {
+          "kind": "quantity",
+          "name": "quantity",
+          "required": true
+        }
+      ],
+      "summary": "Hold part of a balance so it cannot be spent"
+    },
+    {
+      "command": "core:release",
+      "emits": [
+        "resource.released"
+      ],
+      "params": [
+        {
+          "kind": "account",
+          "name": "account",
+          "required": true
+        },
+        {
+          "kind": "resource",
+          "name": "resource",
+          "required": true
+        },
+        {
+          "kind": "quantity",
+          "name": "quantity",
+          "required": true
+        }
+      ],
+      "summary": "Release a held quantity"
+    },
+    {
+      "command": "core:relate",
+      "emits": [
+        "relationship.created"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": false
+        },
+        {
+          "kind": "relationship_kind",
+          "name": "kind",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "from",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "to",
+          "required": true
+        },
+        {
+          "kind": "map",
+          "name": "attrs",
+          "required": false
+        }
+      ],
+      "summary": "Create a relationship of a kind between two entities"
+    },
+    {
+      "command": "core:unrelate",
+      "emits": [
+        "relationship.removed"
+      ],
+      "params": [
+        {
+          "kind": "relationship",
+          "name": "id",
+          "required": true
+        }
+      ],
+      "summary": "Remove a relationship"
+    },
+    {
+      "command": "core:emit",
+      "emits": [],
+      "params": [
+        {
+          "kind": "event_type",
+          "name": "event_type",
+          "required": true
+        },
+        {
+          "kind": "value",
+          "name": "payload",
+          "required": false
+        },
+        {
+          "kind": "string_list",
+          "name": "subjects",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "visibility",
+          "required": false
+        }
+      ],
+      "summary": "Commit an event of a declared type"
+    },
+    {
+      "command": "core:create_collection",
+      "emits": [
+        "collection.created",
+        "incarnation.renewed"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "definition",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "owner",
+          "required": false
+        },
+        {
+          "kind": "string_list",
+          "name": "items",
+          "required": false
+        },
+        {
+          "kind": "string_list",
+          "name": "keys",
+          "required": false
+        }
+      ],
+      "summary": "Create an instance of a content collection definition, optionally with its first members (and their keys)"
+    },
+    {
+      "command": "core:collection_insert",
+      "emits": [
+        "collection.inserted",
+        "incarnation.renewed"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "collection",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "item",
+          "required": true
+        },
+        {
+          "kind": "integer",
+          "name": "position",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "key",
+          "required": false
+        }
+      ],
+      "summary": "Put a record into a collection: at a position of a sequence, under a key of a keyed collection, else in canonical order"
+    },
+    {
+      "command": "core:collection_remove",
+      "emits": [
+        "collection.removed"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "collection",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "item",
+          "required": true
+        }
+      ],
+      "summary": "Take a record out of a collection"
+    },
+    {
+      "command": "core:collection_move",
+      "emits": [
+        "collection.removed",
+        "collection.inserted",
+        "incarnation.renewed"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "from",
+          "required": true
+        },
+        {
+          "kind": "record",
+          "name": "to",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "item",
+          "required": true
+        },
+        {
+          "kind": "integer",
+          "name": "position",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "key",
+          "required": false
+        }
+      ],
+      "summary": "Move a record from one collection to another, removing and inserting it atomically"
+    },
+    {
+      "command": "core:collection_swap",
+      "emits": [
+        "collection.reordered"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "collection",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "a",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "b",
+          "required": true
+        }
+      ],
+      "summary": "Swap two members of a sequence"
+    },
+    {
+      "command": "core:collection_reorder",
+      "emits": [
+        "collection.reordered"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "collection",
+          "required": true
+        },
+        {
+          "kind": "string_list",
+          "name": "items",
+          "required": true
+        }
+      ],
+      "summary": "Put the members of a sequence in a named order"
+    },
+    {
+      "command": "core:collection_shuffle",
+      "emits": [
+        "collection.shuffled"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "collection",
+          "required": true
+        }
+      ],
+      "summary": "Shuffle a sequence with its designated random stream"
+    },
+    {
+      "command": "core:activate_rule",
+      "emits": [
+        "rule.activated"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "kind",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "source",
+          "required": false
+        },
+        {
+          "kind": "entity",
+          "name": "target",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "field",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "precedence",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "combine",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "value",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "event_type",
+          "required": false
+        },
+        {
+          "kind": "bool",
+          "name": "suppress",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "max_applications",
+          "required": false
+        },
+        {
+          "kind": "string_list",
+          "name": "depends_on",
+          "required": false
+        }
+      ],
+      "summary": "Activate a rule instance (derived modifier, cost modifier, restriction, replacement, prevention) bound to a source and a target"
+    },
+    {
+      "command": "core:deactivate_rule",
+      "emits": [
+        "rule.deactivated"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "id",
+          "required": true
+        }
+      ],
+      "summary": "Deactivate a rule instance"
+    },
+    {
+      "command": "core:open_window",
+      "emits": [
+        "window.opened"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "procedure",
+          "required": true
+        },
+        {
+          "kind": "string_list",
+          "name": "actors",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "step",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "deadline_tick",
+          "required": false
+        }
+      ],
+      "summary": "Open a window of a content procedure for its eligible actors, at its first step or a named one, with an optional deadline"
+    },
+    {
+      "command": "core:submit_operation",
+      "emits": [
+        "resource.consumed",
+        "operation.accepted",
+        "operation.declared"
+      ],
+      "params": [
+        {
+          "kind": "new_id",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "record",
+          "name": "window",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "actor",
+          "required": true
+        },
+        {
+          "kind": "action",
+          "name": "operation",
+          "required": true
+        },
+        {
+          "kind": "value",
+          "name": "parameters",
+          "required": false
+        },
+        {
+          "kind": "value",
+          "name": "targets",
+          "required": false
+        },
+        {
+          "kind": "account",
+          "name": "account",
+          "required": false
+        },
+        {
+          "kind": "entity",
+          "name": "owner",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "priority",
+          "required": false
+        },
+        {
+          "kind": "value",
+          "name": "continuation",
+          "required": false
+        }
+      ],
+      "summary": "Submit an operation the window's step permits: paid now, then waiting (or concealed until revealed) as a pending operation"
+    },
+    {
+      "command": "core:pass_window",
+      "emits": [
+        "window.passed"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "window",
+          "required": true
+        },
+        {
+          "kind": "entity",
+          "name": "actor",
+          "required": true
+        }
+      ],
+      "summary": "Pass priority (or declare nothing) in a window"
+    },
+    {
+      "command": "core:cancel_operation",
+      "emits": [
+        "resource.produced",
+        "operation.cancelled"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "operation",
+          "required": true
+        }
+      ],
+      "summary": "Cancel a pending operation; its paid cost follows its class's disposition"
+    },
+    {
+      "command": "core:resolve_operation",
+      "emits": [
+        "operation.selected"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "window",
+          "required": true
+        },
+        {
+          "kind": "record",
+          "name": "operation",
+          "required": true
+        }
+      ],
+      "summary": "Name the waiting operation a window in selected order resolves next"
+    },
+    {
+      "command": "core:close_window",
+      "emits": [
+        "resource.produced",
+        "operation.cancelled",
+        "window.closed"
+      ],
+      "params": [
+        {
+          "kind": "record",
+          "name": "window",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "reason",
+          "required": false
+        }
+      ],
+      "summary": "Close a window; its open operations are cancelled with their costs' dispositions"
+    }
+  ],
+  "engine_version": "0.1.0",
+  "event_metadata": [
+    {
+      "kind": "event_type",
+      "name": "$type"
+    },
+    {
+      "kind": "integer",
+      "name": "$tick"
+    },
+    {
+      "kind": "string",
+      "name": "$event_id"
+    },
+    {
+      "kind": "entity",
+      "name": "$actor_id"
+    },
+    {
+      "kind": "string_list",
+      "name": "$subjects"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        {
+          "kind": "entity",
+          "name": "id"
+        },
+        {
+          "kind": "entity_type",
+          "name": "type"
+        },
+        {
+          "kind": "map",
+          "name": "attrs"
+        }
+      ],
+      "summary": "An entity was created",
+      "type": "entity.created"
+    },
+    {
+      "fields": [
+        {
+          "kind": "entity",
+          "name": "entity"
+        },
+        {
+          "kind": "string",
+          "name": "key"
+        },
+        {
+          "kind": "value",
+          "name": "value"
+        },
+        {
+          "kind": "value",
+          "name": "previous"
+        }
+      ],
+      "summary": "An attribute changed",
+      "type": "entity.attribute_set"
+    },
+    {
+      "fields": [
+        {
+          "kind": "entity",
+          "name": "id"
+        }
+      ],
+      "summary": "An entity was archived",
+      "type": "entity.archived"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "id"
+        },
+        {
+          "kind": "entity",
+          "name": "owner"
+        }
+      ],
+      "summary": "An account was opened",
+      "type": "account.created"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "account"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "balance"
+        }
+      ],
+      "summary": "A quantity was added to an account",
+      "type": "resource.produced"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "account"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "balance"
+        }
+      ],
+      "summary": "A quantity was removed from an account",
+      "type": "resource.consumed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "from"
+        },
+        {
+          "kind": "account",
+          "name": "to"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "from_balance"
+        },
+        {
+          "kind": "integer",
+          "name": "to_balance"
+        }
+      ],
+      "summary": "A quantity moved between accounts",
+      "type": "resource.transferred"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "account"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "balance"
+        }
+      ],
+      "summary": "A quantity was put on hold (balance = total held)",
+      "type": "resource.reserved"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "account"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "balance"
+        }
+      ],
+      "summary": "A held quantity was released (balance = total held)",
+      "type": "resource.released"
+    },
+    {
+      "fields": [
+        {
+          "kind": "account",
+          "name": "account"
+        },
+        {
+          "kind": "resource",
+          "name": "resource"
+        },
+        {
+          "kind": "integer",
+          "name": "quantity"
+        },
+        {
+          "kind": "integer",
+          "name": "balance"
+        }
+      ],
+      "summary": "A quantity reached its expiry and left the account (balance = what is left)",
+      "type": "resource.expired"
+    },
+    {
+      "fields": [
+        {
+          "kind": "relationship",
+          "name": "id"
+        },
+        {
+          "kind": "relationship_kind",
+          "name": "kind"
+        },
+        {
+          "kind": "entity",
+          "name": "from"
+        },
+        {
+          "kind": "entity",
+          "name": "to"
+        }
+      ],
+      "summary": "A relationship was created",
+      "type": "relationship.created"
+    },
+    {
+      "fields": [
+        {
+          "kind": "relationship",
+          "name": "id"
+        },
+        {
+          "kind": "relationship_kind",
+          "name": "kind"
+        },
+        {
+          "kind": "string",
+          "name": "reason"
+        }
+      ],
+      "summary": "A relationship was removed",
+      "type": "relationship.removed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "string",
+          "name": "rule"
+        },
+        {
+          "kind": "string",
+          "name": "code"
+        },
+        {
+          "kind": "string",
+          "name": "message"
+        },
+        {
+          "kind": "string",
+          "name": "event"
+        }
+      ],
+      "summary": "A rule's condition or effects failed; nothing it attempted was committed",
+      "type": "rule.failed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "string",
+          "name": "module"
+        },
+        {
+          "kind": "string",
+          "name": "command"
+        },
+        {
+          "kind": "string",
+          "name": "code"
+        },
+        {
+          "kind": "string",
+          "name": "message"
+        }
+      ],
+      "summary": "An effect a module asked for failed; nothing it attempted was committed",
+      "type": "module.effect_failed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "integer",
+          "name": "deferred"
+        },
+        {
+          "kind": "string",
+          "name": "reason"
+        }
+      ],
+      "summary": "The reaction limit was reached; the remaining reactions run on a later tick",
+      "type": "diagnostic.reactions_deferred"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "definition"
+        },
+        {
+          "kind": "value",
+          "name": "owner"
+        },
+        {
+          "kind": "integer",
+          "name": "size"
+        }
+      ],
+      "summary": "A collection instance was created",
+      "type": "collection.created"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "collection"
+        },
+        {
+          "kind": "value",
+          "name": "item"
+        },
+        {
+          "kind": "integer",
+          "name": "position"
+        },
+        {
+          "kind": "value",
+          "name": "key"
+        },
+        {
+          "kind": "integer",
+          "name": "size"
+        }
+      ],
+      "summary": "A record entered a collection",
+      "type": "collection.inserted"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "collection"
+        },
+        {
+          "kind": "value",
+          "name": "item"
+        },
+        {
+          "kind": "integer",
+          "name": "size"
+        }
+      ],
+      "summary": "A record left a collection",
+      "type": "collection.removed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "collection"
+        },
+        {
+          "kind": "value",
+          "name": "items"
+        }
+      ],
+      "summary": "A sequence's members were swapped or put in a named order",
+      "type": "collection.reordered"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "collection"
+        },
+        {
+          "kind": "value",
+          "name": "stream"
+        },
+        {
+          "kind": "integer",
+          "name": "size"
+        }
+      ],
+      "summary": "A sequence was shuffled with its designated stream (its order is not in the event)",
+      "type": "collection.shuffled"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "item"
+        },
+        {
+          "kind": "integer",
+          "name": "incarnation"
+        },
+        {
+          "kind": "value",
+          "name": "collection"
+        }
+      ],
+      "summary": "A record became a new incarnation on entering a collection; references to the old one no longer resolve",
+      "type": "incarnation.renewed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "definition"
+        }
+      ],
+      "summary": "A rule instance was activated",
+      "type": "rule.activated"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        }
+      ],
+      "summary": "A rule instance was deactivated",
+      "type": "rule.deactivated"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "procedure"
+        },
+        {
+          "kind": "value",
+          "name": "step"
+        },
+        {
+          "kind": "value",
+          "name": "actors"
+        },
+        {
+          "kind": "value",
+          "name": "priority"
+        }
+      ],
+      "summary": "A procedure window opened",
+      "type": "window.opened"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "actor"
+        },
+        {
+          "kind": "integer",
+          "name": "passes"
+        }
+      ],
+      "summary": "An eligible actor passed in a window",
+      "type": "window.passed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "step"
+        }
+      ],
+      "summary": "A window moved to its procedure's next step",
+      "type": "window.advanced"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "reason"
+        }
+      ],
+      "summary": "A window closed",
+      "type": "window.closed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "reason"
+        }
+      ],
+      "summary": "A window reached its deadline",
+      "type": "window.expired"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "actor"
+        },
+        {
+          "kind": "value",
+          "name": "operation"
+        },
+        {
+          "kind": "value",
+          "name": "parameters"
+        },
+        {
+          "kind": "value",
+          "name": "cost"
+        }
+      ],
+      "summary": "An operation was accepted into a window, its cost paid, and waits to resolve",
+      "type": "operation.accepted"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "actor"
+        }
+      ],
+      "summary": "An actor declared an operation that stays concealed until every actor has",
+      "type": "operation.declared"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "actor"
+        },
+        {
+          "kind": "value",
+          "name": "operation"
+        },
+        {
+          "kind": "value",
+          "name": "parameters"
+        }
+      ],
+      "summary": "A concealed declaration was revealed and waits to resolve",
+      "type": "operation.revealed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        }
+      ],
+      "summary": "The operation a window resolves next was named",
+      "type": "operation.selected"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "bool",
+          "name": "refunded"
+        }
+      ],
+      "summary": "A pending operation was cancelled",
+      "type": "operation.cancelled"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "bool",
+          "name": "refunded"
+        }
+      ],
+      "summary": "A pending operation expired with its window",
+      "type": "operation.expired"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "events"
+        }
+      ],
+      "summary": "A pending operation resolved; the events its operation committed",
+      "type": "operation.completed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "id"
+        },
+        {
+          "kind": "value",
+          "name": "window"
+        },
+        {
+          "kind": "value",
+          "name": "code"
+        },
+        {
+          "kind": "value",
+          "name": "message"
+        }
+      ],
+      "summary": "A pending operation could not resolve, and why",
+      "type": "operation.failed"
+    },
+    {
+      "fields": [
+        {
+          "kind": "value",
+          "name": "rule"
+        },
+        {
+          "kind": "value",
+          "name": "entity"
+        },
+        {
+          "kind": "integer",
+          "name": "round"
+        }
+      ],
+      "summary": "A stabilization rule applied to an entity in a round of a boundary",
+      "type": "stabilization.applied"
+    }
+  ],
+  "operators": [
+    "and",
+    "or",
+    "not",
+    "eq",
+    "ne",
+    "lt",
+    "le",
+    "gt",
+    "ge",
+    "add",
+    "sub",
+    "mul",
+    "div",
+    "if",
+    "min",
+    "max",
+    "concat",
+    "len",
+    "contains",
+    "coalesce",
+    "mod"
+  ],
+  "profiles": [
+    {
+      "id": "minimal",
+      "society": false
+    },
+    {
+      "id": "persistent_society",
+      "society": true
+    },
+    {
+      "id": "spatial_gameplay",
+      "society": false
+    },
+    {
+      "id": "strategic_simulation",
+      "society": true
+    },
+    {
+      "id": "abstract_rules",
+      "society": false
+    }
+  ],
+  "society_commands": [
+    "core:create_individual",
+    "core:set_availability",
+    "core:relocate_individual",
+    "core:deactivate_individual",
+    "core:archive_individual",
+    "core:create_place",
+    "core:set_place",
+    "core:link_places",
+    "core:set_place_link",
+    "core:unlink_places",
+    "core:create_institution",
+    "core:add_member",
+    "core:remove_member",
+    "core:create_office",
+    "core:appoint",
+    "core:vacate_office",
+    "core:grant_authority",
+    "core:revoke_authority",
+    "core:institution_decide",
+    "core:create_commitment",
+    "core:transition_commitment",
+    "core:settle_commitment",
+    "core:define_fact",
+    "core:assert_fact",
+    "core:update_fact",
+    "core:set_belief",
+    "core:set_beliefs",
+    "core:create_channel",
+    "core:transmit_information",
+    "core:set_dimension",
+    "core:define_dimension",
+    "core:set_goal",
+    "core:create_external_task",
+    "core:accept_external_task",
+    "core:cancel_external_task",
+    "core:resolve_external_task",
+    "core:cancel_scheduled_action",
+    "core:place_hold",
+    "core:release_hold",
+    "core:offer_work",
+    "core:set_offer",
+    "core:take_offer",
+    "core:leave_offer",
+    "core:register_decision_provider",
+    "core:revoke_decision_provider"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "run:patrol",
+  "label": "Only the guard who believes there is trouble goes",
+  "until": 6,
+  "graphs": [
+    "patrol:peace_kept"
+  ],
+  "expect": [
+    {
+      "id": "quiet",
+      "label": "The gate is quiet",
+      "kind": "attribute",
+      "entity": "post:gate",
+      "key": "troubled",
+      "equals": false
+    },
+    {
+      "id": "informed",
+      "label": "The informed guard acted, once",
+      "kind": "intent_count",
+      "actor": "agent:informed",
+      "action": "action:settle",
+      "status": "committed",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "unaware",
+      "label": "The unaware guard did not",
+      "kind": "intent_count",
+      "actor": "agent:unaware",
+      "action": "action:settle",
+      "max": 0
+    },
+    {
+      "id": "development",
+      "label": "The development closed",
+      "kind": "development",
+      "graph": "patrol:peace_kept",
+      "status": "resolved",
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

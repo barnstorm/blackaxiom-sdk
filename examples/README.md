@@ -1,0 +1,17 @@
+# Examples
+
+- [decompositions.md](decompositions.md): requirements taken apart, with the tempting wrong answer for each. Read this
+  before your first design.
+- [warehouse](warehouse/README.md): one requirement followed all the way to a running host. Start here.
+- [market](market/README.md): "we need a quest system and NPC AI for this", and why neither was needed. Witnesses, hearsay,
+  the best of several targets, a week's deadline.
+
+In the repositories, for features this SDK only names:
+
+- `blackaxiom-scribe/examples/alife`: places, offers of work, witnesses, rumours, orders from a leader, fading beliefs,
+  promotion of bystanders, a host that claims an actor, calibration.
+- `blackaxiom-scribe/examples/stock`: a ledger with rules, and an incident that follows it. It does not export as it
+  stands.
+
+Do not learn the architecture from `blackaxiom-game`, `blackaxiom-settlement` or `blackaxiom-link`: two are scratch work
+and one is retired.

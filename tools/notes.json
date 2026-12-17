@@ -1,0 +1,29 @@
+{
+  "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-16"},
+  "status": "Development snapshot of each repository's main branch. Not an approved release.",
+  "verified": [
+    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
+    "The repositories' own test suites were not run for this manifest."
+  ],
+  "open": [
+    "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
+    "None of the repositories has a licence file. Ask the owner before you distribute anything built on them.",
+    "The crates are not published: they are used as path dependencies between sibling folders.",
+    "Deferred by the owner: network transports, remote deployment, language bindings beyond C, dynamic plugin loading, ORACLE's scheduler and pipelines."
+  ],
+  "repositories": {
+    "blackaxiom-nexus": {"part": "NEXUS", "needed_by": "everything", "access": "public"},
+    "blackaxiom-edict": {"part": "EDICT", "needed_by": "SCRIBE; a host that uses it", "access": "public"},
+    "blackaxiom-animus": {"part": "ANIMUS", "needed_by": "SCRIBE; a host that uses it", "access": "public"},
+    "blackaxiom-omen": {"part": "OMEN", "needed_by": "SCRIBE; a host that uses it", "access": "public"},
+    "blackaxiom-oracle": {"part": "ORACLE", "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency", "access": "public"},
+    "blackaxiom-host": {"part": "the host session library", "needed_by": "SCRIBE; every host", "access": "public"},
+    "blackaxiom-scribe": {"part": "SCRIBE", "needed_by": "authoring and testing", "access": "public"},
+    "blackaxiom-godot": {"part": "the Godot 4.7 binding", "needed_by": "Godot hosts", "access": "private"}
+  },
+  "not_part_of_the_sdk": {
+    "blackaxiom-link": "retired stopgap. Never use it.",
+    "blackaxiom-game": "scratch host and proofs",
+    "blackaxiom-settlement": "test composition"
+  }
+}

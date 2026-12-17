@@ -1,0 +1,5163 @@
+{
+  "actor_fields": {
+    "action": [
+      {
+        "def": true,
+        "help": "Whether the action permits interruption (ANIMUS 9.2, 10.1).",
+        "key": "interruptible",
+        "label": "",
+        "text": "Can be interrupted",
+        "type": "bool"
+      },
+      {
+        "blank": true,
+        "help": "On the same targets. Empty: the kernel's failure cooldown. 0: at once.",
+        "key": "retry_after",
+        "label": "After a failure, retry after (ticks)",
+        "min": 0,
+        "type": "int"
+      },
+      {
+        "help": "Comma-separated resource names held while the action is under way, acquired as one bundle; {name} stands for a target. A world that takes reservations is asked for them.",
+        "key": "reservations",
+        "label": "Reserves",
+        "type": "list"
+      }
+    ],
+    "actor": [
+      {
+        "help": "A place. Empty: wherever the world says.",
+        "key": "location",
+        "label": "Starts at",
+        "opts": "places",
+        "type": "pick"
+      },
+      {
+        "help": "Over its archetype's: need and level, 0 to 1000.",
+        "key": "needs",
+        "label": "Its own needs start at",
+        "type": "intmap"
+      },
+      {
+        "help": "Over its archetype's: name and value.",
+        "key": "preferences",
+        "label": "Its own preferences",
+        "type": "intmap"
+      },
+      {
+        "help": "Comma-separated. A collective's members, a decision profile's group.",
+        "key": "groups",
+        "label": "Member of groups",
+        "type": "list"
+      },
+      {
+        "help": "Empty: its archetype's.",
+        "key": "profile",
+        "label": "Uses the goals and actions of",
+        "opts": "actorProfiles",
+        "type": "select"
+      },
+      {
+        "help": "Comma-separated observer policies, besides public events and its own beliefs. Exported for the host in the actor bindings.",
+        "key": "sees",
+        "label": "May also read (visibility policies)",
+        "type": "list"
+      }
+    ],
+    "archetype": [
+      {
+        "help": "None ticked, and no action ticked: every goal and action. Otherwise its actors use only those ticked.",
+        "key": "goals",
+        "label": "Its goals",
+        "opts": "goals",
+        "type": "checks"
+      },
+      {
+        "key": "actions",
+        "label": "Its actions",
+        "opts": "actions",
+        "type": "checks"
+      },
+      {
+        "help": "Name and value; its actors start with them.",
+        "key": "preferences",
+        "label": "Preferences",
+        "type": "intmap"
+      }
+    ],
+    "goal": [
+      {
+        "def": true,
+        "help": "The goal's interruption policy (ANIMUS 9.2).",
+        "key": "interruptible",
+        "label": "",
+        "text": "Can be interrupted",
+        "type": "bool"
+      },
+      {
+        "help": "Every fact must be believed with exactly this value. Unknown is not enough.",
+        "key": "only_if",
+        "label": "Pursued only while it believes",
+        "type": "facts"
+      },
+      {
+        "help": "Each term adds weight × input / 1000 to the goal's utility: a need's level, a preference, or a believed number.",
+        "key": "weights",
+        "label": "Weighted appeal",
+        "type": "terms"
+      },
+      {
+        "blank": true,
+        "help": "Nothing is sent for it before this tick. Empty: at once. Exported for the host in the actor bindings.",
+        "key": "earliest_tick",
+        "label": "Not started before tick",
+        "min": 0,
+        "type": "int"
+      },
+      {
+        "blank": true,
+        "help": "A plan that cannot finish by this tick is refused (INFEASIBLE_TEMPORAL). Empty: no deadline. Exported for the host in the actor bindings.",
+        "key": "deadline_tick",
+        "label": "Done by tick",
+        "min": 0,
+        "type": "int"
+      }
+    ]
+  },
+  "actor_settings": [
+    {
+      "blank": true,
+      "help": "A goal of the same class replaces the current one only when its utility is higher by at least this much. Empty: 50.",
+      "key": "goal_hysteresis",
+      "label": "Goal hysteresis",
+      "min": 0,
+      "type": "int"
+    },
+    {
+      "blank": true,
+      "help": "For every action without its own retry. Empty: 4.",
+      "key": "failure_cooldown_ticks",
+      "label": "After a failure, leave the action out for (ticks)",
+      "min": 0,
+      "type": "int"
+    },
+    {
+      "blank": true,
+      "help": "A search that reaches it reports BUDGET_EXHAUSTED. Empty: 2000.",
+      "key": "max_planning_expansions",
+      "label": "Planner budget (node expansions)",
+      "min": 1,
+      "type": "int"
+    }
+  ],
+  "engine_entity_types": [
+    [
+      "individual",
+      "individual  ·  edict:core"
+    ]
+  ],
+  "kinds": [
+    {
+      "bare_ids": false,
+      "base": "action",
+      "color": "resource",
+      "empty": "What an actor's intent may name.",
+      "fields": [
+        {
+          "help": "What the world does when an intent names this action. core:emit commits an event named after the action, carrying the intent's parameters.",
+          "key": "command",
+          "label": "Carried out by the world command",
+          "opts": "actionCommands",
+          "type": "select"
+        },
+        {
+          "help": "Comma-separated names. The precondition, the parameters and the effects read them, and actor_id, as event fields.",
+          "key": "inputs",
+          "label": "Parameters an intent supplies",
+          "type": "list"
+        },
+        {
+          "help": "Comma-separated. An actor without all of them is not offered the action.",
+          "key": "required_capabilities",
+          "label": "The actor needs (capabilities)",
+          "type": "list"
+        },
+        {
+          "cx": "intent",
+          "def": {
+            "args": [
+              true,
+              true
+            ],
+            "op": "eq"
+          },
+          "help": "Evaluated on the world's state when the intent is resolved. Without one, the world never refuses the action.",
+          "key": "precondition",
+          "label": "Only when",
+          "optional": true,
+          "type": "expr"
+        },
+        {
+          "command_key": "command",
+          "cx": "intent",
+          "help": "Each is an expression; the intent's own parameters are passed on unless one is set here.",
+          "key": "parameters",
+          "label": "Parameters of the command",
+          "type": "params"
+        },
+        {
+          "cx": "intent",
+          "help": "Applied with the command, in one transaction: if one is refused, nothing is committed.",
+          "key": "effects",
+          "label": "Then also",
+          "type": "effects"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Added to the score.",
+          "key": "goal_contribution",
+          "label": "Goal contribution",
+          "type": "int"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Added to the score.",
+          "key": "expected_benefit",
+          "label": "Expected benefit",
+          "type": "int"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Added to the score.",
+          "key": "preference",
+          "label": "Preference",
+          "type": "int"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Taken from the score.",
+          "key": "resource_cost",
+          "label": "Resource cost",
+          "type": "int"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Taken from the score.",
+          "key": "expected_risk",
+          "label": "Expected risk",
+          "type": "int"
+        },
+        {
+          "group": "Decision score (EDICT 14.3): an actor with an active goal takes the permitted action with the highest score",
+          "help": "Taken from the score.",
+          "key": "time_cost",
+          "label": "Time cost",
+          "type": "int"
+        }
+      ],
+      "kind": "world_action",
+      "make": {
+        "command": "core:emit",
+        "inputs": [],
+        "label": "New world action"
+      },
+      "module": "world",
+      "plural": "World actions",
+      "section": "world_actions",
+      "sub": "What an actor's intent may name. The world checks the actor's capabilities and the precondition against its own state, then commits the command and the effects together, or refuses. An actor action names the world action that carries it out in its performs, each under its own identifier.",
+      "title": "World action",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": false,
+      "base": "projection",
+      "color": "event",
+      "empty": "A value derived from the world's state at the end of every tick, in the order projections are listed.",
+      "fields": [
+        {
+          "cx": "state",
+          "help": "Evaluated on the committed state.",
+          "key": "expr",
+          "label": "Value",
+          "type": "expr"
+        }
+      ],
+      "kind": "projection",
+      "make": {
+        "expr": 0,
+        "label": "New projection"
+      },
+      "module": "world",
+      "plural": "Projections",
+      "section": "projections",
+      "sub": "A value derived from the world's state at the end of every tick, in the order projections are listed. Rules, conditions and later projections read it as of the last completed tick.",
+      "title": "Projection",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": false,
+      "base": "condition",
+      "color": "rule",
+      "empty": "Checked at the end of every tick, after the projections.",
+      "fields": [
+        {
+          "cx": "state",
+          "help": "Evaluated on the committed state.",
+          "key": "when",
+          "label": "True when",
+          "type": "expr"
+        },
+        {
+          "key": "terminal",
+          "label": "",
+          "text": "Terminal: the world has ended while this holds",
+          "type": "bool"
+        }
+      ],
+      "kind": "end_condition",
+      "make": {
+        "label": "New end condition",
+        "when": {
+          "args": [
+            0,
+            0
+          ],
+          "op": "eq"
+        }
+      },
+      "module": "world",
+      "plural": "End conditions",
+      "section": "conditions",
+      "sub": "Checked at the end of every tick, after the projections. When it becomes true the world commits world.condition_met, and world.condition_cleared when it stops being true. A terminal condition marks the world as ended while it holds; the host decides what that means.",
+      "title": "End condition",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": false,
+      "base": "collection",
+      "color": "type",
+      "empty": "What a collection may hold and how it may change: a deck, a hand, a queue, a roster.",
+      "fields": [
+        {
+          "def": "set",
+          "help": "A set and a keyed collection hold each record once, in canonical order; a sequence keeps the order it is given, which is state; a multiset may hold a record more than once, up to its capacity.",
+          "key": "kind",
+          "label": "Kind",
+          "options": [
+            [
+              "set",
+              "set: unordered, unique"
+            ],
+            [
+              "sequence",
+              "sequence: ordered, unique"
+            ],
+            [
+              "multiset",
+              "multiset: repeats, bounded"
+            ],
+            [
+              "keyed",
+              "keyed: unique under keys"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "help": "None ticked: any entity.",
+          "key": "members",
+          "label": "Holds entities of type",
+          "opts": "memberTypes",
+          "type": "checks"
+        },
+        {
+          "blank": true,
+          "help": "At most this many. Empty: unbounded (a multiset needs one).",
+          "key": "capacity",
+          "label": "Capacity",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "help": "A record in an exclusive collection is in no other exclusive collection; it reaches another by a move.",
+          "key": "exclusive",
+          "label": "",
+          "text": "Exclusive",
+          "type": "bool"
+        },
+        {
+          "help": "An observer policy. Empty: everyone reads it.",
+          "key": "visibility",
+          "label": "Read in full by holders of",
+          "opts": "observerPolicies",
+          "type": "pick"
+        },
+        {
+          "def": "none",
+          "help": "Of an instance they may not read in full.",
+          "key": "others",
+          "label": "Everyone else sees",
+          "options": [
+            [
+              "none",
+              "nothing, not even that it exists"
+            ],
+            [
+              "size",
+              "its size"
+            ],
+            [
+              "members",
+              "who is in it, never the order"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "help": "None ticked: every change its kind can have.",
+          "key": "mutations",
+          "label": "Permits",
+          "options": [
+            [
+              "insert",
+              "insert"
+            ],
+            [
+              "remove",
+              "remove"
+            ],
+            [
+              "move",
+              "move"
+            ],
+            [
+              "swap",
+              "swap"
+            ],
+            [
+              "reorder",
+              "reorder"
+            ],
+            [
+              "shuffle",
+              "shuffle"
+            ]
+          ],
+          "type": "checks"
+        },
+        {
+          "help": "A reference to the incarnation a record had before it entered no longer resolves (E3.3).",
+          "key": "renew_incarnation",
+          "label": "",
+          "text": "Entering it renews a record's incarnation",
+          "type": "bool"
+        },
+        {
+          "help": "Empty: one stream per instance.",
+          "key": "stream",
+          "label": "A shuffle draws from the random stream",
+          "type": "mono"
+        }
+      ],
+      "kind": "collection",
+      "make": {
+        "kind": "set",
+        "label": "New collection"
+      },
+      "module": "world",
+      "plural": "Collections",
+      "section": "collections",
+      "sub": "What a collection may hold and how it may change: a deck, a hand, a queue, a roster. Its instances are records the world changes only through its collection commands, in one transaction each; a move between exclusive collections removes and inserts together.",
+      "title": "Collection",
+      "view": "structure"
+    },
+    {
+      "bare_ids": false,
+      "base": "procedure",
+      "color": "inject",
+      "empty": "Which operations each step of a turn, a phase or a hearing permits, how the eligible actors' choices are collected and in what order pending operations resolve.",
+      "fields": [
+        {
+          "def": "sequential",
+          "key": "selection",
+          "label": "Choices are collected",
+          "options": [
+            [
+              "sequential",
+              "in turn, by priority and passes"
+            ],
+            [
+              "simultaneous",
+              "all at once, concealed until all are in"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "def": "lifo",
+          "key": "order",
+          "label": "Pending operations resolve",
+          "options": [
+            [
+              "lifo",
+              "last in, first out"
+            ],
+            [
+              "fifo",
+              "first in, first out"
+            ],
+            [
+              "priority",
+              "highest priority first"
+            ],
+            [
+              "selected",
+              "as an actor selects"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "def": true,
+          "help": "The others must pass again before anything resolves.",
+          "key": "reset_passes_on_submit",
+          "label": "",
+          "text": "A submission clears the passes",
+          "type": "bool"
+        },
+        {
+          "blank": true,
+          "help": "Empty: no limit.",
+          "key": "work_limit",
+          "label": "At most (operations resolved in a window)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "blank": true,
+          "help": "Unless its opening names a deadline. Empty: never.",
+          "key": "deadline_ticks",
+          "label": "A window expires after (ticks)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "cols": [
+            {
+              "key": "id",
+              "label": "Step",
+              "type": "mono"
+            },
+            {
+              "cols": [
+                {
+                  "help": "A world action or a command the step permits.",
+                  "key": "action",
+                  "label": "Operation",
+                  "opts": "operations",
+                  "type": "pick"
+                },
+                {
+                  "cols": [
+                    {
+                      "key": "resource",
+                      "label": "Resource",
+                      "opts": "resources",
+                      "type": "select"
+                    },
+                    {
+                      "def": 1,
+                      "key": "quantity",
+                      "label": "Quantity",
+                      "min": 1,
+                      "type": "int"
+                    }
+                  ],
+                  "help": "Paid, or reserved, from the submitter's account when the operation is accepted.",
+                  "key": "cost",
+                  "label": "Costs",
+                  "make": {
+                    "quantity": 1,
+                    "resource": ""
+                  },
+                  "one": "cost",
+                  "type": "rows"
+                },
+                {
+                  "def": "pay",
+                  "help": "Reserved: the account's balance is unchanged and the quantity is held, settled from the reservation when the operation completes and released when it is cancelled, expires or fails (Addendum 01 E5.2 stage 4, E7.1; spec 12.2).",
+                  "key": "cost_policy",
+                  "label": "Its cost is",
+                  "options": [
+                    [
+                      "pay",
+                      "paid when it is accepted"
+                    ],
+                    [
+                      "reserve",
+                      "reserved when it is accepted, settled when it completes"
+                    ]
+                  ],
+                  "type": "select"
+                },
+                {
+                  "help": "Costs paid at acceptance are not refunded unless the class says so (E5.2). A reserved cost is always released, so a class that reserves says nothing here.",
+                  "key": "on_cancel",
+                  "label": "If it is cancelled, a paid cost is",
+                  "options": [
+                    [
+                      "",
+                      "not said: kept"
+                    ],
+                    [
+                      "keep",
+                      "kept"
+                    ],
+                    [
+                      "refund",
+                      "refunded"
+                    ]
+                  ],
+                  "type": "select"
+                },
+                {
+                  "cx": "operation",
+                  "def": {
+                    "args": [
+                      true,
+                      true
+                    ],
+                    "op": "eq"
+                  },
+                  "help": "Evaluated again when the operation resolves, on the pending operation: its parameters, operation and actor.",
+                  "key": "resume_condition",
+                  "label": "Still permitted only when",
+                  "optional": true,
+                  "type": "expr"
+                }
+              ],
+              "key": "operations",
+              "label": "Permits",
+              "make": {
+                "action": "",
+                "cost": []
+              },
+              "one": "operation",
+              "type": "rows"
+            }
+          ],
+          "help": "Each step permits its operations; a step with none is a pause every actor passes through.",
+          "key": "steps",
+          "label": "Steps, in order",
+          "make": {
+            "id": "main",
+            "operations": []
+          },
+          "one": "step",
+          "type": "rows"
+        }
+      ],
+      "kind": "procedure",
+      "make": {
+        "label": "New procedure",
+        "steps": []
+      },
+      "module": "world",
+      "plural": "Procedures",
+      "section": "procedures",
+      "sub": "Which operations each step of a turn, a phase or a hearing permits, how the eligible actors' choices are collected and in what order pending operations resolve. A window of it is opened for its actors; a step advances when nothing is pending and every actor has passed, and the window closes after the last.",
+      "title": "Procedure",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": false,
+      "base": "stabilize",
+      "color": "rule",
+      "empty": "What must be settled before a boundary ends: for each entity of the type the condition holds for, the effects are applied, group by group, and every condition is read again until none applies.",
+      "fields": [
+        {
+          "def": "both",
+          "key": "boundary",
+          "label": "Settled at",
+          "options": [
+            [
+              "both",
+              "every tick and every procedure boundary"
+            ],
+            [
+              "tick",
+              "the end of every tick"
+            ],
+            [
+              "procedure",
+              "every procedure boundary"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "blank": true,
+          "help": "Rules of one group read one state and apply together; lower groups first. Empty: 0.",
+          "key": "group",
+          "label": "Group",
+          "type": "int"
+        },
+        {
+          "help": "Bound as the event field entity.",
+          "key": "entity_type",
+          "label": "For each entity of type",
+          "opts": "entityTypes",
+          "type": "select"
+        },
+        {
+          "cx": "entity",
+          "help": "Read for each entity of the type.",
+          "key": "condition",
+          "label": "When",
+          "type": "expr"
+        },
+        {
+          "cx": "entity",
+          "help": "Applied together; if one is refused the unit is aborted.",
+          "key": "effects",
+          "label": "Then",
+          "type": "effects"
+        },
+        {
+          "blank": true,
+          "help": "Empty: 8.",
+          "key": "max_iterations",
+          "label": "Rounds before the unit is aborted",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "def": "abort",
+          "help": "The termination policy (ED-A015). Aborting the tick or the procedure boundary is the one EDICT has: nothing unsettled is committed.",
+          "key": "on_limit",
+          "label": "At the limit",
+          "options": [
+            [
+              "abort",
+              "the unit is aborted"
+            ]
+          ],
+          "type": "select"
+        }
+      ],
+      "kind": "stabilization_rule",
+      "make": {
+        "condition": {
+          "args": [
+            true,
+            true
+          ],
+          "op": "eq"
+        },
+        "effects": [],
+        "label": "New stabilization rule"
+      },
+      "module": "world",
+      "plural": "Stabilization rules",
+      "section": "stabilization",
+      "sub": "What must be settled before a boundary ends: for each entity of the type the condition holds for, the effects are applied, group by group, and every condition is read again until none applies. A rule that still applies after its round limit aborts the tick or the procedure boundary, so no unsettled state is committed.",
+      "title": "Stabilization rule",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": false,
+      "base": "invariant",
+      "color": "rule",
+      "empty": "A condition that holds at every committed boundary: a transaction that would break it is refused and leaves the state as it was.",
+      "fields": [
+        {
+          "help": "Bound as the event field entity. Empty: checked once, on the state.",
+          "key": "entity_type",
+          "label": "For each entity of type",
+          "opts": "entityTypes",
+          "type": "select"
+        },
+        {
+          "cx": "entity",
+          "key": "condition",
+          "label": "Holds",
+          "type": "expr"
+        }
+      ],
+      "kind": "invariant",
+      "make": {
+        "condition": {
+          "args": [
+            true,
+            true
+          ],
+          "op": "eq"
+        },
+        "label": "New invariant"
+      },
+      "module": "world",
+      "plural": "Invariants",
+      "section": "invariants",
+      "sub": "A condition that holds at every committed boundary: a transaction that would break it is refused and leaves the state as it was. For each entity of a type, or once.",
+      "title": "Invariant",
+      "view": "behaviour"
+    },
+    {
+      "bare_ids": true,
+      "base": "attribute",
+      "color": "wire",
+      "empty": "A named property of an entity, shared by every view.",
+      "fields": [
+        {
+          "key": "type",
+          "label": "Value type",
+          "options": [
+            [
+              "bool",
+              "bool"
+            ],
+            [
+              "int",
+              "int"
+            ],
+            [
+              "fixed",
+              "fixed"
+            ],
+            [
+              "string",
+              "string"
+            ],
+            [
+              "entity",
+              "entity"
+            ],
+            [
+              "symbol",
+              "symbol"
+            ],
+            [
+              "list",
+              "list"
+            ],
+            [
+              "map",
+              "map"
+            ],
+            [
+              "any",
+              "any"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "help": "Empty: any. individual is the world's own type of person.",
+          "key": "of",
+          "label": "Of entities of type",
+          "opts": "entityTypes",
+          "type": "pick"
+        },
+        {
+          "help": "Empty: none.",
+          "key": "unit",
+          "label": "Unit",
+          "opts": "units",
+          "type": "pick"
+        }
+      ],
+      "kind": "attribute",
+      "make": {
+        "label": "New attribute",
+        "type": "int"
+      },
+      "module": "world",
+      "plural": "Attributes",
+      "section": "attributes",
+      "shared": true,
+      "sub": "A named property of an entity, shared by every view. An entity type's own attributes are declared on the type; this declares one of a type an engine defines (an individual's) or one used by several types.",
+      "title": "Attribute",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "unit",
+      "color": "wire",
+      "empty": "What a quantity is counted in.",
+      "fields": [],
+      "kind": "unit",
+      "make": {
+        "label": "New unit"
+      },
+      "module": "world",
+      "plural": "Units",
+      "section": "units",
+      "shared": true,
+      "sub": "What a quantity is counted in. A resource, an attribute, a predicate or a time type can name it.",
+      "title": "Unit",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "predicate",
+      "color": "wire",
+      "empty": "The name of a kind of fact (a belief, a fact the world records, what an actor wants).",
+      "fields": [
+        {
+          "key": "type",
+          "label": "Value type",
+          "options": [
+            [
+              "bool",
+              "bool"
+            ],
+            [
+              "int",
+              "int"
+            ],
+            [
+              "fixed",
+              "fixed"
+            ],
+            [
+              "string",
+              "string"
+            ],
+            [
+              "entity",
+              "entity"
+            ],
+            [
+              "symbol",
+              "symbol"
+            ],
+            [
+              "list",
+              "list"
+            ],
+            [
+              "map",
+              "map"
+            ],
+            [
+              "any",
+              "any"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "help": "Empty: anything.",
+          "key": "subject",
+          "label": "About entities of type",
+          "opts": "entityTypes",
+          "type": "pick"
+        },
+        {
+          "help": "Empty: none.",
+          "key": "unit",
+          "label": "Unit",
+          "opts": "units",
+          "type": "pick"
+        }
+      ],
+      "kind": "predicate",
+      "make": {
+        "label": "New predicate",
+        "type": "bool"
+      },
+      "module": "world",
+      "plural": "Predicates",
+      "section": "predicates",
+      "shared": true,
+      "sub": "The name of a kind of fact (a belief, a fact the world records, what an actor wants). Facts and beliefs about it use this one name in every view.",
+      "title": "Predicate",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "capability",
+      "color": "wire",
+      "empty": "Something an actor or an individual can do.",
+      "fields": [],
+      "kind": "capability",
+      "make": {
+        "label": "New capability"
+      },
+      "module": "world",
+      "plural": "Capabilities",
+      "section": "capabilities",
+      "shared": true,
+      "sub": "Something an actor or an individual can do. A world action, an office or an actor action can require it.",
+      "title": "Capability",
+      "view": "structure"
+    },
+    {
+      "bare_ids": false,
+      "base": "result",
+      "color": "wire",
+      "empty": "What an operation answers: its fields and the codes it may end with.",
+      "fields": [
+        {
+          "cols": [
+            {
+              "key": "name",
+              "label": "Name",
+              "type": "mono"
+            },
+            {
+              "key": "type",
+              "label": "Type",
+              "options": [
+                [
+                  "bool",
+                  "bool"
+                ],
+                [
+                  "int",
+                  "int"
+                ],
+                [
+                  "fixed",
+                  "fixed"
+                ],
+                [
+                  "string",
+                  "string"
+                ],
+                [
+                  "entity",
+                  "entity"
+                ],
+                [
+                  "symbol",
+                  "symbol"
+                ],
+                [
+                  "list",
+                  "list"
+                ],
+                [
+                  "map",
+                  "map"
+                ],
+                [
+                  "any",
+                  "any"
+                ]
+              ],
+              "type": "select"
+            },
+            {
+              "help": "Empty: none.",
+              "key": "unit",
+              "label": "Unit",
+              "opts": "units",
+              "type": "pick"
+            },
+            {
+              "help": "For an entity field. Empty: any.",
+              "key": "entity_type",
+              "label": "Of entity type",
+              "opts": "entityTypes",
+              "type": "pick"
+            }
+          ],
+          "help": "Each field of the result.",
+          "key": "fields",
+          "label": "Fields",
+          "make": {
+            "name": "",
+            "type": "any"
+          },
+          "one": "field",
+          "type": "rows"
+        },
+        {
+          "help": "Comma-separated codes the result may carry.",
+          "key": "codes",
+          "label": "Codes",
+          "type": "list"
+        }
+      ],
+      "kind": "result_type",
+      "make": {
+        "codes": [
+          "OK"
+        ],
+        "fields": [],
+        "label": "New result type"
+      },
+      "module": "world",
+      "plural": "Result types",
+      "section": "result_types",
+      "shared": true,
+      "sub": "What an operation answers: its fields and the codes it may end with.",
+      "title": "Result type",
+      "view": "structure"
+    },
+    {
+      "bare_ids": false,
+      "base": "time",
+      "color": "wire",
+      "empty": "A logical span of time, counted in ticks.",
+      "fields": [
+        {
+          "blank": true,
+          "help": "How many ticks it spans.",
+          "key": "ticks",
+          "label": "Ticks",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "help": "Empty: none.",
+          "key": "unit",
+          "label": "Unit",
+          "opts": "units",
+          "type": "pick"
+        }
+      ],
+      "kind": "time_type",
+      "make": {
+        "label": "New time type",
+        "ticks": 1
+      },
+      "module": "world",
+      "plural": "Time types",
+      "section": "time_types",
+      "shared": true,
+      "sub": "A logical span of time, counted in ticks.",
+      "title": "Time type",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "scope",
+      "color": "wire",
+      "empty": "Where a grant of authority applies.",
+      "fields": [
+        {
+          "help": "Execution: its holder carries out these operations itself for these actors, whatever they decide (NEXUS 14); the composition registers a disjoint operation partition at the world so those requests commit past the actor's decision lease while the actor keeps its other operations. Empty: it assigns nothing, and is only a name.",
+          "key": "authority",
+          "label": "Assigns",
+          "options": [
+            [
+              "",
+              "nothing: a name only"
+            ],
+            [
+              "execution",
+              "execution authority"
+            ]
+          ],
+          "type": "select"
+        },
+        {
+          "blank": true,
+          "help": "A progression, by its identifier: its requests for these operations naming these actors go straight to the world under the partition's fencing epoch instead of to the actor's decision authority.",
+          "key": "holder",
+          "label": "Held by",
+          "opts": "graphs",
+          "type": "pick"
+        },
+        {
+          "blank": true,
+          "help": "Comma-separated world actions (action symbols) it assigns.",
+          "key": "operations",
+          "label": "Operations",
+          "type": "list"
+        },
+        {
+          "blank": true,
+          "help": "Comma-separated actors, by actor or by world entity. Empty: any actor a request names.",
+          "key": "actors",
+          "label": "For actors",
+          "type": "list"
+        }
+      ],
+      "kind": "authority_scope",
+      "make": {
+        "label": "New authority scope"
+      },
+      "module": "world",
+      "plural": "Authority scopes",
+      "section": "authority_scopes",
+      "shared": true,
+      "sub": "Where a grant of authority applies. A grant of authority and an action's authority name it; one that names a holder assigns execution authority to it.",
+      "title": "Authority scope",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "policy",
+      "color": "wire",
+      "empty": "Who may read something: a fact definition, a fact or an event names it.",
+      "fields": [],
+      "kind": "observer_policy",
+      "make": {
+        "label": "New observer policy"
+      },
+      "module": "world",
+      "plural": "Observer policies",
+      "section": "observer_policies",
+      "shared": true,
+      "sub": "Who may read something: a fact definition, a fact or an event names it.",
+      "title": "Observer policy",
+      "view": "structure"
+    },
+    {
+      "bare_ids": false,
+      "base": "transition",
+      "color": "wire",
+      "empty": "A change of state that something of a type can go through.",
+      "fields": [
+        {
+          "key": "of",
+          "label": "Of entities of type",
+          "opts": "entityTypes",
+          "type": "pick"
+        },
+        {
+          "help": "The state it leaves.",
+          "key": "from",
+          "label": "From",
+          "type": "text"
+        },
+        {
+          "help": "The state it reaches.",
+          "key": "to",
+          "label": "To",
+          "type": "text"
+        }
+      ],
+      "kind": "transition",
+      "make": {
+        "label": "New transition"
+      },
+      "module": "world",
+      "plural": "Transitions",
+      "section": "transitions",
+      "shared": true,
+      "sub": "A change of state that something of a type can go through.",
+      "title": "Transition",
+      "view": "structure"
+    },
+    {
+      "bare_ids": false,
+      "base": "host_action",
+      "color": "inject",
+      "empty": "An action the host carries out itself (a game's own code).",
+      "fields": [
+        {
+          "cols": [
+            {
+              "key": "name",
+              "label": "Name",
+              "type": "mono"
+            },
+            {
+              "key": "type",
+              "label": "Type",
+              "options": [
+                [
+                  "bool",
+                  "bool"
+                ],
+                [
+                  "int",
+                  "int"
+                ],
+                [
+                  "fixed",
+                  "fixed"
+                ],
+                [
+                  "string",
+                  "string"
+                ],
+                [
+                  "entity",
+                  "entity"
+                ],
+                [
+                  "symbol",
+                  "symbol"
+                ],
+                [
+                  "list",
+                  "list"
+                ],
+                [
+                  "map",
+                  "map"
+                ],
+                [
+                  "any",
+                  "any"
+                ]
+              ],
+              "type": "select"
+            },
+            {
+              "help": "Empty: none.",
+              "key": "unit",
+              "label": "Unit",
+              "opts": "units",
+              "type": "pick"
+            },
+            {
+              "help": "For an entity field. Empty: any.",
+              "key": "entity_type",
+              "label": "Of entity type",
+              "opts": "entityTypes",
+              "type": "pick"
+            }
+          ],
+          "help": "What the host is given.",
+          "key": "parameters",
+          "label": "Parameters",
+          "make": {
+            "name": "",
+            "type": "any"
+          },
+          "one": "parameter",
+          "type": "rows"
+        },
+        {
+          "help": "Empty: anyone.",
+          "key": "actor",
+          "label": "Done by entities of type",
+          "opts": "entityTypes",
+          "type": "pick"
+        },
+        {
+          "key": "result",
+          "label": "Answers with result type",
+          "opts": "resultTypes",
+          "type": "pick"
+        },
+        {
+          "key": "authority",
+          "label": "Under authority scope",
+          "opts": "authorityScopes",
+          "type": "pick"
+        },
+        {
+          "help": "Comma-separated.",
+          "key": "capabilities",
+          "label": "Needs capabilities",
+          "type": "list"
+        }
+      ],
+      "kind": "host_action",
+      "make": {
+        "label": "New host action",
+        "parameters": []
+      },
+      "module": "world",
+      "plural": "Host actions",
+      "section": "host_actions",
+      "shared": true,
+      "sub": "An action the host carries out itself (a game's own code). It is a shared name with a signature, so the narrative and the actors can name it; nothing in the world runs it.",
+      "title": "Host action",
+      "view": "structure"
+    },
+    {
+      "bare_ids": true,
+      "base": "perception:sensor",
+      "color": "event",
+      "empty": "How a world event becomes a belief.",
+      "fields": [
+        {
+          "help": "A world event type, or one a host publishes.",
+          "key": "event_type",
+          "label": "For events of type",
+          "opts": "events",
+          "type": "pick"
+        },
+        {
+          "help": "The event's subject, a field of its payload (dots reach into it), or a name written here.",
+          "key": "subject",
+          "label": "The belief is about",
+          "type": "source"
+        },
+        {
+          "help": "Usually a name written here; a payload field can name it instead.",
+          "key": "predicate",
+          "label": "That it has",
+          "type": "source"
+        },
+        {
+          "help": "A value written here, or a field of the payload.",
+          "key": "value",
+          "label": "With the value",
+          "type": "source"
+        },
+        {
+          "def": 1000,
+          "help": "0 to 1000.",
+          "key": "confidence",
+          "label": "Confidence",
+          "min": 0,
+          "type": "int"
+        },
+        {
+          "help": "Empty: the confidence above.",
+          "key": "confidence_from",
+          "label": "Or confidence from the payload field",
+          "type": "mono"
+        },
+        {
+          "help": "Everyone the event may reach, or only those its payload names (still bounded by what each may see).",
+          "key": "recipients",
+          "label": "Who perceives it",
+          "type": "recipients"
+        },
+        {
+          "blank": true,
+          "help": "Empty: the belief does not expire.",
+          "key": "expires_after",
+          "label": "Forgotten after (ticks)",
+          "min": 0,
+          "type": "int"
+        },
+        {
+          "help": "Comma-separated payload fields recorded with the belief.",
+          "key": "evidence_fields",
+          "label": "Kept as evidence",
+          "type": "list"
+        }
+      ],
+      "kind": "perception_rule",
+      "make": {
+        "event_type": "",
+        "label": "New sensor rule",
+        "predicate": {
+          "value": "seen"
+        },
+        "recipients": "visible",
+        "subject": {
+          "event_subject": true
+        },
+        "value": {
+          "value": true
+        }
+      },
+      "module": "actors",
+      "plural": "Sensor rules",
+      "section": "perception",
+      "sub": "How a world event becomes a belief. When an event of the type reaches an actor who may see it, the actor comes to believe that the subject has the predicate with the value, at the confidence given. The event's visibility always bounds who perceives it.",
+      "title": "Sensor rule",
+      "view": "actors"
+    },
+    {
+      "bare_ids": true,
+      "base": "inference:rule",
+      "color": "rule",
+      "empty": "What an actor concludes from what it believes.",
+      "fields": [
+        {
+          "cols": [
+            {
+              "help": "What the premise is about.",
+              "key": "subject",
+              "label": "Subject",
+              "type": "mono"
+            },
+            {
+              "key": "predicate",
+              "label": "Predicate",
+              "type": "mono"
+            },
+            {
+              "help": "true, false, a number or text.",
+              "key": "value",
+              "label": "Value",
+              "type": "value"
+            }
+          ],
+          "help": "Each premise is a fact the actor must believe with exactly this value.",
+          "key": "premises",
+          "label": "When it believes",
+          "make": {
+            "predicate": "",
+            "subject": "",
+            "value": true
+          },
+          "one": "premise",
+          "type": "rows"
+        },
+        {
+          "help": "The subject of the conclusion.",
+          "key": "output.subject",
+          "label": "It concludes that",
+          "type": "mono"
+        },
+        {
+          "key": "output.predicate",
+          "label": "has",
+          "type": "mono"
+        },
+        {
+          "help": "true, false, a number or text.",
+          "key": "output.value",
+          "label": "equal to",
+          "type": "value"
+        },
+        {
+          "def": 1000,
+          "help": "Per thousand of the weakest premise's confidence.",
+          "key": "confidence_factor",
+          "label": "Confidence factor",
+          "min": 0,
+          "type": "int"
+        }
+      ],
+      "kind": "inference_rule",
+      "make": {
+        "confidence_factor": 1000,
+        "label": "New inference rule",
+        "output": {
+          "predicate": "concluded",
+          "subject": "self",
+          "value": true
+        },
+        "premises": []
+      },
+      "module": "actors",
+      "plural": "Inference rules",
+      "section": "inference_rules",
+      "sub": "What an actor concludes from what it believes. When it believes every premise, it comes to believe the conclusion, with the weakest premise's confidence times the factor. A rule never raises its own conclusion's confidence again without new evidence.",
+      "title": "Inference rule",
+      "view": "actors"
+    },
+    {
+      "bare_ids": true,
+      "base": "activity:work",
+      "color": "resource",
+      "empty": "A course of behaviour an actor carries on over many ticks: who may carry it out, what it needs, which goals it serves and how much confirmed progress completes it.",
+      "fields": [
+        {
+          "blank": true,
+          "help": "Empty: 1.",
+          "key": "version",
+          "label": "Version",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "help": "None ticked: any archetype.",
+          "key": "subject_archetypes",
+          "label": "Carried out by archetypes",
+          "opts": "archetypes",
+          "type": "checks"
+        },
+        {
+          "help": "Comma-separated shared capability names.",
+          "key": "required_capabilities",
+          "label": "They need (capabilities)",
+          "type": "list"
+        },
+        {
+          "help": "An instance of it cites them.",
+          "key": "goals",
+          "label": "Serves goals",
+          "opts": "goals",
+          "type": "checks"
+        },
+        {
+          "def": 1,
+          "key": "progress_units",
+          "label": "Complete after (confirmed units)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "help": "Urgent work interrupts activities in the same scope. Empty: default.",
+          "key": "conflict_scope",
+          "label": "Conflict scope",
+          "type": "mono"
+        },
+        {
+          "def": true,
+          "help": "An uninterruptible activity refuses to be suspended for urgent work.",
+          "key": "interruptible",
+          "label": "",
+          "text": "Can be interrupted",
+          "type": "bool"
+        }
+      ],
+      "kind": "activity",
+      "make": {
+        "label": "New activity",
+        "progress_units": 1
+      },
+      "module": "actors",
+      "plural": "Activities",
+      "section": "activities",
+      "sub": "A course of behaviour an actor carries on over many ticks: who may carry it out, what it needs, which goals it serves and how much confirmed progress completes it. It commits nothing itself; the outcomes of its actions count toward it.",
+      "title": "Activity",
+      "view": "actors"
+    },
+    {
+      "bare_ids": true,
+      "base": "routine:rounds",
+      "color": "inject",
+      "empty": "An activity that recurs: for every actor of one archetype, or for one actor, every so many ticks.",
+      "fields": [
+        {
+          "help": "Name an archetype or an actor, not both.",
+          "key": "archetype",
+          "label": "For every actor of archetype",
+          "opts": "archetypeOrNone",
+          "type": "select"
+        },
+        {
+          "key": "actor",
+          "label": "Or for the actor",
+          "opts": "actorOrNone",
+          "type": "select"
+        },
+        {
+          "key": "activity",
+          "label": "Repeats the activity",
+          "opts": "activities",
+          "type": "select"
+        },
+        {
+          "def": 1,
+          "key": "interval_ticks",
+          "label": "Every (ticks)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "blank": true,
+          "help": "Empty: the first tick.",
+          "key": "first_tick",
+          "label": "First due at tick",
+          "min": 0,
+          "type": "int"
+        },
+        {
+          "blank": true,
+          "help": "Empty: the activity's own.",
+          "key": "required_units",
+          "label": "An occurrence completes after (units)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "blank": true,
+          "help": "Empty: one.",
+          "key": "max_overlap",
+          "label": "Occurrences open at once",
+          "min": 0,
+          "type": "int"
+        },
+        {
+          "help": "Empty: the activity's own.",
+          "key": "conflict_scope",
+          "label": "Conflict scope",
+          "type": "mono"
+        }
+      ],
+      "kind": "routine",
+      "make": {
+        "interval_ticks": 1,
+        "label": "New routine"
+      },
+      "module": "actors",
+      "plural": "Routines",
+      "section": "routines",
+      "sub": "An activity that recurs: for every actor of one archetype, or for one actor, every so many ticks. Each occurrence has a stable key, so none is created twice, even across a save and a load.",
+      "title": "Routine",
+      "view": "actors"
+    },
+    {
+      "bare_ids": true,
+      "base": "decision:profile",
+      "color": "type",
+      "empty": "Who decides for an actor, and how much work each decision may take.",
+      "fields": [
+        {
+          "blank": true,
+          "help": "Empty: 1. Saved with the actor's decisions.",
+          "key": "version",
+          "label": "Version",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "key": "archetype",
+          "label": "For archetype",
+          "opts": "archetypeOrAny",
+          "type": "select"
+        },
+        {
+          "key": "agent",
+          "label": "For the actor",
+          "opts": "actorOrAny",
+          "type": "select"
+        },
+        {
+          "help": "Empty: any.",
+          "key": "group",
+          "label": "For members of group",
+          "opts": "groups",
+          "type": "pick"
+        },
+        {
+          "key": "fidelity",
+          "label": "At detail profile",
+          "opts": "fidelityOrAny",
+          "type": "select"
+        },
+        {
+          "fields": [
+            {
+              "help": "reference is the kernel's own; any other name is a host's, registered with the kernel under that name.",
+              "key": "provider",
+              "label": "Provider",
+              "opts": "providers",
+              "type": "pick"
+            },
+            {
+              "def": 100,
+              "help": "At least 1: goal selection considers at most this many candidates.",
+              "key": "budget",
+              "label": "Work budget",
+              "min": 1,
+              "type": "int"
+            },
+            {
+              "help": "Empty: any version. Named, a provider of another version does not decide.",
+              "key": "version",
+              "label": "Approved provider version",
+              "type": "mono"
+            }
+          ],
+          "help": "Without it the kernel's own goal selection considers at most this many candidates decides, with its own budget.",
+          "key": "goal",
+          "label": "Goal stage",
+          "make": {
+            "budget": 100,
+            "provider": "reference"
+          },
+          "type": "group"
+        },
+        {
+          "fields": [
+            {
+              "help": "reference is the kernel's own; any other name is a host's, registered with the kernel under that name.",
+              "key": "provider",
+              "label": "Provider",
+              "opts": "providers",
+              "type": "pick"
+            },
+            {
+              "def": 2000,
+              "help": "At least 1: the planner expands at most this many nodes.",
+              "key": "budget",
+              "label": "Work budget",
+              "min": 1,
+              "type": "int"
+            },
+            {
+              "help": "Empty: any version. Named, a provider of another version does not decide.",
+              "key": "version",
+              "label": "Approved provider version",
+              "type": "mono"
+            }
+          ],
+          "help": "Without it the kernel's own the planner expands at most this many nodes decides, with its own budget.",
+          "key": "plan",
+          "label": "Plan stage",
+          "make": {
+            "budget": 2000,
+            "provider": "reference"
+          },
+          "type": "group"
+        }
+      ],
+      "kind": "decision_profile",
+      "make": {
+        "label": "New decision profile"
+      },
+      "module": "actors",
+      "plural": "Decision profiles",
+      "section": "decision_profiles",
+      "sub": "Who decides for an actor, and how much work each decision may take. It binds by archetype, actor, group and detail profile; every binding it sets must match, and the most specific profile wins (an actor outranks a group or a detail profile, which outrank an archetype). Two that match one actor alike are refused.",
+      "title": "Decision profile",
+      "view": "actors"
+    }
+  ],
+  "narrative_capabilities": [
+    "state.query",
+    "history.read",
+    "action.submit",
+    "action.status",
+    "action.cancel",
+    "reservation.acquire",
+    "checkpoint.export",
+    "checkpoint.restore",
+    "branch.clone",
+    "decision.collect",
+    "execution.checkpoint",
+    "execution.fencing",
+    "narrative.epoch",
+    "presentation.disclose"
+  ],
+  "record_collections": [
+    "individuals",
+    "institutions",
+    "memberships",
+    "offices",
+    "appointments",
+    "authority_grants",
+    "places",
+    "place_links",
+    "dimensions",
+    "relationship_dimensions",
+    "facts",
+    "fact_definitions",
+    "beliefs",
+    "channels",
+    "pending_deliveries",
+    "commitments",
+    "goals",
+    "external_tasks",
+    "collections",
+    "incarnations",
+    "windows",
+    "pending_ops",
+    "projections",
+    "conditions"
+  ],
+  "resource_fields": [
+    {
+      "blank": true,
+      "help": "Each quantity credited to an account expires this many ticks after its credit: the world removes what is not reserved and commits resource.expired (EDICT 12.1, optional expiry rules). A debit takes the credit that expires first. Empty: never.",
+      "key": "expiry_ticks",
+      "label": "Expires after (ticks)",
+      "min": 1,
+      "type": "int"
+    },
+    {
+      "help": "The world's invariant check then holds every balance of it to what was produced minus what was consumed.",
+      "key": "conserved",
+      "label": "",
+      "text": "Conserved: only production and consumption change its total",
+      "type": "bool"
+    },
+    {
+      "blank": true,
+      "help": "Checked by the world's invariant check. Empty: not checked.",
+      "key": "conserved_total",
+      "label": "Total held across all accounts",
+      "min": 0,
+      "type": "int"
+    }
+  ],
+  "settings": [
+    {
+      "def": "stable",
+      "help": "How the world orders actors' intents of equal priority each tick (EDICT 15.3): by actor identifier, or rotating by a seeded hash of the tick and the actor so that no actor is always first. Both are deterministic.",
+      "key": "intent_order",
+      "label": "Order of equal intents",
+      "options": [
+        [
+          "stable",
+          "stable: by actor"
+        ],
+        [
+          "rotating",
+          "rotating: seeded, tick by tick"
+        ]
+      ],
+      "type": "select"
+    }
+  ],
+  "society": {
+    "commands": [
+      {
+        "collection": "individuals",
+        "command": "core:create_individual",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.display_name",
+            "label": "display_name",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.place",
+            "label": "place (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.capabilities",
+            "label": "capabilities (optional)",
+            "param_kind": "capability_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.attributes",
+            "label": "attributes (optional)",
+            "param_kind": "attribute_map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.dispositions",
+            "label": "dispositions (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.needs",
+            "label": "needs (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.tags",
+            "label": "tags (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Create an individual, optionally at a place"
+      },
+      {
+        "collection": null,
+        "command": "core:set_availability",
+        "fields": [
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.status",
+            "label": "status",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Make an individual active or unavailable"
+      },
+      {
+        "collection": null,
+        "command": "core:relocate_individual",
+        "fields": [
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.place",
+            "label": "place",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.force",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "force (optional)",
+            "type": "bool"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Move an individual to an adjacent place"
+      },
+      {
+        "collection": null,
+        "command": "core:deactivate_individual",
+        "fields": [
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Deactivate an individual and end what depends on it"
+      },
+      {
+        "collection": null,
+        "command": "core:archive_individual",
+        "fields": [
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.deactivate",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "deactivate (optional)",
+            "type": "bool"
+          },
+          {
+            "key": "params.transfer_to",
+            "label": "transfer_to (optional)",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": false,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Archive an inactive individual; its holdings move to another account"
+      },
+      {
+        "collection": "places",
+        "command": "core:create_place",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.name",
+            "label": "name",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.parent",
+            "label": "parent (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.capacity",
+            "label": "capacity (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.policies",
+            "label": "policies (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.conditions",
+            "label": "conditions (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.place_type",
+            "label": "place_type (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.tags",
+            "label": "tags (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated world commands or world actions, or * for everything.",
+            "key": "params.affordances",
+            "label": "affordances (optional)",
+            "param_kind": "action_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.hazards",
+            "label": "hazards (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Create a place, optionally inside another"
+      },
+      {
+        "collection": null,
+        "command": "core:set_place",
+        "fields": [
+          {
+            "key": "params.place",
+            "label": "place",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.capacity",
+            "label": "capacity (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.policies",
+            "label": "policies (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.conditions",
+            "label": "conditions (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.place_type",
+            "label": "place_type (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.tags",
+            "label": "tags (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated world commands or world actions, or * for everything.",
+            "key": "params.affordances",
+            "label": "affordances (optional)",
+            "param_kind": "action_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.hazards",
+            "label": "hazards (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Update a place's policies, access, conditions and visibility"
+      },
+      {
+        "collection": "place_links",
+        "command": "core:link_places",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.cost",
+            "label": "cost (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.bidirectional",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "bidirectional (optional)",
+            "type": "bool"
+          },
+          {
+            "key": "params.available",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "available (optional)",
+            "type": "bool"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.access",
+            "label": "access (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.distance",
+            "label": "distance (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.duration",
+            "label": "duration (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.risk",
+            "label": "risk (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "from",
+          "to"
+        ],
+        "society": true,
+        "summary": "Link two places with a travel cost, availability and access conditions"
+      },
+      {
+        "collection": null,
+        "command": "core:set_place_link",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.cost",
+            "label": "cost (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.available",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "available (optional)",
+            "type": "bool"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.access",
+            "label": "access (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.distance",
+            "label": "distance (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.duration",
+            "label": "duration (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.risk",
+            "label": "risk (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Update a directed place link's cost, availability, access or visibility"
+      },
+      {
+        "collection": null,
+        "command": "core:unlink_places",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.bidirectional",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "bidirectional (optional)",
+            "type": "bool"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Remove a directed place link"
+      },
+      {
+        "collection": "institutions",
+        "command": "core:create_institution",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.name",
+            "label": "name",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.charter",
+            "label": "charter (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Create an institution with a charter"
+      },
+      {
+        "collection": "memberships",
+        "command": "core:add_member",
+        "fields": [
+          {
+            "key": "params.institution",
+            "label": "institution",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.weight",
+            "label": "weight (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "institution",
+          "individual"
+        ],
+        "society": true,
+        "summary": "Make an individual a member of an institution"
+      },
+      {
+        "collection": null,
+        "command": "core:remove_member",
+        "fields": [
+          {
+            "key": "params.institution",
+            "label": "institution",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "End a membership and vacate the offices it held"
+      },
+      {
+        "collection": "offices",
+        "command": "core:create_office",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.institution",
+            "label": "institution",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.title",
+            "label": "title",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.required_capabilities",
+            "label": "required_capabilities (optional)",
+            "param_kind": "capability_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "key": "params.auto_appoint",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "auto_appoint (optional)",
+            "type": "bool"
+          },
+          {
+            "key": "params.appointment_procedure",
+            "label": "appointment_procedure (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.appointment_expires_ticks",
+            "label": "appointment_expires_ticks (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Create an office of an institution; its appointment procedure is its own, else the charter's appointment_procedure, else automatic when auto_appoint is set"
+      },
+      {
+        "collection": "appointments",
+        "command": "core:appoint",
+        "fields": [
+          {
+            "key": "params.office",
+            "label": "office",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [
+          "office",
+          "individual"
+        ],
+        "society": true,
+        "summary": "Appoint a member to a vacant office, on account of the command's cause_event_id; closes an open appointment question"
+      },
+      {
+        "collection": null,
+        "command": "core:vacate_office",
+        "fields": [
+          {
+            "key": "params.office",
+            "label": "office",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Vacate an office"
+      },
+      {
+        "collection": "authority_grants",
+        "command": "core:grant_authority",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.subject",
+            "label": "subject",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.action",
+            "label": "action",
+            "opts": "operations",
+            "param_kind": "action",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.effect",
+            "label": "effect",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.grantor",
+            "label": "grantor (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "key": "params.scope",
+            "label": "scope (optional)",
+            "opts": "authorityScopes",
+            "param_kind": "authority_scope",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.valid_from",
+            "label": "valid_from (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.valid_until",
+            "label": "valid_until (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.revocation_conditions",
+            "label": "revocation_conditions (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Allow or deny an operation to an individual, an institution or an office"
+      },
+      {
+        "collection": null,
+        "command": "core:revoke_authority",
+        "fields": [
+          {
+            "key": "params.grant",
+            "label": "grant",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.revoker",
+            "label": "revoker (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Revoke a grant of authority: the host, or the grantor when a revoker is named"
+      },
+      {
+        "collection": null,
+        "command": "core:institution_decide",
+        "fields": [
+          {
+            "key": "params.institution",
+            "label": "institution",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.proposal",
+            "label": "proposal",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.procedure",
+            "label": "procedure (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.votes",
+            "label": "votes (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "blank": true,
+            "key": "params.expires_tick",
+            "label": "expires_tick (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.late_results",
+            "label": "late_results (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Decide a proposal by the procedure of the institution"
+      },
+      {
+        "collection": "commitments",
+        "command": "core:create_commitment",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.debtor",
+            "label": "debtor",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.creditor",
+            "label": "creditor",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.due_tick",
+            "label": "due_tick (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "cols": [
+              {
+                "key": "account",
+                "label": "Account",
+                "opts": "accounts",
+                "type": "pick"
+              },
+              {
+                "key": "resource",
+                "label": "Resource",
+                "opts": "resources",
+                "type": "select"
+              },
+              {
+                "def": 1,
+                "key": "quantity",
+                "label": "Quantity",
+                "min": 1,
+                "type": "int"
+              }
+            ],
+            "help": "What the task holds while it is open.",
+            "key": "params.reservations",
+            "label": "reservations (optional)",
+            "make": {
+              "account": "",
+              "quantity": 1,
+              "resource": ""
+            },
+            "one": "reservation",
+            "param_kind": "reservation_list",
+            "required": false,
+            "type": "rows"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Propose that one individual owes another a quantity of a resource"
+      },
+      {
+        "collection": null,
+        "command": "core:transition_commitment",
+        "fields": [
+          {
+            "key": "params.commitment",
+            "label": "commitment",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Move a commitment to accepted, breached, cancelled or expired"
+      },
+      {
+        "collection": null,
+        "command": "core:settle_commitment",
+        "fields": [
+          {
+            "key": "params.commitment",
+            "label": "commitment",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.from_account",
+            "label": "from_account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to_account",
+            "label": "to_account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Fulfil an accepted commitment by transferring what is owed"
+      },
+      {
+        "collection": "fact_definitions",
+        "command": "core:define_fact",
+        "fields": [
+          {
+            "key": "params.predicate",
+            "label": "predicate",
+            "opts": "predicates",
+            "param_kind": "predicate",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.cardinality",
+            "label": "cardinality (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.kind",
+            "label": "kind (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "predicate"
+        ],
+        "society": true,
+        "summary": "Define a predicate: its cardinality, whether its facts are current or historical, and the observer policy that reads them (everyone when none is named)"
+      },
+      {
+        "collection": "facts",
+        "command": "core:assert_fact",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.subject",
+            "label": "subject",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.predicate",
+            "label": "predicate",
+            "opts": "predicates",
+            "param_kind": "predicate",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.value",
+            "label": "value (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          },
+          {
+            "key": "params.kind",
+            "label": "kind (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.valid_from",
+            "label": "valid_from (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.valid_until",
+            "label": "valid_until (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.source_event",
+            "label": "source_event (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.corrects",
+            "label": "corrects (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Assert a fact about a subject, or a correction of an earlier fact; read by its own observer policy, else that of the fact it corrects, else its definition's"
+      },
+      {
+        "collection": null,
+        "command": "core:update_fact",
+        "fields": [
+          {
+            "key": "params.fact",
+            "label": "fact",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.value",
+            "label": "value (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Change the value of a current fact"
+      },
+      {
+        "collection": "beliefs",
+        "command": "core:set_belief",
+        "fields": [
+          {
+            "key": "params.holder",
+            "label": "holder",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.fact",
+            "label": "fact (optional)",
+            "opts": "records",
+            "param_kind": "record",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.proposition",
+            "label": "proposition (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "blank": false,
+            "key": "params.confidence",
+            "label": "confidence",
+            "param_kind": "integer",
+            "required": true,
+            "type": "int"
+          },
+          {
+            "key": "params.mode",
+            "label": "mode (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.source",
+            "label": "source (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.channel",
+            "label": "channel (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "holder",
+          "fact"
+        ],
+        "society": true,
+        "summary": "Record how strongly an individual believes a fact, or a proposition it names (subject, predicate, value)"
+      },
+      {
+        "collection": null,
+        "command": "core:set_beliefs",
+        "fields": [
+          {
+            "key": "params.holder",
+            "label": "holder",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "cols": [
+              {
+                "key": "fact",
+                "label": "Fact",
+                "opts": "records",
+                "type": "pick"
+              },
+              {
+                "help": "{\"subject\": ..., \"predicate\": ..., \"value\": ...}",
+                "key": "proposition",
+                "label": "Or a proposition",
+                "type": "json"
+              },
+              {
+                "help": "0 to 1000.",
+                "key": "confidence",
+                "label": "Confidence",
+                "min": 0,
+                "type": "int"
+              },
+              {
+                "help": "corroborate or revise.",
+                "key": "mode",
+                "label": "Mode",
+                "type": "text"
+              },
+              {
+                "key": "source",
+                "label": "Source",
+                "type": "text"
+              },
+              {
+                "key": "channel",
+                "label": "Channel",
+                "opts": "records",
+                "type": "pick"
+              }
+            ],
+            "help": "Each belief names a fact, or a proposition with its subject, predicate and value.",
+            "key": "params.beliefs",
+            "label": "beliefs",
+            "make": {
+              "confidence": 700,
+              "fact": ""
+            },
+            "one": "belief",
+            "param_kind": "belief_list",
+            "required": true,
+            "type": "rows"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Record several beliefs of one holder as one command (a fact or a proposition, a confidence, a source and a channel each)"
+      },
+      {
+        "collection": "channels",
+        "command": "core:create_channel",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id",
+            "param_kind": "new_id",
+            "required": true,
+            "type": "mono"
+          },
+          {
+            "blank": true,
+            "key": "params.delay",
+            "label": "delay (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.reliability",
+            "label": "reliability (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.senders",
+            "label": "senders (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.recipients",
+            "label": "recipients (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Create an information channel with a delay and a reliability"
+      },
+      {
+        "collection": null,
+        "command": "core:transmit_information",
+        "fields": [
+          {
+            "key": "params.channel",
+            "label": "channel",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.sender",
+            "label": "sender",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.recipient",
+            "label": "recipient",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.fact",
+            "label": "fact",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.confidence",
+            "label": "confidence (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.source",
+            "label": "source (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Send a fact to an individual over a channel"
+      },
+      {
+        "collection": "relationship_dimensions",
+        "command": "core:set_dimension",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.dimension",
+            "label": "dimension",
+            "opts": "dimensions",
+            "param_kind": "dimension",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": false,
+            "key": "params.value",
+            "label": "value",
+            "param_kind": "integer",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "from",
+          "to",
+          "dimension"
+        ],
+        "society": true,
+        "summary": "Set one dimension of the relationship from one individual to another (clamped to its bounds; the event records the earlier value and the change applied)"
+      },
+      {
+        "collection": "dimensions",
+        "command": "core:define_dimension",
+        "fields": [
+          {
+            "key": "params.name",
+            "label": "name",
+            "opts": "dimensions",
+            "param_kind": "dimension",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.min",
+            "label": "min (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.max",
+            "label": "max (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.initial",
+            "label": "initial (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.decay",
+            "label": "decay (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "name"
+        ],
+        "society": true,
+        "summary": "Define a relationship dimension: its bounds, initial value and decay"
+      },
+      {
+        "collection": "goals",
+        "command": "core:set_goal",
+        "fields": [
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.name",
+            "label": "name",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.weight",
+            "label": "weight (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.priority",
+            "label": "priority (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "blank": true,
+            "key": "params.deadline_tick",
+            "label": "deadline_tick (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "cx": "state",
+            "help": "Evaluated by the world on its own state.",
+            "key": "params.condition",
+            "label": "condition (optional)",
+            "param_kind": "expression",
+            "required": false,
+            "type": "expr"
+          },
+          {
+            "key": "params.status",
+            "label": "status (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "individual",
+          "name"
+        ],
+        "society": true,
+        "summary": "Give an individual a goal, with an optional completion condition; status cancelled ends it (an authorised update from the actor's agency)"
+      },
+      {
+        "collection": null,
+        "command": "core:register_decision_provider",
+        "fields": [
+          {
+            "key": "params.scope",
+            "label": "scope",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.provider",
+            "label": "provider",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated world commands or world actions, or * for everything.",
+            "key": "params.operations",
+            "label": "operations (optional)",
+            "param_kind": "action_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Register who holds decision or partitioned execution authority over an actor (ED-A020): optional operations establish a disjoint partition; absent or null covers the whole actor; answered at once, and the same authority may register again"
+      },
+      {
+        "collection": null,
+        "command": "core:revoke_decision_provider",
+        "fields": [
+          {
+            "key": "params.scope",
+            "label": "scope",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.provider",
+            "label": "provider",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated world commands or world actions, or * for everything.",
+            "key": "params.operations",
+            "label": "operations (optional)",
+            "param_kind": "action_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Revoke an active decision or partitioned execution authority lease held by a provider (ED-A020; NEXUS 9, I-14): optional operations revoke those partitions; absent or null revokes the whole actor; answered at once"
+      },
+      {
+        "collection": "external_tasks",
+        "command": "core:create_external_task",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.kind",
+            "label": "kind",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "params.subject",
+            "label": "subject (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.request",
+            "label": "request (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          },
+          {
+            "key": "params.action_id",
+            "label": "action_id (optional)",
+            "opts": "operations",
+            "param_kind": "action",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.participants",
+            "label": "participants (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.permitted_result",
+            "label": "permitted_result (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          },
+          {
+            "cols": [
+              {
+                "key": "account",
+                "label": "Account",
+                "opts": "accounts",
+                "type": "pick"
+              },
+              {
+                "key": "resource",
+                "label": "Resource",
+                "opts": "resources",
+                "type": "select"
+              },
+              {
+                "def": 1,
+                "key": "quantity",
+                "label": "Quantity",
+                "min": 1,
+                "type": "int"
+              }
+            ],
+            "help": "What the task holds while it is open.",
+            "key": "params.reservations",
+            "label": "reservations (optional)",
+            "make": {
+              "account": "",
+              "quantity": 1,
+              "resource": ""
+            },
+            "one": "reservation",
+            "param_kind": "reservation_list",
+            "required": false,
+            "type": "rows"
+          },
+          {
+            "blank": true,
+            "key": "params.expires_tick",
+            "label": "expires_tick (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.late_results",
+            "label": "late_results (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Ask the host to carry something out, holding the resources it needs"
+      },
+      {
+        "collection": null,
+        "command": "core:accept_external_task",
+        "fields": [
+          {
+            "key": "params.task",
+            "label": "task",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Acknowledge a pending task"
+      },
+      {
+        "collection": null,
+        "command": "core:cancel_scheduled_action",
+        "fields": [
+          {
+            "key": "params.id",
+            "label": "id",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Cancel a running scheduled action (spec 14.2, 15.4) with its cancellation effects and the release of what it held"
+      },
+      {
+        "collection": null,
+        "command": "core:cancel_external_task",
+        "fields": [
+          {
+            "key": "params.task",
+            "label": "task",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Cancel a task and release what it held"
+      },
+      {
+        "collection": null,
+        "command": "core:resolve_external_task",
+        "fields": [
+          {
+            "key": "params.task",
+            "label": "task",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.idempotency_key",
+            "label": "idempotency_key",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.result",
+            "label": "result (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Report the result of a task; for an appointment question, the result's individual is appointed if a candidate, and a result naming nobody declines"
+      },
+      {
+        "collection": "holds",
+        "command": "core:place_hold",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.entity",
+            "label": "entity",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.holder",
+            "label": "holder",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "Comma-separated world commands or world actions, or * for everything.",
+            "key": "params.refuses",
+            "label": "refuses",
+            "param_kind": "action_list",
+            "required": true,
+            "type": "list"
+          },
+          {
+            "blank": true,
+            "key": "params.until",
+            "label": "until (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.reason",
+            "label": "reason (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Put an entity under a hold that refuses named operations"
+      },
+      {
+        "collection": null,
+        "command": "core:release_hold",
+        "fields": [
+          {
+            "key": "params.hold",
+            "label": "hold",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.holder",
+            "label": "holder",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Release a hold; only its holder may"
+      },
+      {
+        "collection": "offers",
+        "command": "core:offer_work",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.place",
+            "label": "place",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.action",
+            "label": "action",
+            "opts": "operations",
+            "param_kind": "action",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.capacity",
+            "label": "capacity (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.open",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "open (optional)",
+            "type": "bool"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.tags",
+            "label": "tags (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": true,
+        "summary": "Have a place offer an action to a limited number of takers"
+      },
+      {
+        "collection": null,
+        "command": "core:set_offer",
+        "fields": [
+          {
+            "key": "params.offer",
+            "label": "offer",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.open",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "open (optional)",
+            "type": "bool"
+          },
+          {
+            "blank": true,
+            "key": "params.capacity",
+            "label": "capacity (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Open or close an offer, or change its capacity"
+      },
+      {
+        "collection": null,
+        "command": "core:take_offer",
+        "fields": [
+          {
+            "key": "params.offer",
+            "label": "offer",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Take a slot in an offer"
+      },
+      {
+        "collection": null,
+        "command": "core:leave_offer",
+        "fields": [
+          {
+            "key": "params.offer",
+            "label": "offer",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.individual",
+            "label": "individual",
+            "opts": "individuals",
+            "param_kind": "individual",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.reason",
+            "label": "reason (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": true,
+        "summary": "Give up or finish a slot in an offer"
+      },
+      {
+        "collection": "entities",
+        "command": "core:create_entity",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.type",
+            "label": "type",
+            "opts": "entityTypes",
+            "param_kind": "entity_type",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.attrs",
+            "label": "attrs (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Create an entity of a type with initial attributes"
+      },
+      {
+        "collection": null,
+        "command": "core:set_attr",
+        "fields": [
+          {
+            "key": "params.entity",
+            "label": "entity",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.key",
+            "label": "key",
+            "param_kind": "string",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.value",
+            "label": "value",
+            "param_kind": "value",
+            "required": true,
+            "type": "value"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Set one attribute of an entity"
+      },
+      {
+        "collection": null,
+        "command": "core:archive_entity",
+        "fields": [
+          {
+            "key": "params.entity",
+            "label": "entity",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.transfer_to",
+            "label": "transfer_to (optional)",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": false,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Archive an entity; its holdings move to another account"
+      },
+      {
+        "collection": "accounts",
+        "command": "core:create_account",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.owner",
+            "label": "owner",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Open an account owned by an entity"
+      },
+      {
+        "collection": null,
+        "command": "core:produce",
+        "fields": [
+          {
+            "key": "params.account",
+            "label": "account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Add a quantity of a resource to an account"
+      },
+      {
+        "collection": null,
+        "command": "core:consume",
+        "fields": [
+          {
+            "key": "params.account",
+            "label": "account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Remove a quantity of a resource from an account"
+      },
+      {
+        "collection": null,
+        "command": "core:transfer",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Move a quantity of a resource between two accounts"
+      },
+      {
+        "collection": null,
+        "command": "core:reserve",
+        "fields": [
+          {
+            "key": "params.account",
+            "label": "account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Hold part of a balance so it cannot be spent"
+      },
+      {
+        "collection": null,
+        "command": "core:release",
+        "fields": [
+          {
+            "key": "params.account",
+            "label": "account",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.resource",
+            "label": "resource",
+            "opts": "resources",
+            "param_kind": "resource",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "def": 1,
+            "key": "params.quantity",
+            "label": "quantity",
+            "min": 1,
+            "param_kind": "quantity",
+            "required": true,
+            "type": "int"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Release a held quantity"
+      },
+      {
+        "collection": "relationships",
+        "command": "core:relate",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id (optional)",
+            "param_kind": "new_id",
+            "required": false,
+            "type": "mono"
+          },
+          {
+            "key": "params.kind",
+            "label": "kind",
+            "opts": "relKinds",
+            "param_kind": "relationship_kind",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "def": {},
+            "help": "As JSON.",
+            "key": "params.attrs",
+            "label": "attrs (optional)",
+            "param_kind": "map",
+            "required": false,
+            "type": "json"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Create a relationship of a kind between two entities"
+      },
+      {
+        "collection": null,
+        "command": "core:unrelate",
+        "fields": [
+          {
+            "key": "params.id",
+            "label": "id",
+            "opts": "relationships",
+            "param_kind": "relationship",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Remove a relationship"
+      },
+      {
+        "collection": null,
+        "command": "core:emit",
+        "fields": [
+          {
+            "key": "params.event_type",
+            "label": "event_type",
+            "opts": "events",
+            "param_kind": "event_type",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.payload",
+            "label": "payload (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.subjects",
+            "label": "subjects (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "key": "params.visibility",
+            "label": "visibility (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Commit an event of a declared type"
+      },
+      {
+        "collection": "collections",
+        "command": "core:create_collection",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id",
+            "param_kind": "new_id",
+            "required": true,
+            "type": "mono"
+          },
+          {
+            "help": "A collection definition of the content.",
+            "key": "params.definition",
+            "label": "definition",
+            "opts": "collectionDefs",
+            "param_kind": "string",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.owner",
+            "label": "owner (optional)",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.items",
+            "label": "items (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.keys",
+            "label": "keys (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Create an instance of a content collection definition, optionally with its first members (and their keys)"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_insert",
+        "fields": [
+          {
+            "key": "params.collection",
+            "label": "collection",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.item",
+            "label": "item",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.position",
+            "label": "position (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.key",
+            "label": "key (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Put a record into a collection: at a position of a sequence, under a key of a keyed collection, else in canonical order"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_remove",
+        "fields": [
+          {
+            "key": "params.collection",
+            "label": "collection",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.item",
+            "label": "item",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Take a record out of a collection"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_move",
+        "fields": [
+          {
+            "key": "params.from",
+            "label": "from",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.to",
+            "label": "to",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.item",
+            "label": "item",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.position",
+            "label": "position (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.key",
+            "label": "key (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Move a record from one collection to another, removing and inserting it atomically"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_swap",
+        "fields": [
+          {
+            "key": "params.collection",
+            "label": "collection",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.a",
+            "label": "a",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.b",
+            "label": "b",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Swap two members of a sequence"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_reorder",
+        "fields": [
+          {
+            "key": "params.collection",
+            "label": "collection",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.items",
+            "label": "items",
+            "param_kind": "string_list",
+            "required": true,
+            "type": "list"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Put the members of a sequence in a named order"
+      },
+      {
+        "collection": null,
+        "command": "core:collection_shuffle",
+        "fields": [
+          {
+            "key": "params.collection",
+            "label": "collection",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Shuffle a sequence with its designated random stream"
+      },
+      {
+        "collection": "active_rules",
+        "command": "core:activate_rule",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id",
+            "param_kind": "new_id",
+            "required": true,
+            "type": "mono"
+          },
+          {
+            "help": "What the rule instance does to its target (Addendum 01 E4.2).",
+            "key": "params.kind",
+            "label": "kind",
+            "options": [
+              [
+                "derived_modifier",
+                "derived modifier"
+              ],
+              [
+                "cost_modifier",
+                "cost modifier"
+              ],
+              [
+                "restriction",
+                "restriction"
+              ],
+              [
+                "replacement",
+                "replacement"
+              ],
+              [
+                "prevention",
+                "prevention"
+              ],
+              [
+                "stabilization",
+                "stabilization"
+              ]
+            ],
+            "param_kind": "string",
+            "required": true,
+            "type": "select"
+          },
+          {
+            "key": "params.source",
+            "label": "source (optional)",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "key": "params.target",
+            "label": "target (optional)",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "key": "params.field",
+            "label": "field (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.precedence",
+            "label": "precedence (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.combine",
+            "label": "combine (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.value",
+            "label": "value (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "key": "params.event_type",
+            "label": "event_type (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "key": "params.suppress",
+            "label": "",
+            "param_kind": "bool",
+            "required": false,
+            "text": "suppress (optional)",
+            "type": "bool"
+          },
+          {
+            "blank": true,
+            "key": "params.max_applications",
+            "label": "max_applications (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.depends_on",
+            "label": "depends_on (optional)",
+            "param_kind": "string_list",
+            "required": false,
+            "type": "list"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Activate a rule instance (derived modifier, cost modifier, restriction, replacement, prevention) bound to a source and a target"
+      },
+      {
+        "collection": null,
+        "command": "core:deactivate_rule",
+        "fields": [
+          {
+            "key": "params.id",
+            "label": "id",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Deactivate a rule instance"
+      },
+      {
+        "collection": "windows",
+        "command": "core:open_window",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id",
+            "param_kind": "new_id",
+            "required": true,
+            "type": "mono"
+          },
+          {
+            "help": "A procedure of the content.",
+            "key": "params.procedure",
+            "label": "procedure",
+            "opts": "procedureDefs",
+            "param_kind": "string",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "help": "Comma-separated.",
+            "key": "params.actors",
+            "label": "actors",
+            "param_kind": "string_list",
+            "required": true,
+            "type": "list"
+          },
+          {
+            "key": "params.step",
+            "label": "step (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          },
+          {
+            "blank": true,
+            "key": "params.deadline_tick",
+            "label": "deadline_tick (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "key": [
+          "id"
+        ],
+        "society": false,
+        "summary": "Open a window of a content procedure for its eligible actors, at its first step or a named one, with an optional deadline"
+      },
+      {
+        "collection": null,
+        "command": "core:submit_operation",
+        "fields": [
+          {
+            "help": "The identifier of the record this creates; other entries refer to it.",
+            "key": "params.id",
+            "label": "id",
+            "param_kind": "new_id",
+            "required": true,
+            "type": "mono"
+          },
+          {
+            "key": "params.window",
+            "label": "window",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.actor",
+            "label": "actor",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.operation",
+            "label": "operation",
+            "opts": "operations",
+            "param_kind": "action",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.parameters",
+            "label": "parameters (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.targets",
+            "label": "targets (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          },
+          {
+            "key": "params.account",
+            "label": "account (optional)",
+            "opts": "accounts",
+            "param_kind": "account",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "key": "params.owner",
+            "label": "owner (optional)",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": false,
+            "type": "pick"
+          },
+          {
+            "blank": true,
+            "key": "params.priority",
+            "label": "priority (optional)",
+            "param_kind": "integer",
+            "required": false,
+            "type": "int"
+          },
+          {
+            "help": "true, false, a number or text.",
+            "key": "params.continuation",
+            "label": "continuation (optional)",
+            "param_kind": "value",
+            "required": false,
+            "type": "value"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Submit an operation the window's step permits: paid now, then waiting (or concealed until revealed) as a pending operation"
+      },
+      {
+        "collection": null,
+        "command": "core:pass_window",
+        "fields": [
+          {
+            "key": "params.window",
+            "label": "window",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.actor",
+            "label": "actor",
+            "opts": "entities",
+            "param_kind": "entity",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Pass priority (or declare nothing) in a window"
+      },
+      {
+        "collection": null,
+        "command": "core:cancel_operation",
+        "fields": [
+          {
+            "key": "params.operation",
+            "label": "operation",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Cancel a pending operation; its paid cost follows its class's disposition"
+      },
+      {
+        "collection": null,
+        "command": "core:resolve_operation",
+        "fields": [
+          {
+            "key": "params.window",
+            "label": "window",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.operation",
+            "label": "operation",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Name the waiting operation a window in selected order resolves next"
+      },
+      {
+        "collection": null,
+        "command": "core:close_window",
+        "fields": [
+          {
+            "key": "params.window",
+            "label": "window",
+            "opts": "records",
+            "param_kind": "record",
+            "required": true,
+            "type": "pick"
+          },
+          {
+            "key": "params.reason",
+            "label": "reason (optional)",
+            "param_kind": "string",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "key": [],
+        "society": false,
+        "summary": "Close a window; its open operations are cancelled with their costs' dispositions"
+      }
+    ],
+    "groups": [
+      {
+        "collection": "places",
+        "command": "core:create_place",
+        "title": "Places"
+      },
+      {
+        "collection": "place_links",
+        "command": "core:link_places",
+        "title": "Links between places"
+      },
+      {
+        "collection": "individuals",
+        "command": "core:create_individual",
+        "title": "Individuals"
+      },
+      {
+        "collection": "institutions",
+        "command": "core:create_institution",
+        "title": "Institutions"
+      },
+      {
+        "collection": "memberships",
+        "command": "core:add_member",
+        "title": "Memberships"
+      },
+      {
+        "collection": "offices",
+        "command": "core:create_office",
+        "title": "Offices"
+      },
+      {
+        "collection": "appointments",
+        "command": "core:appoint",
+        "title": "Appointments"
+      },
+      {
+        "collection": "dimensions",
+        "command": "core:define_dimension",
+        "title": "Relationship dimensions"
+      },
+      {
+        "collection": "relationship_dimensions",
+        "command": "core:set_dimension",
+        "title": "Relationship values"
+      },
+      {
+        "collection": "fact_definitions",
+        "command": "core:define_fact",
+        "title": "Fact definitions"
+      },
+      {
+        "collection": "facts",
+        "command": "core:assert_fact",
+        "title": "Facts"
+      },
+      {
+        "collection": "beliefs",
+        "command": "core:set_belief",
+        "title": "Beliefs"
+      },
+      {
+        "collection": "goals",
+        "command": "core:set_goal",
+        "title": "Goals"
+      },
+      {
+        "collection": "commitments",
+        "command": "core:create_commitment",
+        "title": "Commitments"
+      },
+      {
+        "collection": "authority_grants",
+        "command": "core:grant_authority",
+        "title": "Authority grants"
+      },
+      {
+        "collection": "channels",
+        "command": "core:create_channel",
+        "title": "Channels"
+      },
+      {
+        "collection": "external_tasks",
+        "command": "core:create_external_task",
+        "title": "External tasks"
+      },
+      {
+        "collection": "collections",
+        "command": "core:create_collection",
+        "title": "Collection instances"
+      },
+      {
+        "collection": "active_rules",
+        "command": "core:activate_rule",
+        "title": "Active rule instances"
+      },
+      {
+        "collection": "windows",
+        "command": "core:open_window",
+        "title": "Procedure windows"
+      }
+    ],
+    "kind": "society_entry",
+    "section": "society",
+    "setup_title": "Setup commands",
+    "sub": "What exists and what is true at the start. An entry whose command writes a record (a place, an individual, a fact...) goes to the world package as that record; any other command (a change after creation, an event before the first tick) runs once, in document order, when the world reaches its initial state. The world checks each entry and a refusal is shown here.",
+    "title": "Society entry"
+  },
+  "trial_expectations": [
+    "occurred",
+    "not_occurred",
+    "binding",
+    "assertion",
+    "obligation",
+    "status"
+  ]
+}

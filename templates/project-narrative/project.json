@@ -1,0 +1,43 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "my:promise", "version": "0.1.0", "label": "Narrative only: a promise that falls due", "world_id": "promise", "seed": 1, "profile": "minimal"},
+  "modules": {"world": false, "actors": false, "narrative": true},
+
+  "event_types": [
+    {"id": "my:promised", "label": "Someone gave their word", "fields": []},
+    {"id": "my:delivered", "label": "What was promised was done", "fields": []}
+  ],
+  "graphs": [
+    {
+      "id": "my:promise_kept", "label": "A promise is kept or broken", "version": 1, "arcs": ["main"], "roles": [],
+      "completion_condition": {"op": "any", "args": [
+        {"op": "outcome_is", "node": "my:kept", "outcome": "kept"},
+        {"op": "outcome_is", "node": "my:broken", "outcome": "broken"}]},
+      "nodes": [
+        {"id": "my:given", "label": "The promise is given", "arc_id": "main", "kind": "observe", "priority": 100,
+         "eligibility": {"op": "event_occurred", "event_type": "my:promised"},
+         "outcomes": [{"id": "given", "order": 1, "effects": []}]},
+        {"id": "my:kept", "label": "It is kept", "arc_id": "main", "kind": "narrative", "priority": 50,
+         "eligibility": {"op": "all", "args": [{"op": "event_occurred", "event_type": "my:delivered"}, {"op": "obligation_is", "obligation": "my:owed", "status": "open"}]},
+         "outcomes": [{"id": "kept", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "my:owed", "disposition": "kept", "status": "fulfilled"}]}]},
+        {"id": "my:broken", "label": "It is broken", "arc_id": "main", "kind": "narrative", "priority": 50,
+         "eligibility": {"op": "obligation_is", "obligation": "my:owed", "status": "broken"},
+         "outcomes": [{"id": "broken", "order": 1, "effects": [{"type": "establish_assertion", "proposition": "my:word_was_broken", "perspective": "narrator"}]}]}
+      ],
+      "edges": [{"id": "e:given_kept", "kind": "requires", "source": "my:given", "source_outcome": "given", "target": "my:kept"}],
+      "obligations": [
+        {"id": "my:owed", "label": "The promise is owed", "open_on": "my:given", "deadline_ticks": 3, "closure_required": true,
+         "permitted_dispositions": ["kept", "broken"], "deadline_disposition": {"disposition": "broken", "status": "broken"}}
+      ]
+    }
+  ],
+  "trials": [
+    {"id": "trial:kept", "label": "Delivered in time", "graph": "my:promise_kept", "until": 6, "source": "events", "participants": [], "facts": [],
+     "events": [{"tick": 1, "event_type": "my:promised", "payload": {}}, {"tick": 3, "event_type": "my:delivered", "payload": {}}],
+     "expect": [{"id": "kept", "op": "occurred", "node": "my:kept"}, {"id": "not_broken", "op": "not_occurred", "node": "my:broken"}, {"id": "owed", "op": "obligation", "obligation": "my:owed", "status": "fulfilled"}]},
+    {"id": "trial:late", "label": "Nothing delivered", "graph": "my:promise_kept", "until": 8, "source": "events", "participants": [], "facts": [],
+     "events": [{"tick": 1, "event_type": "my:promised", "payload": {}}],
+     "expect": [{"id": "broken", "op": "occurred", "node": "my:broken"}, {"id": "said", "op": "assertion", "proposition": "my:word_was_broken", "holds": true}]}
+  ]
+}

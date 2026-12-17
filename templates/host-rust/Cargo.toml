@@ -1,0 +1,19 @@
+[package]
+name = "blackaxiom-host-template"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Adjust the paths to where the BlackAxiom repositories are. They must be siblings of each other.
+# Each engine is a feature: leave out the ones whose slot your own code fills. ORACLE is off unless you build with --features oracle.
+[dependencies]
+blackaxiom-host = { path = "../../../blackaxiom-host", default-features = false, features = ["edict", "animus", "omen"] }
+blackaxiom-nexus = { path = "../../../blackaxiom-nexus" }
+# Only for the types a chooser is written against (`DecisionRequest`, `DecisionAnswer`).
+blackaxiom-animus = { path = "../../../blackaxiom-animus" }
+
+[features]
+# ORACLE answers the decision stages that a decision profile gives to "oracle:reference".
+oracle = ["blackaxiom-host/oracle"]
+
+[workspace]

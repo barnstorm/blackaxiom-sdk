@@ -1,0 +1,718 @@
+{
+  "events": {
+    "account.created": {
+      "id": "account",
+      "owner": "entity"
+    },
+    "action.cancelled": {
+      "action_id": "action",
+      "id": "value"
+    },
+    "action.completed": {
+      "action_id": "action",
+      "id": "value",
+      "outcome": "string",
+      "policy": "string"
+    },
+    "action.failed": {
+      "action_id": "action",
+      "code": "string",
+      "id": "value"
+    },
+    "action.interrupted": {
+      "action_id": "action",
+      "id": "value"
+    },
+    "action.scheduled": {
+      "action_id": "action",
+      "due_tick": "integer",
+      "id": "value"
+    },
+    "authority.granted": {
+      "effect": "value",
+      "id": "value"
+    },
+    "authority.revoked": {
+      "id": "value"
+    },
+    "belief.updated": {
+      "confidence": "value",
+      "holder": "value",
+      "id": "value",
+      "predicate": "value",
+      "sources": "value",
+      "subject": "value",
+      "value": "value"
+    },
+    "beliefs.updated": {
+      "beliefs": "value",
+      "holder": "value"
+    },
+    "channel.created": {
+      "id": "value"
+    },
+    "collection.created": {
+      "definition": "value",
+      "id": "value",
+      "owner": "value",
+      "size": "integer"
+    },
+    "collection.inserted": {
+      "collection": "value",
+      "item": "value",
+      "key": "value",
+      "position": "integer",
+      "size": "integer"
+    },
+    "collection.removed": {
+      "collection": "value",
+      "item": "value",
+      "size": "integer"
+    },
+    "collection.reordered": {
+      "collection": "value",
+      "items": "value"
+    },
+    "collection.shuffled": {
+      "collection": "value",
+      "size": "integer",
+      "stream": "value"
+    },
+    "commitment.accepted": {
+      "from": "value",
+      "id": "value"
+    },
+    "commitment.breached": {
+      "from": "value",
+      "id": "value"
+    },
+    "commitment.cancelled": {
+      "id": "value",
+      "reason": "value"
+    },
+    "commitment.expired": {
+      "id": "value"
+    },
+    "commitment.fulfilled": {
+      "id": "value"
+    },
+    "commitment.proposed": {
+      "id": "value"
+    },
+    "diagnostic.reactions_deferred": {
+      "deferred": "integer",
+      "reason": "string"
+    },
+    "dimension.defined": {
+      "id": "value"
+    },
+    "entity.archived": {
+      "id": "entity"
+    },
+    "entity.attribute_set": {
+      "entity": "entity",
+      "key": "string",
+      "previous": "value",
+      "value": "value"
+    },
+    "entity.created": {
+      "attrs": "map",
+      "id": "entity",
+      "type": "entity_type"
+    },
+    "fact.asserted": {
+      "id": "value",
+      "kind": "value"
+    },
+    "fact.corrected": {
+      "correction": "value",
+      "fact": "value"
+    },
+    "fact.defined": {
+      "id": "value",
+      "predicate": "value"
+    },
+    "fact.updated": {
+      "id": "value",
+      "value": "value"
+    },
+    "goal.cancelled": {
+      "id": "value",
+      "individual": "value",
+      "name": "value"
+    },
+    "goal.completed": {
+      "id": "value",
+      "individual": "value",
+      "name": "value"
+    },
+    "goal.expired": {
+      "id": "value",
+      "individual": "value",
+      "name": "value"
+    },
+    "goal.set": {
+      "id": "value",
+      "individual": "value",
+      "name": "value"
+    },
+    "hold.placed": {
+      "entity": "value",
+      "holder": "value",
+      "id": "value"
+    },
+    "hold.released": {
+      "entity": "value",
+      "id": "value"
+    },
+    "incarnation.renewed": {
+      "collection": "value",
+      "incarnation": "integer",
+      "item": "value"
+    },
+    "individual.archived": {
+      "id": "value"
+    },
+    "individual.arrived": {
+      "individual": "value",
+      "place": "value"
+    },
+    "individual.availability_changed": {
+      "id": "value",
+      "status": "value"
+    },
+    "individual.created": {
+      "id": "value"
+    },
+    "individual.deactivated": {
+      "id": "value"
+    },
+    "individual.departed": {
+      "individual": "value",
+      "place": "value"
+    },
+    "information.delivered": {
+      "channel": "value",
+      "confidence": "value",
+      "fact": "value",
+      "id": "value",
+      "predicate": "value",
+      "recipient": "value",
+      "sender": "value",
+      "source": "value",
+      "subject": "value",
+      "value": "value"
+    },
+    "information.failed": {
+      "channel": "value",
+      "id": "value"
+    },
+    "information.transmitted": {
+      "channel": "value",
+      "delivery_tick": "value",
+      "fact": "value",
+      "id": "value",
+      "recipient": "value",
+      "sender": "value"
+    },
+    "institution.created": {
+      "id": "value"
+    },
+    "institution.decided": {
+      "institution": "value",
+      "outcome": "value",
+      "procedure": "value",
+      "proposal": "value"
+    },
+    "membership.ended": {
+      "id": "value",
+      "reason": "value"
+    },
+    "membership.started": {
+      "id": "value"
+    },
+    "module.effect_failed": {
+      "code": "string",
+      "command": "string",
+      "message": "string",
+      "module": "string"
+    },
+    "offer.closed": {
+      "action": "value",
+      "available": "bool",
+      "capacity": "integer",
+      "offer": "value",
+      "place": "value",
+      "remaining": "integer"
+    },
+    "offer.left": {
+      "action": "value",
+      "available": "bool",
+      "capacity": "integer",
+      "individual": "value",
+      "offer": "value",
+      "place": "value",
+      "reason": "value",
+      "remaining": "integer"
+    },
+    "offer.opened": {
+      "action": "value",
+      "available": "bool",
+      "capacity": "integer",
+      "offer": "value",
+      "place": "value",
+      "remaining": "integer"
+    },
+    "offer.taken": {
+      "action": "value",
+      "available": "bool",
+      "capacity": "integer",
+      "individual": "value",
+      "offer": "value",
+      "place": "value",
+      "remaining": "integer"
+    },
+    "office.created": {
+      "id": "value"
+    },
+    "office.filled": {
+      "appointment_procedure": "value",
+      "individual": "value",
+      "office": "value"
+    },
+    "office.vacated": {
+      "former_holder": "value",
+      "office": "value",
+      "reason": "value"
+    },
+    "operation.accepted": {
+      "actor": "value",
+      "cost": "value",
+      "id": "value",
+      "operation": "value",
+      "parameters": "value",
+      "window": "value"
+    },
+    "operation.cancelled": {
+      "id": "value",
+      "refunded": "bool",
+      "window": "value"
+    },
+    "operation.completed": {
+      "events": "value",
+      "id": "value",
+      "window": "value"
+    },
+    "operation.declared": {
+      "actor": "value",
+      "id": "value",
+      "window": "value"
+    },
+    "operation.expired": {
+      "id": "value",
+      "refunded": "bool",
+      "window": "value"
+    },
+    "operation.failed": {
+      "code": "value",
+      "id": "value",
+      "message": "value",
+      "window": "value"
+    },
+    "operation.revealed": {
+      "actor": "value",
+      "id": "value",
+      "operation": "value",
+      "parameters": "value",
+      "window": "value"
+    },
+    "operation.selected": {
+      "id": "value",
+      "window": "value"
+    },
+    "place.changed": {
+      "id": "value"
+    },
+    "place.created": {
+      "id": "value"
+    },
+    "place.link_changed": {
+      "id": "value"
+    },
+    "place.linked": {
+      "cost": "value",
+      "from": "value",
+      "to": "value"
+    },
+    "place.unlinked": {
+      "id": "value"
+    },
+    "relationship.created": {
+      "from": "entity",
+      "id": "relationship",
+      "kind": "relationship_kind",
+      "to": "entity"
+    },
+    "relationship.dimension_changed": {
+      "change": "integer",
+      "dimension": "dimension",
+      "from": "individual",
+      "previous": "integer",
+      "reason": "string",
+      "to": "individual",
+      "value": "integer"
+    },
+    "relationship.removed": {
+      "id": "relationship",
+      "kind": "relationship_kind",
+      "reason": "string"
+    },
+    "resource.consumed": {
+      "account": "account",
+      "balance": "integer",
+      "quantity": "integer",
+      "resource": "resource"
+    },
+    "resource.expired": {
+      "account": "account",
+      "balance": "integer",
+      "quantity": "integer",
+      "resource": "resource"
+    },
+    "resource.produced": {
+      "account": "account",
+      "balance": "integer",
+      "quantity": "integer",
+      "resource": "resource"
+    },
+    "resource.released": {
+      "account": "account",
+      "balance": "integer",
+      "quantity": "integer",
+      "resource": "resource"
+    },
+    "resource.reserved": {
+      "account": "account",
+      "balance": "integer",
+      "quantity": "integer",
+      "resource": "resource"
+    },
+    "resource.transferred": {
+      "from": "account",
+      "from_balance": "integer",
+      "quantity": "integer",
+      "resource": "resource",
+      "to": "account",
+      "to_balance": "integer"
+    },
+    "rule.activated": {
+      "definition": "value",
+      "id": "value"
+    },
+    "rule.deactivated": {
+      "id": "value"
+    },
+    "rule.failed": {
+      "code": "string",
+      "event": "string",
+      "message": "string",
+      "rule": "string"
+    },
+    "stabilization.applied": {
+      "entity": "value",
+      "round": "integer",
+      "rule": "value"
+    },
+    "task.accepted": {
+      "id": "value"
+    },
+    "task.cancelled": {
+      "id": "value"
+    },
+    "task.created": {
+      "id": "value"
+    },
+    "task.expired": {
+      "id": "value"
+    },
+    "task.resolved": {
+      "id": "value",
+      "result": "value"
+    },
+    "window.advanced": {
+      "step": "value",
+      "window": "value"
+    },
+    "window.closed": {
+      "reason": "value",
+      "window": "value"
+    },
+    "window.expired": {
+      "reason": "value",
+      "window": "value"
+    },
+    "window.opened": {
+      "actors": "value",
+      "id": "value",
+      "priority": "value",
+      "procedure": "value",
+      "step": "value"
+    },
+    "window.passed": {
+      "actor": "value",
+      "passes": "integer",
+      "window": "value"
+    },
+    "world.condition_cleared": {
+      "condition": "string",
+      "terminal": "bool"
+    },
+    "world.condition_met": {
+      "condition": "string",
+      "terminal": "bool"
+    }
+  },
+  "records": {
+    "appointments": [
+      "appointment_procedure",
+      "authorised_by",
+      "created_tick",
+      "end_tick",
+      "extensions",
+      "id",
+      "individual",
+      "office",
+      "revision",
+      "start_tick",
+      "type",
+      "updated_tick"
+    ],
+    "authority_grants": [
+      "action",
+      "created_tick",
+      "effect",
+      "extensions",
+      "grantor",
+      "id",
+      "revision",
+      "revocation_conditions",
+      "revoked",
+      "scope",
+      "subject",
+      "type",
+      "updated_tick",
+      "valid_from",
+      "valid_until"
+    ],
+    "beliefs": [
+      "confidence",
+      "created_tick",
+      "extensions",
+      "fact",
+      "holder",
+      "id",
+      "last_channel",
+      "predicate",
+      "revision",
+      "sources",
+      "subject",
+      "type",
+      "updated_tick",
+      "value"
+    ],
+    "channels": [
+      "created_tick",
+      "delay",
+      "extensions",
+      "id",
+      "recipients",
+      "reliability",
+      "revision",
+      "senders",
+      "type",
+      "updated_tick"
+    ],
+    "commitments": [
+      "created_tick",
+      "creditor",
+      "debtor",
+      "due_tick",
+      "extensions",
+      "id",
+      "quantity",
+      "reservations",
+      "resource",
+      "revision",
+      "status",
+      "type",
+      "updated_tick"
+    ],
+    "dimensions": [
+      "created_tick",
+      "decay",
+      "extensions",
+      "id",
+      "initial",
+      "max",
+      "min",
+      "name",
+      "revision",
+      "type",
+      "updated_tick"
+    ],
+    "external_tasks": [
+      "action_id",
+      "created_tick",
+      "expires_tick",
+      "extensions",
+      "id",
+      "kind",
+      "late_results",
+      "participants",
+      "permitted_result",
+      "request",
+      "reservations",
+      "resolution_key",
+      "revision",
+      "status",
+      "subject",
+      "type",
+      "updated_tick"
+    ],
+    "fact_definitions": [
+      "cardinality",
+      "created_tick",
+      "extensions",
+      "id",
+      "kind",
+      "predicate",
+      "revision",
+      "type",
+      "updated_tick"
+    ],
+    "facts": [
+      "asserted_tick",
+      "corrects",
+      "created_tick",
+      "extensions",
+      "id",
+      "kind",
+      "predicate",
+      "revision",
+      "source_event",
+      "subject",
+      "superseded_by",
+      "type",
+      "updated_tick",
+      "valid_from",
+      "valid_until",
+      "value"
+    ],
+    "goals": [
+      "condition",
+      "created_tick",
+      "deadline_tick",
+      "extensions",
+      "id",
+      "individual",
+      "name",
+      "priority",
+      "revision",
+      "status",
+      "type",
+      "updated_tick",
+      "weight"
+    ],
+    "individuals": [
+      "account_ids",
+      "attributes",
+      "capabilities",
+      "created_tick",
+      "display_name",
+      "dispositions",
+      "extensions",
+      "id",
+      "needs",
+      "place_id",
+      "revision",
+      "status",
+      "tags",
+      "type",
+      "updated_tick"
+    ],
+    "institutions": [
+      "charter",
+      "created_tick",
+      "extensions",
+      "id",
+      "name",
+      "revision",
+      "type",
+      "updated_tick"
+    ],
+    "memberships": [
+      "active",
+      "created_tick",
+      "extensions",
+      "id",
+      "individual",
+      "institution",
+      "revision",
+      "type",
+      "updated_tick",
+      "weight"
+    ],
+    "offices": [
+      "appointment",
+      "appointment_expires_ticks",
+      "appointment_procedure",
+      "auto_appoint",
+      "created_tick",
+      "extensions",
+      "holder",
+      "id",
+      "institution",
+      "required_capabilities",
+      "revision",
+      "title",
+      "type",
+      "updated_tick",
+      "vacant_since"
+    ],
+    "place_links": [
+      "cost",
+      "created_tick",
+      "extensions",
+      "from",
+      "id",
+      "revision",
+      "to",
+      "type",
+      "updated_tick"
+    ],
+    "places": [
+      "capacity",
+      "created_tick",
+      "extensions",
+      "id",
+      "name",
+      "parent",
+      "policies",
+      "revision",
+      "type",
+      "updated_tick"
+    ],
+    "relationship_dimensions": [
+      "created_tick",
+      "dimension",
+      "extensions",
+      "from",
+      "id",
+      "revision",
+      "to",
+      "type",
+      "updated_tick",
+      "value"
+    ]
+  }
+}

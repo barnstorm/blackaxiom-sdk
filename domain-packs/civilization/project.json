@@ -1,0 +1,786 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "civ:polities", "version": "0.1.0", "label": "Population, technology, diplomacy and territory", "world_id": "civ", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": false, "narrative": true},
+  "entity_types": [
+    {
+      "id": "civ:settlement",
+      "label": "Settlement",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "people", "type": "int", "label": "How many live there"},
+        {"key": "polity", "type": "string", "label": "The polity it belongs to"},
+        {"key": "starved_in", "type": "int", "label": "The last tick there was not enough food"},
+        {"key": "people_ate_on", "type": "int", "label": "Bookkeeping: when the people last ate"},
+        {"key": "people_counted_on", "type": "int", "label": "Bookkeeping: when the people were last counted"}
+      ]
+    },
+    {
+      "id": "civ:polity",
+      "label": "Polity",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "research", "type": "int", "label": "What it learns in a day"},
+        {"key": "studying", "type": "string", "label": "The technology it studies; empty for none"}
+      ]
+    },
+    {
+      "id": "civ:technology",
+      "label": "Technology",
+      "holds_resources": false,
+      "attributes": [
+        {"key": "polity", "type": "string", "label": "Whose knowledge it is"},
+        {"key": "after", "type": "string", "label": "The technology it needs first; empty for none"},
+        {"key": "cost", "type": "int", "label": "What it takes to learn"},
+        {"key": "progress", "type": "int", "label": "What has been learned of it"},
+        {"key": "known", "type": "bool", "label": "It is known"},
+        {"key": "studied_on", "type": "int", "label": "Bookkeeping: when it was last studied"}
+      ]
+    },
+    {
+      "id": "civ:relation",
+      "label": "Relation",
+      "holds_resources": false,
+      "attributes": [
+        {"key": "one", "type": "string", "label": "A polity"},
+        {"key": "other", "type": "string", "label": "Another polity"},
+        {"key": "stance", "type": "string", "label": "peace, pact or war"},
+        {"key": "truce_until", "type": "int", "label": "No war can begin before this tick"}
+      ]
+    },
+    {
+      "id": "civ:territory",
+      "label": "Territory",
+      "holds_resources": false,
+      "attributes": [{"key": "owner", "type": "string", "label": "The polity that holds it; empty for nobody"}, {"key": "level", "type": "int", "label": "How far it is improved"}]
+    }
+  ],
+  "event_types": [
+    {"id": "civ:famine", "label": "A settlement had too little food", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "civ:learned", "label": "A technology was learned", "fields": [{"name": "target", "kind": "entity"}, {"name": "polity", "kind": "entity"}]},
+    {"id": "civ:study", "label": "A polity turned to a technology", "fields": [{"name": "target", "kind": "entity"}]},
+    {
+      "id": "civ:meet",
+      "label": "Two polities met",
+      "fields": [{"name": "target", "kind": "entity"}, {"name": "one", "kind": "entity"}, {"name": "other", "kind": "entity"}]
+    },
+    {"id": "civ:declare_war", "label": "A war began", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:offer_peace", "label": "Peace was offered", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:make_peace", "label": "A war ended", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:sign_pact", "label": "A pact was signed", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:break_pact", "label": "A pact was broken", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:claim", "label": "A territory was claimed", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "civ:improve", "label": "A territory was improved", "fields": [{"name": "target", "kind": "entity"}]},
+    {
+      "id": "civ:seize",
+      "label": "A territory was taken in war",
+      "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}, {"name": "relation", "kind": "entity"}]
+    }
+  ],
+  "world_actions": [
+    {
+      "id": "civ:study",
+      "label": "Turn to a technology",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "known"}}, false]}, true]},
+          {"op": "ge", "args": [{"attr": {"entity": {"attr": {"entity": {"event_field": "target"}, "key": "polity"}}, "key": "research"}}, 0]},
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "after"}}, ""]}, ""]},
+              {
+                "op": "eq",
+                "args": [
+                  {
+                    "op": "coalesce",
+                    "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "after"}}, ""]}, "key": "known"}}, false]
+                  },
+                  true
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"attr": {"entity": {"event_field": "target"}, "key": "polity"}}, "key": "studying", "value": {"event_field": "target"}}
+        }
+      ]
+    },
+    {
+      "id": "civ:meet",
+      "label": "Two polities meet for the first time",
+      "command": "core:emit",
+      "inputs": ["target", "one", "other"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"event_field": "one"}, {"event_field": "other"}]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "one"}, "key": "research"}}, 0]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "other"}, "key": "research"}}, 0]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:create_entity",
+          "args": {
+            "id": {"event_field": "target"},
+            "type": "civ:relation",
+            "attrs": {"map": {"one": {"event_field": "one"}, "other": {"event_field": "other"}, "stance": "peace", "truce_until": 0}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "civ:declare_war",
+      "label": "Declare war, unless a pact or a truce forbids it",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "one"}}, {"event_field": "by"}]},
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "other"}}, {"event_field": "by"}]}
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "stance"}}, "peace"]},
+              {"op": "ge", "args": [{"event_field": "$tick"}, {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "truce_until"}}, 0]}]}
+            ]
+          }
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "stance", "value": "war"}}]
+    },
+    {
+      "id": "civ:offer_peace",
+      "label": "Offer peace",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "one"}}, {"event_field": "by"}]},
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "other"}}, {"event_field": "by"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "stance"}}, "war"]}
+        ]
+      }
+    },
+    {
+      "id": "civ:make_peace",
+      "label": "End a war; a truce follows",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "one"}}, {"event_field": "by"}]},
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "other"}}, {"event_field": "by"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "stance"}}, "war"]}
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "stance", "value": "peace"}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "truce_until", "value": {"op": "add", "args": [{"event_field": "$tick"}, 720]}}}
+      ]
+    },
+    {
+      "id": "civ:sign_pact",
+      "label": "Sign a pact",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "one"}}, {"event_field": "by"}]},
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "other"}}, {"event_field": "by"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "stance"}}, "peace"]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "stance", "value": "pact"}}]
+    },
+    {
+      "id": "civ:break_pact",
+      "label": "Break a pact",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "one"}}, {"event_field": "by"}]},
+              {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "other"}}, {"event_field": "by"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "stance"}}, "pact"]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "stance", "value": "peace"}}]
+    },
+    {
+      "id": "civ:claim",
+      "label": "Claim a territory nobody holds",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "owner"}}, ""]}, ""]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "level"}}, 0]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "by"}, "key": "research"}}, 0]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "owner", "value": {"event_field": "by"}}}]
+    },
+    {
+      "id": "civ:improve",
+      "label": "Improve a territory",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "lt", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "level"}}, 5]},
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {
+                  "account": {"op": "concat", "args": ["account:", {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "owner"}}, ""]}]},
+                  "resource": "civ:coin"
+                }
+              },
+              10
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:consume",
+          "args": {"account": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "owner"}}]}, "resource": "civ:coin", "quantity": 10}
+        },
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"event_field": "target"}, "key": "level", "value": {"op": "add", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "level"}}, 1]}}
+        }
+      ]
+    },
+    {
+      "id": "civ:seize",
+      "label": "Take a territory from an enemy",
+      "command": "core:emit",
+      "inputs": ["target", "by", "relation"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "relation"}, "key": "stance"}}, "war"]},
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "owner"}}, ""]}, {"event_field": "by"}]},
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "eq",
+                    "args": [
+                      {"attr": {"entity": {"event_field": "relation"}, "key": "one"}},
+                      {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "owner"}}, ""]}
+                    ]
+                  },
+                  {"op": "eq", "args": [{"attr": {"entity": {"event_field": "relation"}, "key": "other"}}, {"event_field": "by"}]}
+                ]
+              },
+              {
+                "op": "and",
+                "args": [
+                  {"op": "eq", "args": [{"attr": {"entity": {"event_field": "relation"}, "key": "one"}}, {"event_field": "by"}]},
+                  {
+                    "op": "eq",
+                    "args": [
+                      {"attr": {"entity": {"event_field": "relation"}, "key": "other"}},
+                      {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "owner"}}, ""]}
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "owner", "value": {"event_field": "by"}}}]
+    }
+  ],
+  "stabilization": [
+    {
+      "id": "civ:people_eat",
+      "label": "The people of a settlement eat, every day",
+      "boundary": "tick",
+      "group": 35,
+      "entity_type": "civ:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people_ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 0]},
+          {
+            "op": "ge",
+            "args": [
+              {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "civ:food"}},
+              {"op": "max", "args": [1, {"op": "div", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 10]}]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:consume",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "civ:food",
+            "quantity": {"op": "max", "args": [1, {"op": "div", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 10]}]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "people_ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "civ:people_starve",
+      "label": "Without enough, there is famine",
+      "boundary": "tick",
+      "group": 35,
+      "entity_type": "civ:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people_ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 0]},
+          {
+            "op": "not",
+            "args": [
+              {
+                "op": "ge",
+                "args": [
+                  {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "civ:food"}},
+                  {
+                    "op": "max",
+                    "args": [1, {"op": "div", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 10]}]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "people",
+            "value": {
+              "op": "max",
+              "args": [
+                0,
+                {
+                  "op": "sub",
+                  "args": [
+                    {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]},
+                    {
+                      "op": "max",
+                      "args": [
+                        1,
+                        {
+                          "op": "div",
+                          "args": [{"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 5]}, 100]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "starved_in", "value": {"event_field": "$tick"}}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "people_ate_on", "value": {"event_field": "$tick"}}},
+        {"type": "core:emit", "args": {"event_type": "civ:famine", "payload": {"map": {"target": {"event_field": "entity"}}}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "civ:people_grow",
+      "label": "A settlement without famine grows, every season",
+      "boundary": "tick",
+      "group": 50,
+      "entity_type": "civ:settlement",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 720]}, 0]},
+              {
+                "op": "lt",
+                "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people_counted_on"}}, 0]}, {"event_field": "$tick"}]
+              }
+            ]
+          },
+          {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 0]},
+          {
+            "op": "le",
+            "args": [
+              {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "starved_in"}}, 0]},
+              {"op": "sub", "args": [{"event_field": "$tick"}, 720]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "people",
+            "value": {
+              "op": "add",
+              "args": [
+                {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]},
+                {
+                  "op": "max",
+                  "args": [
+                    1,
+                    {
+                      "op": "div",
+                      "args": [{"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "people"}}, 0]}, 3]}, 100]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "people_counted_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "civ:studies",
+      "label": "What a polity studies, it learns, day by day",
+      "boundary": "tick",
+      "group": 40,
+      "entity_type": "civ:technology",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "studied_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, ""]}, "key": "studying"}}, ""]
+              },
+              {"event_field": "entity"}
+            ]
+          },
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "known"}}, false]}, true]},
+          {
+            "op": "lt",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "progress"}}, 0]},
+                  {
+                    "op": "coalesce",
+                    "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, ""]}, "key": "research"}}, 0]
+                  }
+                ]
+              },
+              {"attr": {"entity": {"event_field": "entity"}, "key": "cost"}}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "progress",
+            "value": {
+              "op": "add",
+              "args": [
+                {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "progress"}}, 0]},
+                {
+                  "op": "coalesce",
+                  "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, ""]}, "key": "research"}}, 0]
+                }
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "studied_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "civ:learns",
+      "label": "Until it is known",
+      "boundary": "tick",
+      "group": 40,
+      "entity_type": "civ:technology",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "studied_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, ""]}, "key": "studying"}}, ""]
+              },
+              {"event_field": "entity"}
+            ]
+          },
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "known"}}, false]}, true]},
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "progress"}}, 0]},
+                  {
+                    "op": "coalesce",
+                    "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, ""]}, "key": "research"}}, 0]
+                  }
+                ]
+              },
+              {"attr": {"entity": {"event_field": "entity"}, "key": "cost"}}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"event_field": "entity"}, "key": "progress", "value": {"attr": {"entity": {"event_field": "entity"}, "key": "cost"}}}
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "known", "value": true}},
+        {"type": "core:set_attr", "args": {"entity": {"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}, "key": "studying", "value": ""}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "studied_on", "value": {"event_field": "$tick"}}},
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "civ:learned",
+            "payload": {"map": {"target": {"event_field": "entity"}, "polity": {"attr": {"entity": {"event_field": "entity"}, "key": "polity"}}}}
+          }
+        }
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "graphs": [
+    {
+      "id": "civ:peace_talks",
+      "label": "An offer of peace is taken up in time, or it lapses",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "civ:peace_talks_on", "event_type": "civ:offer_peace", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "civ:between",
+          "label": "An offer of peace is taken up in time, or it lapses",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "civ:relation"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "civ:peace_talks_peace", "outcome": "peace"}, {"op": "outcome_is", "node": "civ:peace_talks_lapsed", "outcome": "lapsed"}]
+      },
+      "nodes": [
+        {
+          "id": "civ:peace_talks_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["civ:between"],
+          "eligibility": {"op": "event_matched", "event_type": "civ:offer_peace", "scope": "role", "role": "civ:between"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "civ:peace_talks_peace",
+          "label": "Peace",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["civ:between"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "civ:make_peace", "scope": "role", "role": "civ:between"}]},
+              {"op": "obligation_is", "obligation": "civ:peace_talks_due", "status": "open"}
+            ]
+          },
+          "outcomes": [{"id": "peace", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "civ:peace_talks_due", "disposition": "peace", "status": "fulfilled"}]}]
+        },
+        {
+          "id": "civ:peace_talks_lapsed",
+          "label": "Lapsed",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["civ:between"],
+          "eligibility": {"op": "obligation_is", "obligation": "civ:peace_talks_due", "status": "broken"},
+          "kind": "narrative",
+          "outcomes": [{"id": "lapsed", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "civ:peace_talks_then", "kind": "requires", "source": "civ:peace_talks_opened", "source_outcome": "opened", "target": "civ:peace_talks_peace"}],
+      "obligations": [
+        {
+          "id": "civ:peace_talks_due",
+          "label": "An offer of peace is taken up in time, or it lapses",
+          "open_on": "civ:peace_talks_opened",
+          "deadline_ticks": 72,
+          "closure_required": true,
+          "permitted_dispositions": ["peace", "lapsed"],
+          "deadline_disposition": {"disposition": "lapsed", "status": "broken"}
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {"id": "polity:north", "type": "civ:polity", "label": "North", "attrs": {"research": 4, "studying": ""}, "balances": {"civ:coin": 15}},
+    {"id": "polity:south", "type": "civ:polity", "label": "South", "attrs": {"research": 1, "studying": ""}},
+    {"id": "settlement:ford", "type": "civ:settlement", "label": "Ford", "attrs": {"people": 100, "polity": "polity:north"}, "balances": {"civ:food": 1000}},
+    {"id": "settlement:moor", "type": "civ:settlement", "label": "Moor", "attrs": {"people": 100, "polity": "polity:south"}, "balances": {"civ:food": 15}},
+    {"id": "tech:wheel", "type": "civ:technology", "label": "The wheel", "attrs": {"polity": "polity:north", "after": "", "cost": 10}},
+    {"id": "tech:cart", "type": "civ:technology", "label": "The cart", "attrs": {"polity": "polity:north", "after": "tech:wheel", "cost": 5}},
+    {"id": "land:vale", "type": "civ:territory", "label": "The vale", "attrs": {"owner": "", "level": 0}}
+  ],
+  "living_runs": [
+    {
+      "id": "run:season",
+      "label": "One settlement grows and one starves; one technology opens the next",
+      "until": 760,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "civ:study", "params": {"target": "tech:cart"}},
+        {"tick": 3, "command": "civ:study", "params": {"target": "tech:wheel"}},
+        {"tick": 100, "command": "civ:study", "params": {"target": "tech:cart"}}
+      ],
+      "expect": [
+        {"id": "settlement_ford.people", "label": "settlement:ford: people", "kind": "attribute", "entity": "settlement:ford", "key": "people", "equals": 103},
+        {"id": "n_civ_famine", "label": "civ:famine", "kind": "event_count", "event_type": "civ:famine", "min": 29, "max": 29},
+        {"id": "n_civ_study", "label": "civ:study", "kind": "event_count", "event_type": "civ:study", "min": 2, "max": 2},
+        {"id": "n_civ_learned", "label": "civ:learned", "kind": "event_count", "event_type": "civ:learned", "min": 2, "max": 2},
+        {"id": "tech_cart.known", "label": "tech:cart: known", "kind": "attribute", "entity": "tech:cart", "key": "known", "equals": true},
+        {"id": "polity_north.studying", "label": "polity:north: studying", "kind": "attribute", "entity": "polity:north", "key": "studying", "equals": ""}
+      ]
+    },
+    {
+      "id": "run:war",
+      "label": "A claim, a war, a territory taken, a peace and a truce",
+      "until": 60,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "civ:meet", "params": {"target": "relation:ns", "one": "polity:north", "other": "polity:south"}},
+        {"tick": 3, "command": "civ:claim", "params": {"target": "land:vale", "by": "polity:north"}},
+        {"tick": 4, "command": "civ:claim", "params": {"target": "land:vale", "by": "polity:south"}},
+        {"tick": 4, "command": "civ:improve", "params": {"target": "land:vale"}},
+        {"tick": 5, "command": "civ:improve", "params": {"target": "land:vale"}},
+        {"tick": 6, "command": "civ:seize", "params": {"target": "land:vale", "by": "polity:south", "relation": "relation:ns"}},
+        {"tick": 7, "command": "civ:declare_war", "params": {"target": "relation:ns", "by": "polity:south"}},
+        {"tick": 8, "command": "civ:seize", "params": {"target": "land:vale", "by": "polity:south", "relation": "relation:ns"}},
+        {"tick": 9, "command": "civ:offer_peace", "params": {"target": "relation:ns", "by": "polity:north"}},
+        {"tick": 15, "command": "civ:make_peace", "params": {"target": "relation:ns", "by": "polity:south"}},
+        {"tick": 16, "command": "civ:declare_war", "params": {"target": "relation:ns", "by": "polity:north"}}
+      ],
+      "expect": [
+        {"id": "n_civ_claim", "label": "civ:claim", "kind": "event_count", "event_type": "civ:claim", "min": 1, "max": 1},
+        {"id": "n_civ_improve", "label": "civ:improve", "kind": "event_count", "event_type": "civ:improve", "min": 1, "max": 1},
+        {"id": "land_vale.level", "label": "land:vale: level", "kind": "attribute", "entity": "land:vale", "key": "level", "equals": 1},
+        {"id": "n_civ_seize", "label": "civ:seize", "kind": "event_count", "event_type": "civ:seize", "min": 1, "max": 1},
+        {"id": "land_vale.owner", "label": "land:vale: owner", "kind": "attribute", "entity": "land:vale", "key": "owner", "equals": "polity:south"},
+        {"id": "n_civ_declare_war", "label": "civ:declare_war", "kind": "event_count", "event_type": "civ:declare_war", "min": 1, "max": 1},
+        {"id": "relation_ns.stance", "label": "relation:ns: stance", "kind": "attribute", "entity": "relation:ns", "key": "stance", "equals": "peace"},
+        {
+          "id": "civ_peace_talks_due.fulfilled",
+          "label": "civ:peace_talks_due: fulfilled",
+          "kind": "obligation_count",
+          "obligation": "civ:peace_talks_due",
+          "status": "fulfilled",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {"id": "civ:coin", "label": "Coin", "unit": "unit", "precision": 1, "allow_debt": false},
+    {"id": "civ:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false}
+  ]
+}

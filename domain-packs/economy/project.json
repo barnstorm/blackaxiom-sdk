@@ -1,0 +1,577 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "economy:market",
+    "version": "0.1.0",
+    "label": "Production, employment, inventories, prices and contracts",
+    "world_id": "economy",
+    "seed": 1,
+    "profile": "persistent_society"
+  },
+  "modules": {"world": true, "actors": false, "narrative": false},
+  "entity_types": [
+    {
+      "id": "economy:household",
+      "label": "Household",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "size", "type": "int", "label": "How many live in it"},
+        {"key": "employer", "type": "string", "label": "The workplace it works for; empty for none"},
+        {"key": "paid_on", "type": "int", "label": "Bookkeeping: when wages were last due"}
+      ]
+    },
+    {
+      "id": "economy:workplace",
+      "label": "Workplace",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "workers", "type": "int", "label": "How many households work here"},
+        {"key": "yield", "type": "int", "label": "What one of them makes in a day"},
+        {"key": "price", "type": "int", "label": "What it asks for one"},
+        {"key": "solvent", "type": "bool", "label": "Bookkeeping: it could pay today"},
+        {"key": "made_on", "type": "int", "label": "Bookkeeping: when it last produced"},
+        {"key": "counted_on", "type": "int", "label": "Bookkeeping: when it last counted its till"},
+        {"key": "priced_on", "type": "int", "label": "Bookkeeping: when it last set its price"}
+      ]
+    },
+    {
+      "id": "economy:contract",
+      "label": "Contract",
+      "holds_resources": false,
+      "attributes": [
+        {"key": "seller", "type": "string", "label": "Who delivers"},
+        {"key": "buyer", "type": "string", "label": "Who pays"},
+        {"key": "quantity", "type": "int", "label": "How many"},
+        {"key": "pays", "type": "int", "label": "The whole price"},
+        {"key": "due", "type": "int", "label": "The last tick to deliver"},
+        {"key": "state", "type": "string", "label": "open, delivered or broken"}
+      ]
+    }
+  ],
+  "event_types": [
+    {
+      "id": "economy:unpaid",
+      "label": "Wages were due and the workplace could not pay",
+      "fields": [{"name": "target", "kind": "entity"}, {"name": "employer", "kind": "entity"}]
+    },
+    {
+      "id": "economy:contract_broken",
+      "label": "A contract was not delivered in time",
+      "fields": [{"name": "target", "kind": "entity"}, {"name": "seller", "kind": "entity"}, {"name": "buyer", "kind": "entity"}]
+    },
+    {"id": "economy:hire", "label": "A household was taken on", "fields": [{"name": "target", "kind": "entity"}, {"name": "workplace", "kind": "entity"}]},
+    {"id": "economy:leave_work", "label": "A household left its work", "fields": [{"name": "target", "kind": "entity"}]},
+    {
+      "id": "economy:buy",
+      "label": "Goods were bought",
+      "fields": [{"name": "target", "kind": "entity"}, {"name": "buyer", "kind": "entity"}, {"name": "quantity", "kind": "integer"}]
+    },
+    {
+      "id": "economy:sign",
+      "label": "A contract was signed",
+      "fields": [
+        {"name": "target", "kind": "entity"},
+        {"name": "seller", "kind": "entity"},
+        {"name": "buyer", "kind": "entity"},
+        {"name": "quantity", "kind": "integer"},
+        {"name": "pays", "kind": "integer"},
+        {"name": "due", "kind": "integer"}
+      ]
+    },
+    {"id": "economy:deliver", "label": "A contract was delivered", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "world_actions": [
+    {
+      "id": "economy:hire",
+      "label": "Take a household on",
+      "command": "core:emit",
+      "inputs": ["target", "workplace"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "employer"}}, ""]}, ""]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "workplace"}, "key": "workers"}}, 0]}
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "employer", "value": {"event_field": "workplace"}}},
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "workplace"},
+            "key": "workers",
+            "value": {"op": "add", "args": [{"attr": {"entity": {"event_field": "workplace"}, "key": "workers"}}, 1]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "economy:leave_work",
+      "label": "Leave the work one has",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "employer"}}, ""]}, ""]},
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"attr": {"entity": {"event_field": "target"}, "key": "employer"}},
+            "key": "workers",
+            "value": {"op": "sub", "args": [{"attr": {"entity": {"attr": {"entity": {"event_field": "target"}, "key": "employer"}}, "key": "workers"}}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "employer", "value": ""}}
+      ]
+    },
+    {
+      "id": "economy:buy",
+      "label": "Buy from a workplace",
+      "command": "core:emit",
+      "inputs": ["target", "buyer", "quantity"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "gt", "args": [{"event_field": "quantity"}, 0]},
+          {
+            "op": "ge",
+            "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "economy:food"}}, {"event_field": "quantity"}]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "buyer"}]}, "resource": "economy:coin"}},
+              {"op": "mul", "args": [{"event_field": "quantity"}, {"attr": {"entity": {"event_field": "target"}, "key": "price"}}]}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", {"event_field": "target"}]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "buyer"}]},
+            "resource": "economy:food",
+            "quantity": {"event_field": "quantity"}
+          }
+        },
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", {"event_field": "buyer"}]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "target"}]},
+            "resource": "economy:coin",
+            "quantity": {"op": "mul", "args": [{"event_field": "quantity"}, {"attr": {"entity": {"event_field": "target"}, "key": "price"}}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "economy:sign",
+      "label": "Sign a contract: goods later, at a price fixed now",
+      "command": "core:emit",
+      "inputs": ["target", "seller", "buyer", "quantity", "pays", "due"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "gt", "args": [{"event_field": "quantity"}, 0]},
+          {"op": "gt", "args": [{"event_field": "pays"}, 0]},
+          {"op": "gt", "args": [{"event_field": "due"}, {"event_field": "$tick"}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:create_entity",
+          "args": {
+            "id": {"event_field": "target"},
+            "type": "economy:contract",
+            "attrs": {
+              "map": {
+                "seller": {"event_field": "seller"},
+                "buyer": {"event_field": "buyer"},
+                "quantity": {"event_field": "quantity"},
+                "pays": {"event_field": "pays"},
+                "due": {"event_field": "due"},
+                "state": "open"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "economy:deliver",
+      "label": "Deliver what a contract promises, and be paid",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "state"}}, "open"]},
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {"account": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "seller"}}]}, "resource": "economy:food"}
+              },
+              {"attr": {"entity": {"event_field": "target"}, "key": "quantity"}}
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {"account": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "buyer"}}]}, "resource": "economy:coin"}
+              },
+              {"attr": {"entity": {"event_field": "target"}, "key": "pays"}}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "seller"}}]},
+            "to": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "buyer"}}]},
+            "resource": "economy:food",
+            "quantity": {"attr": {"entity": {"event_field": "target"}, "key": "quantity"}}
+          }
+        },
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "buyer"}}]},
+            "to": {"op": "concat", "args": ["account:", {"attr": {"entity": {"event_field": "target"}, "key": "seller"}}]},
+            "resource": "economy:coin",
+            "quantity": {"attr": {"entity": {"event_field": "target"}, "key": "pays"}}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "state", "value": "delivered"}}
+      ]
+    }
+  ],
+  "stabilization": [
+    {
+      "id": "economy:contract_late",
+      "label": "A contract past its day is broken",
+      "boundary": "tick",
+      "group": 5,
+      "entity_type": "economy:contract",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "state"}}, "open"]},
+          {"op": "gt", "args": [{"event_field": "$tick"}, {"attr": {"entity": {"event_field": "entity"}, "key": "due"}}]}
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "state", "value": "broken"}},
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "economy:contract_broken",
+            "payload": {
+              "map": {
+                "target": {"event_field": "entity"},
+                "seller": {"attr": {"entity": {"event_field": "entity"}, "key": "seller"}},
+                "buyer": {"attr": {"entity": {"event_field": "entity"}, "key": "buyer"}}
+              }
+            }
+          }
+        }
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:production",
+      "label": "Every workplace produces, every day",
+      "boundary": "tick",
+      "group": 10,
+      "entity_type": "economy:workplace",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "made_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {
+            "op": "gt",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "workers"}}, 0]},
+                  {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "yield"}}, 0]}
+                ]
+              },
+              0
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:produce",
+          "args": {
+            "account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "economy:food",
+            "quantity": {
+              "op": "mul",
+              "args": [
+                {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "workers"}}, 0]},
+                {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "yield"}}, 0]}
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "made_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:payroll",
+      "label": "Every workplace counts whether it can pay all who work there",
+      "boundary": "tick",
+      "group": 15,
+      "entity_type": "economy:workplace",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+          {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "counted_on"}}, 0]}, {"event_field": "$tick"}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "solvent",
+            "value": {
+              "op": "ge",
+              "args": [
+                {"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "economy:coin"}},
+                {"op": "mul", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "workers"}}, 0]}, 2]}
+              ]
+            }
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "counted_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:wages",
+      "label": "Every household with work is paid, if its workplace can pay them all",
+      "boundary": "tick",
+      "group": 20,
+      "entity_type": "economy:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "paid_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}, ""]},
+          {
+            "op": "eq",
+            "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}, "key": "solvent"}}, true]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "economy:coin",
+            "quantity": 2
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "paid_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:no_wages",
+      "label": "Otherwise nobody there is, and it is known",
+      "boundary": "tick",
+      "group": 20,
+      "entity_type": "economy:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "paid_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}, ""]},
+          {
+            "op": "ne",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}, "key": "solvent"}}, false]
+              },
+              true
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "paid_on", "value": {"event_field": "$tick"}}},
+        {
+          "type": "core:emit",
+          "args": {
+            "event_type": "economy:unpaid",
+            "payload": {
+              "map": {"target": {"event_field": "entity"}, "employer": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "employer"}}, ""]}}
+            }
+          }
+        }
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:dearer",
+      "label": "What is scarce becomes dearer",
+      "boundary": "tick",
+      "group": 60,
+      "entity_type": "economy:workplace",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "priced_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "lt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "economy:food"}}, 10]},
+          {"op": "lt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "price"}}, 20]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"event_field": "entity"}, "key": "price", "value": {"op": "add", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "price"}}, 1]}}
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "priced_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "economy:cheaper",
+      "label": "What is plentiful becomes cheaper",
+      "boundary": "tick",
+      "group": 60,
+      "entity_type": "economy:workplace",
+      "condition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "priced_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "economy:food"}}, 100]},
+          {"op": "gt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "price"}}, 1]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"event_field": "entity"}, "key": "price", "value": {"op": "sub", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "price"}}, 1]}}
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "priced_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "entities": [
+    {"id": "workplace:farm", "type": "economy:workplace", "label": "A farm", "attrs": {"workers": 0, "yield": 5, "price": 3}, "balances": {"economy:coin": 10}},
+    {"id": "household:a", "type": "economy:household", "label": "A", "attrs": {"size": 2}, "balances": {"economy:coin": 20}},
+    {"id": "household:b", "type": "economy:household", "label": "B", "attrs": {"size": 2}}
+  ],
+  "living_runs": [
+    {
+      "id": "run:week",
+      "label": "Two are hired, and the till lasts for two days",
+      "until": 80,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "economy:hire", "params": {"target": "household:a", "workplace": "workplace:farm"}},
+        {"tick": 2, "command": "economy:hire", "params": {"target": "household:b", "workplace": "workplace:farm"}},
+        {"tick": 3, "command": "economy:hire", "params": {"target": "household:b", "workplace": "workplace:farm"}}
+      ],
+      "expect": [
+        {"id": "n_economy_hire", "label": "economy:hire", "kind": "event_count", "event_type": "economy:hire", "min": 2, "max": 2},
+        {
+          "id": "workplace_farm_common_food",
+          "label": "workplace:farm: economy:food",
+          "kind": "balance",
+          "entity": "workplace:farm",
+          "resource": "economy:food",
+          "equals": 30
+        },
+        {"id": "household_a_common_coin", "label": "household:a: economy:coin", "kind": "balance", "entity": "household:a", "resource": "economy:coin", "equals": 24},
+        {"id": "household_b_common_coin", "label": "household:b: economy:coin", "kind": "balance", "entity": "household:b", "resource": "economy:coin", "equals": 4},
+        {"id": "n_economy_unpaid", "label": "economy:unpaid", "kind": "event_count", "event_type": "economy:unpaid", "min": 2, "max": 2},
+        {"id": "workplace_farm.price", "label": "workplace:farm: price", "kind": "attribute", "entity": "workplace:farm", "key": "price", "equals": 3}
+      ]
+    },
+    {
+      "id": "run:trade",
+      "label": "Buying, a contract kept and a contract broken",
+      "until": 60,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "economy:hire", "params": {"target": "household:a", "workplace": "workplace:farm"}},
+        {"tick": 30, "command": "economy:buy", "params": {"target": "workplace:farm", "buyer": "household:a", "quantity": 2}},
+        {"tick": 31, "command": "economy:buy", "params": {"target": "workplace:farm", "buyer": "household:b", "quantity": 2}},
+        {
+          "tick": 31,
+          "command": "economy:sign",
+          "params": {"target": "contract:one", "seller": "workplace:farm", "buyer": "household:a", "quantity": 3, "pays": 5, "due": 40}
+        },
+        {
+          "tick": 32,
+          "command": "economy:sign",
+          "params": {"target": "contract:two", "seller": "workplace:farm", "buyer": "household:a", "quantity": 50, "pays": 5, "due": 40}
+        },
+        {"tick": 33, "command": "economy:deliver", "params": {"target": "contract:one"}},
+        {"tick": 34, "command": "economy:deliver", "params": {"target": "contract:one"}},
+        {"tick": 35, "command": "economy:deliver", "params": {"target": "contract:two"}}
+      ],
+      "expect": [
+        {"id": "n_economy_buy", "label": "economy:buy", "kind": "event_count", "event_type": "economy:buy", "min": 1, "max": 1},
+        {"id": "n_economy_deliver", "label": "economy:deliver", "kind": "event_count", "event_type": "economy:deliver", "min": 1, "max": 1},
+        {"id": "contract_one.state", "label": "contract:one: state", "kind": "attribute", "entity": "contract:one", "key": "state", "equals": "delivered"},
+        {"id": "contract_two.state", "label": "contract:two: state", "kind": "attribute", "entity": "contract:two", "key": "state", "equals": "broken"},
+        {"id": "n_economy_contract_broken", "label": "economy:contract_broken", "kind": "event_count", "event_type": "economy:contract_broken", "min": 1, "max": 1},
+        {"id": "household_a_common_food", "label": "household:a: economy:food", "kind": "balance", "entity": "household:a", "resource": "economy:food", "equals": 5}
+      ]
+    }
+  ],
+  "resources": [
+    {"id": "economy:coin", "label": "Coin", "unit": "unit", "precision": 1, "allow_debt": false},
+    {"id": "economy:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false}
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "conditions": {
+    "all": [
+      "args"
+    ],
+    "all_obligations_disposed": [],
+    "any": [
+      "args"
+    ],
+    "attr_equals": [
+      "role",
+      "key",
+      "value"
+    ],
+    "available": [
+      "role"
+    ],
+    "disclosed": [
+      "audience",
+      "content"
+    ],
+    "event_matched": [
+      "event_type",
+      "scope",
+      "role",
+      "payload_equals",
+      "consume"
+    ],
+    "event_occurred": [
+      "event_type"
+    ],
+    "event_within": [
+      "event_type",
+      "ticks"
+    ],
+    "fact_equals": [
+      "key",
+      "value"
+    ],
+    "gate_active": [
+      "gate_id"
+    ],
+    "has_assertion": [
+      "proposition"
+    ],
+    "knows": [
+      "observer",
+      "fact"
+    ],
+    "latest_obligation_is": [
+      "obligation",
+      "status"
+    ],
+    "lit": [
+      "value"
+    ],
+    "not": [
+      "arg"
+    ],
+    "obligation_is": [
+      "obligation",
+      "status"
+    ],
+    "outcome_is": [
+      "node",
+      "outcome"
+    ],
+    "relationship_at_least": [
+      "source",
+      "target",
+      "dimension",
+      "value"
+    ],
+    "request_result_is": [
+      "value"
+    ],
+    "tick_at_least": [
+      "tick"
+    ]
+  },
+  "effects": {
+    "adjust_urgency": [
+      "node",
+      "delta"
+    ],
+    "clear_gate": [
+      "gate"
+    ],
+    "dispose_obligation": [
+      "obligation",
+      "disposition",
+      "status"
+    ],
+    "establish_assertion": [
+      "proposition",
+      "perspective",
+      "kind",
+      "supporting_refs"
+    ],
+    "open_obligation": [
+      "obligation"
+    ],
+    "request_disclosure": [
+      "audience",
+      "content",
+      "permitted_facts",
+      "perspective",
+      "parameters",
+      "ack_schema"
+    ],
+    "request_host_task": [
+      "task",
+      "parameters"
+    ],
+    "request_world_action": [
+      "action",
+      "actor",
+      "parameters"
+    ],
+    "set_gate": [
+      "gate"
+    ],
+    "supersede_assertion": [
+      "old",
+      "new",
+      "perspective",
+      "kind",
+      "supporting_refs"
+    ]
+  }
+}

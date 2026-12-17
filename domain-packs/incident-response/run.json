@@ -1,0 +1,35 @@
+{
+  "id": "run:incident",
+  "label": "Restored, then reviewed, in that order",
+  "until": 10,
+  "graphs": [
+    "ops:incident"
+  ],
+  "expect": [
+    {
+      "id": "up",
+      "label": "The service is up",
+      "kind": "attribute",
+      "entity": "service:checkout",
+      "key": "down",
+      "equals": false
+    },
+    {
+      "id": "reviewed",
+      "label": "The incident was reviewed once",
+      "kind": "event_count",
+      "event_type": "ops:incident_reviewed",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "closed",
+      "label": "The review that was owed was given",
+      "kind": "obligation_count",
+      "obligation": "ops:review_due",
+      "status": "fulfilled",
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

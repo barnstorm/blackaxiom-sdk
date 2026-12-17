@@ -1,0 +1,128 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "my:help", "version": "0.1.0", "label": "A rule of the world: help always comes, on the third day", "world_id": "my", "seed": 1, "profile": "minimal"},
+  "modules": {"world": true, "actors": false, "narrative": false},
+  "resources": [{"id": "my:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false}],
+  "entity_types": [
+    {
+      "id": "my:household",
+      "label": "Household",
+      "holds_resources": true,
+      "attributes": [
+        {"key": "hungry_days", "type": "int", "label": "Days in a row without food"},
+        {"key": "ate_on", "type": "int", "label": "Bookkeeping: when it last should have eaten"}
+      ]
+    }
+  ],
+  "entities": [
+    {"id": "household:store", "type": "my:household", "label": "The common store", "attrs": {}, "balances": {"my:food": 100}},
+    {"id": "household:elm", "type": "my:household", "label": "Elm", "attrs": {"hungry_days": 0}, "balances": {"my:food": 1}},
+    {"id": "household:oak", "type": "my:household", "label": "Oak", "attrs": {"hungry_days": 0}, "balances": {"my:food": 50}}
+  ],
+  "event_types": [{"id": "my:help_came", "label": "Help came", "fields": [{"name": "target", "kind": "entity"}]}],
+  "stabilization": [
+    {
+      "id": "my:eats",
+      "label": "A household with food eats, every day",
+      "boundary": "tick",
+      "group": 10,
+      "entity_type": "my:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"event_field": "entity"}, "household:store"]},
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food"}}, 0]}
+        ]
+      },
+      "effects": [
+        {"type": "core:consume", "args": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food", "quantity": 1}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "hungry_days", "value": 0}},
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "my:goes_without",
+      "label": "One without goes hungry",
+      "boundary": "tick",
+      "group": 10,
+      "entity_type": "my:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"event_field": "entity"}, "household:store"]},
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"op": "mod", "args": [{"event_field": "$tick"}, 24]}, 0]},
+              {"op": "lt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "ate_on"}}, 0]}, {"event_field": "$tick"}]}
+            ]
+          },
+          {"op": "eq", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "entity"}]}, "resource": "my:food"}}, 0]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"event_field": "entity"},
+            "key": "hungry_days",
+            "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "ate_on", "value": {"event_field": "$tick"}}}
+      ],
+      "max_iterations": 1
+    },
+    {
+      "id": "my:help",
+      "label": "On the third day help comes from the store",
+      "boundary": "tick",
+      "group": 20,
+      "entity_type": "my:household",
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hungry_days"}}, 0]}, 3]},
+          {"op": "ge", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", "household:store"]}, "resource": "my:food"}}, 5]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", "household:store"]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "entity"}]},
+            "resource": "my:food",
+            "quantity": 5
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "hungry_days", "value": 0}},
+        {"type": "core:emit", "args": {"event_type": "my:help_came", "payload": {"map": {"target": {"event_field": "entity"}}}}}
+      ],
+      "max_iterations": 1
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:elm",
+      "label": "Elm is helped once; Oak never needs it",
+      "until": 120,
+      "graphs": [],
+      "steps": [],
+      "expect": [
+        {"id": "n_my_help_came", "label": "my:help_came", "kind": "event_count", "event_type": "my:help_came", "min": 1, "max": 1},
+        {"id": "household_store_my_food", "label": "household:store: my:food", "kind": "balance", "entity": "household:store", "resource": "my:food", "equals": 95},
+        {"id": "household_elm_my_food", "label": "household:elm: my:food", "kind": "balance", "entity": "household:elm", "resource": "my:food", "equals": 4}
+      ]
+    }
+  ]
+}

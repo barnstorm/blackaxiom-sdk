@@ -1,0 +1,66 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "my:lamps", "version": "0.1.0", "label": "All three: a lamp, its keeper, and what comes of the dark", "world_id": "lamps", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+
+  "predicates": [{"id": "lit", "label": "Lit", "type": "bool"}],
+  "entity_types": [{"id": "my:lamp", "label": "Lamp", "holds_resources": false, "attributes": [{"key": "lit", "type": "bool"}]}],
+  "event_types": [
+    {"id": "my:light", "label": "A lamp was lit", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "my:blow_out", "label": "A lamp went out", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "entities": [{"id": "lamp:pier", "type": "my:lamp", "attrs": {"lit": true}}],
+  "society": [
+    {"id": "setup:pier", "command": "core:create_place", "params": {"id": "place:pier", "name": "The pier"}},
+    {"id": "setup:noor", "command": "core:create_individual", "params": {"id": "individual:noor", "display_name": "Noor", "place": "place:pier"}}
+  ],
+  "world_actions": [
+    {"id": "my:light", "label": "Light a lamp", "command": "core:emit", "inputs": ["target"],
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "lit"}}, false]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "lit", "value": true}}]},
+    {"id": "my:blow_out", "label": "A lamp goes out", "command": "core:emit", "inputs": ["target"],
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "lit"}}, true]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "lit", "value": false}}]}
+  ],
+
+  "perception": [
+    {"id": "perception:lamp", "label": "Seeing a lamp lit or dark", "event_type": "entity.attribute_set", "subject": {"payload": "entity"}, "predicate": {"payload": "key"}, "value": {"payload": "value"}}
+  ],
+  "goals": [{"id": "goal:light_kept", "label": "Keep the pier lit", "wants": {"lamp:pier.lit": true}, "priority_class": 10, "urgency": 100}],
+  "actions": [
+    {"id": "action:light", "label": "Light the dark lamp", "requires": {"{target}.lit": false}, "produces": {"{target}.lit": true}, "targets": [{"name": "target", "believed": "lit", "equals": false}],
+     "performs": {"command": "my:light", "params": {"target": "{target}"}}}
+  ],
+  "archetypes": [{"id": "archetype:keeper", "label": "Lamp keeper", "goals": ["goal:light_kept"], "actions": ["action:light"]}],
+  "actors": [{"id": "agent:noor", "archetype": "archetype:keeper", "entity": "individual:noor", "knows": {"lamp:pier.lit": true}}],
+
+  "graphs": [
+    {
+      "id": "my:dark_pier", "label": "The pier goes dark", "version": 1, "arcs": ["main"], "roles": [],
+      "completion_condition": {"op": "any", "args": [
+        {"op": "outcome_is", "node": "my:relit", "outcome": "relit"},
+        {"op": "obligation_is", "obligation": "my:light_due", "status": "broken"}]},
+      "nodes": [
+        {"id": "my:went_dark", "label": "The lamp goes out", "arc_id": "main", "kind": "observe", "priority": 100,
+         "eligibility": {"op": "event_occurred", "event_type": "my:blow_out"}, "outcomes": [{"id": "dark", "order": 1, "effects": []}]},
+        {"id": "my:relit", "label": "It is lit again", "arc_id": "main", "kind": "narrative", "priority": 50,
+         "eligibility": {"op": "event_occurred", "event_type": "my:light"},
+         "outcomes": [{"id": "relit", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "my:light_due", "disposition": "relit", "status": "fulfilled"}]}]}
+      ],
+      "edges": [{"id": "e:dark_relit", "kind": "requires", "source": "my:went_dark", "source_outcome": "dark", "target": "my:relit"}],
+      "obligations": [{"id": "my:light_due", "label": "The light is due", "open_on": "my:went_dark", "deadline_ticks": 5, "closure_required": true,
+        "permitted_dispositions": ["relit", "left_dark"], "deadline_disposition": {"disposition": "left_dark", "status": "broken"}}]
+    }
+  ],
+
+  "living_runs": [
+    {"id": "run:relit", "label": "The lamp goes out and its keeper lights it", "until": 6, "graphs": ["my:dark_pier"],
+     "steps": [{"tick": 2, "command": "my:blow_out", "params": {"target": "lamp:pier"}}],
+     "expect": [
+       {"id": "from_belief", "label": "The keeper acted on what it believed", "kind": "basis_cites", "action": "action:light", "predicate": "lit"},
+       {"id": "once", "label": "It was lit once", "kind": "event_count", "event_type": "my:light", "min": 1, "max": 1},
+       {"id": "lit", "label": "The world says it is lit", "kind": "attribute", "entity": "lamp:pier", "key": "lit", "equals": true},
+       {"id": "closed", "label": "The development closed", "kind": "development", "graph": "my:dark_pier", "status": "resolved", "min": 1, "max": 1}]}
+  ]
+}

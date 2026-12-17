@@ -1,0 +1,177 @@
+{
+  "format": "scribe.design",
+  "format_version": 1,
+  "source": {
+    "title": "Incident response pack",
+    "ref": "blackaxiom-sdk/domain-packs/incident-response"
+  },
+  "namespace": "ops",
+  "nouns": [
+    {
+      "name": "service",
+      "label": "Service"
+    },
+    {
+      "name": "responder",
+      "label": "Responder"
+    }
+  ],
+  "facts": [
+    {
+      "name": "down",
+      "of": "service",
+      "type": "bool"
+    },
+    {
+      "name": "reviewed",
+      "of": "service",
+      "type": "bool"
+    }
+  ],
+  "places": [
+    {
+      "name": "checkout",
+      "noun": "service",
+      "facts": {
+        "down": true,
+        "reviewed": false
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "restored",
+      "label": "A service was restored",
+      "fields": [
+        "target"
+      ]
+    },
+    {
+      "name": "incident_reviewed",
+      "label": "An incident was reviewed",
+      "fields": [
+        "target"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "restore",
+      "label": "Restore a service",
+      "event": "restored",
+      "target": "service",
+      "requires": {
+        "down": true
+      },
+      "sets": {
+        "down": false
+      },
+      "by": [
+        "engineer"
+      ]
+    },
+    {
+      "name": "review",
+      "label": "Review the incident",
+      "event": "incident_reviewed",
+      "target": "service",
+      "requires": {
+        "reviewed": false,
+        "down": false
+      },
+      "sets": {
+        "reviewed": true
+      },
+      "by": [
+        "lead"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "name": "on_call",
+      "noun": "responder",
+      "archetype": "engineer",
+      "believes": {
+        "checkout.down": true
+      }
+    },
+    {
+      "name": "lead",
+      "noun": "responder",
+      "archetype": "lead",
+      "believes": {
+        "checkout.down": true,
+        "checkout.reviewed": false
+      }
+    }
+  ],
+  "goals": [
+    {
+      "name": "service_up",
+      "label": "Keep checkout up",
+      "for": "engineer",
+      "wants": {
+        "checkout.down": false
+      },
+      "urgency": 300
+    },
+    {
+      "name": "learn",
+      "label": "Review every incident",
+      "for": "lead",
+      "wants": {
+        "checkout.reviewed": true
+      },
+      "urgency": 100
+    }
+  ],
+  "developments": [
+    {
+      "name": "incident",
+      "label": "An incident is owed a review",
+      "roles": [
+        {
+          "name": "affected",
+          "noun": "service",
+          "is": "checkout"
+        }
+      ],
+      "obligations": [
+        {
+          "name": "review_due",
+          "opened_by": "back_up",
+          "dispositions": [
+            "reviewed"
+          ],
+          "deadline_ticks": 10
+        }
+      ],
+      "steps": [
+        {
+          "name": "back_up",
+          "label": "The service is back",
+          "when": {
+            "event": "restored"
+          },
+          "with": [
+            "affected"
+          ],
+          "outcome": "restored"
+        },
+        {
+          "name": "reviewed",
+          "label": "The incident is reviewed",
+          "when": {
+            "event": "incident_reviewed"
+          },
+          "outcome": "reviewed",
+          "disposes": {
+            "obligation": "review_due",
+            "as": "reviewed"
+          }
+        }
+      ]
+    }
+  ]
+}

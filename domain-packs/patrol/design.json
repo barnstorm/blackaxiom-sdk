@@ -1,0 +1,126 @@
+{
+  "format": "scribe.design",
+  "format_version": 1,
+  "source": {
+    "title": "Patrol pack",
+    "ref": "blackaxiom-sdk/domain-packs/patrol"
+  },
+  "namespace": "patrol",
+  "nouns": [
+    {
+      "name": "post",
+      "label": "Post"
+    }
+  ],
+  "facts": [
+    {
+      "name": "troubled",
+      "of": "post",
+      "type": "bool"
+    }
+  ],
+  "places": [
+    {
+      "name": "gate",
+      "noun": "post",
+      "facts": {
+        "troubled": true
+      }
+    },
+    {
+      "name": "bridge",
+      "noun": "post",
+      "facts": {
+        "troubled": false
+      }
+    },
+    {
+      "name": "barracks",
+      "noun": "post",
+      "facts": {
+        "troubled": false
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "settled",
+      "label": "Trouble at a post was settled",
+      "fields": [
+        "target"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "settle",
+      "label": "Settle trouble at a post",
+      "event": "settled",
+      "target": "post",
+      "requires": {
+        "troubled": true
+      },
+      "sets": {
+        "troubled": false
+      },
+      "by": [
+        "guard"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "name": "informed",
+      "is": "barracks",
+      "archetype": "guard",
+      "believes": {
+        "gate.troubled": true
+      }
+    },
+    {
+      "name": "unaware",
+      "is": "bridge",
+      "archetype": "guard",
+      "believes": {
+        "gate.troubled": false
+      }
+    }
+  ],
+  "goals": [
+    {
+      "name": "quiet_gate",
+      "label": "Keep the gate quiet",
+      "for": "guard",
+      "wants": {
+        "gate.troubled": false
+      },
+      "urgency": 200
+    }
+  ],
+  "developments": [
+    {
+      "name": "peace_kept",
+      "label": "The gate is quiet again",
+      "roles": [
+        {
+          "name": "where",
+          "noun": "post",
+          "is": "gate"
+        }
+      ],
+      "steps": [
+        {
+          "name": "settled",
+          "label": "The trouble is settled",
+          "when": {
+            "event": "settled"
+          },
+          "with": [
+            "where"
+          ],
+          "outcome": "quiet"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "my:help",
+    "version": "0.1.0",
+    "label": "The game decides: the world holds the food and refuses what cannot be",
+    "world_id": "my",
+    "seed": 1,
+    "profile": "minimal"
+  },
+  "modules": {"world": true, "actors": false, "narrative": false},
+  "resources": [{"id": "my:food", "label": "Food", "unit": "unit", "precision": 1, "allow_debt": false}],
+  "entity_types": [{"id": "my:household", "label": "Household", "holds_resources": true, "attributes": []}],
+  "entities": [
+    {"id": "household:store", "type": "my:household", "label": "The common store", "attrs": {}, "balances": {"my:food": 100}},
+    {"id": "household:elm", "type": "my:household", "label": "Elm", "attrs": {}, "balances": {"my:food": 1}}
+  ],
+  "event_types": [
+    {"id": "my:eat", "label": "A household ate", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "my:give", "label": "Food was given", "fields": [{"name": "target", "kind": "entity"}, {"name": "quantity", "kind": "integer"}]}
+  ],
+  "world_actions": [
+    {
+      "id": "my:eat",
+      "label": "Eat",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {"op": "gt", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "my:food"}}, 0]},
+      "effects": [{"type": "core:consume", "args": {"account": {"op": "concat", "args": ["account:", {"event_field": "target"}]}, "resource": "my:food", "quantity": 1}}]
+    },
+    {
+      "id": "my:give",
+      "label": "Give food from the store",
+      "command": "core:emit",
+      "inputs": ["target", "quantity"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "gt", "args": [{"event_field": "quantity"}, 0]},
+          {"op": "ge", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", "household:store"]}, "resource": "my:food"}}, {"event_field": "quantity"}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {"op": "concat", "args": ["account:", "household:store"]},
+            "to": {"op": "concat", "args": ["account:", {"event_field": "target"}]},
+            "resource": "my:food",
+            "quantity": {"event_field": "quantity"}
+          }
+        }
+      ]
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:elm",
+      "label": "The steps stand for the game's own script: it tries a meal a day, counts the refusals, and helps after three",
+      "until": 120,
+      "graphs": [],
+      "steps": [
+        {"tick": 24, "command": "my:eat", "params": {"target": "household:elm"}},
+        {"tick": 48, "command": "my:eat", "params": {"target": "household:elm"}},
+        {"tick": 72, "command": "my:eat", "params": {"target": "household:elm"}},
+        {"tick": 96, "command": "my:eat", "params": {"target": "household:elm"}},
+        {"tick": 97, "command": "my:give", "params": {"target": "household:elm", "quantity": 500}},
+        {"tick": 97, "command": "my:give", "params": {"target": "household:elm", "quantity": 5}},
+        {"tick": 120, "command": "my:eat", "params": {"target": "household:elm"}}
+      ],
+      "expect": [
+        {"id": "n_my_eat", "label": "my:eat", "kind": "event_count", "event_type": "my:eat", "min": 2, "max": 2},
+        {"id": "n_my_give", "label": "my:give", "kind": "event_count", "event_type": "my:give", "min": 1, "max": 1},
+        {"id": "household_store_my_food", "label": "household:store: my:food", "kind": "balance", "entity": "household:store", "resource": "my:food", "equals": 95},
+        {"id": "household_elm_my_food", "label": "household:elm: my:food", "kind": "balance", "entity": "household:elm", "resource": "my:food", "equals": 4}
+      ]
+    }
+  ]
+}

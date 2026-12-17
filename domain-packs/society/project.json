@@ -1,0 +1,592 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "society:bonds",
+    "version": "0.1.0",
+    "label": "Households, trust between people, institutions and offices",
+    "world_id": "society",
+    "seed": 1,
+    "profile": "persistent_society"
+  },
+  "modules": {"world": true, "actors": false, "narrative": true},
+  "relationship_kinds": [{"id": "trust", "label": "Trust", "from": "individual", "to": "individual"}],
+  "attributes": [{"id": "household", "type": "string", "label": "The household one belongs to; empty for none", "of": "individual"}],
+  "society": [
+    {"id": "society:trust", "label": "Trust, from -100 to 100", "command": "core:define_dimension", "params": {"name": "trust", "min": -100, "max": 100, "initial": 0}},
+    {"id": "setup:ada", "command": "core:create_individual", "params": {"id": "individual:ada", "display_name": "Ada"}},
+    {"id": "setup:ben", "command": "core:create_individual", "params": {"id": "individual:ben", "display_name": "Ben"}},
+    {"id": "setup:cal", "command": "core:create_individual", "params": {"id": "individual:cal", "display_name": "Cal"}},
+    {"id": "setup:council", "command": "core:create_institution", "params": {"id": "institution:council", "name": "The council"}},
+    {"id": "setup:member_ada", "command": "core:add_member", "params": {"institution": "institution:council", "individual": "individual:ada"}},
+    {"id": "setup:member_ben", "command": "core:add_member", "params": {"institution": "institution:council", "individual": "individual:ben"}},
+    {"id": "setup:reeve", "command": "core:create_office", "params": {"id": "office:reeve", "institution": "institution:council", "title": "Reeve"}}
+  ],
+  "event_types": [
+    {"id": "society:join", "label": "Someone joined a household", "fields": [{"name": "target", "kind": "entity"}, {"name": "household", "kind": "entity"}]},
+    {"id": "society:leave", "label": "Someone left their household", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "society:take_charge", "label": "Someone took charge of a household", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "society:headless", "label": "A household has nobody to speak for it", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "society:help", "label": "A kindness", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "society:wrong", "label": "A wrong", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "society:fell_out", "label": "Two people have fallen out", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "society:make_amends", "label": "A wrong was made good", "fields": [{"name": "target", "kind": "entity"}, {"name": "by", "kind": "entity"}]},
+    {"id": "society:appoint", "label": "Someone was given an office", "fields": [{"name": "target", "kind": "entity"}, {"name": "individual", "kind": "entity"}]},
+    {"id": "society:step_down", "label": "An office was given up", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "host_actions": [
+    {"id": "society:show_feud", "label": "Two people are now enemies: show it"},
+    {"id": "society:show_interregnum", "label": "An office has stood empty too long: show it"}
+  ],
+  "world_actions": [
+    {
+      "id": "society:join",
+      "label": "Join a household",
+      "command": "core:emit",
+      "inputs": ["target", "household"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "target"}, "field": "status"}}, "active"]},
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "household"}}, ""]}, ""]},
+          {"op": "ge", "args": [{"attr": {"entity": {"event_field": "household"}, "key": "size"}}, 0]}
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "household", "value": {"event_field": "household"}}},
+        {
+          "type": "core:set_attr",
+          "args": {"entity": {"event_field": "household"}, "key": "size", "value": {"op": "add", "args": [{"attr": {"entity": {"event_field": "household"}, "key": "size"}}, 1]}}
+        }
+      ]
+    },
+    {
+      "id": "society:leave",
+      "label": "Leave a household one does not speak for",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "household"}}, ""]}, ""]},
+          {
+            "op": "ne",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "household"}}, ""]}, "key": "head"}}, ""]
+              },
+              {"event_field": "target"}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {"attr": {"entity": {"event_field": "target"}, "key": "household"}},
+            "key": "size",
+            "value": {"op": "sub", "args": [{"attr": {"entity": {"attr": {"entity": {"event_field": "target"}, "key": "household"}}, "key": "size"}}, 1]}
+          }
+        },
+        {"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "household", "value": ""}}
+      ]
+    },
+    {
+      "id": "society:take_charge",
+      "label": "Take charge of a household that nobody speaks for",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "head"}}, ""]}, ""]},
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "by"}, "field": "status"}}, "active"]},
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "by"}, "key": "household"}}, ""]}, {"event_field": "target"}]}
+        ]
+      },
+      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "head", "value": {"event_field": "by"}}}]
+    },
+    {
+      "id": "society:help",
+      "label": "Do someone a kindness",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "target"}, "field": "status"}}, "active"]},
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "by"}, "field": "status"}}, "active"]},
+          {"op": "ne", "args": [{"event_field": "target"}, {"event_field": "by"}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_dimension",
+          "args": {
+            "from": {"event_field": "target"},
+            "to": {"event_field": "by"},
+            "dimension": "trust",
+            "value": {"op": "min", "args": [100, {"op": "add", "args": [{"dimension": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "name": "trust"}}, 10]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "society:wrong",
+      "label": "Wrong someone",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "target"}, "field": "status"}}, "active"]},
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "by"}, "field": "status"}}, "active"]},
+          {"op": "ne", "args": [{"event_field": "target"}, {"event_field": "by"}]}
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_dimension",
+          "args": {
+            "from": {"event_field": "target"},
+            "to": {"event_field": "by"},
+            "dimension": "trust",
+            "value": {"op": "max", "args": [-100, {"op": "sub", "args": [{"dimension": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "name": "trust"}}, 30]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "society:make_amends",
+      "label": "Make good with someone one has fallen out with",
+      "command": "core:emit",
+      "inputs": ["target", "by"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "target"}, "field": "status"}}, "active"]},
+              {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "by"}, "field": "status"}}, "active"]},
+              {"op": "ne", "args": [{"event_field": "target"}, {"event_field": "by"}]}
+            ]
+          },
+          {"op": "le", "args": [{"dimension": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "name": "trust"}}, -50]}
+        ]
+      },
+      "effects": [{"type": "core:set_dimension", "args": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "dimension": "trust", "value": 0}}]
+    },
+    {
+      "id": "society:appoint",
+      "label": "Give a vacant office to a member of its institution",
+      "command": "core:emit",
+      "inputs": ["target", "individual"],
+      "precondition": {
+        "op": "and",
+        "args": [
+          {"op": "eq", "args": [{"op": "coalesce", "args": [{"record": {"collection": "offices", "id": {"event_field": "target"}, "field": "holder"}}, ""]}, ""]},
+          {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "individual"}, "field": "status"}}, "active"]},
+          {
+            "op": "gt",
+            "args": [
+              {
+                "count": {
+                  "collection": "memberships",
+                  "where": {
+                    "institution": {"record": {"collection": "offices", "id": {"event_field": "target"}, "field": "institution"}},
+                    "individual": {"event_field": "individual"},
+                    "active": true
+                  },
+                  "limit": 10000
+                }
+              },
+              0
+            ]
+          }
+        ]
+      },
+      "effects": [{"type": "core:appoint", "args": {"office": {"event_field": "target"}, "individual": {"event_field": "individual"}}}]
+    },
+    {
+      "id": "society:step_down",
+      "label": "Give up an office",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "precondition": {
+        "op": "not",
+        "args": [{"op": "eq", "args": [{"op": "coalesce", "args": [{"record": {"collection": "offices", "id": {"event_field": "target"}, "field": "holder"}}, ""]}, ""]}]
+      },
+      "effects": [{"type": "core:vacate_office", "args": {"office": {"event_field": "target"}}}]
+    }
+  ],
+  "rules": [
+    {
+      "id": "society:falling_out",
+      "label": "Enough wrongs, and two people have fallen out",
+      "trigger": "society:wrong",
+      "priority": 100,
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "le", "args": [{"dimension": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "name": "trust"}}, -50]},
+          {"op": "gt", "args": [{"op": "add", "args": [{"dimension": {"from": {"event_field": "target"}, "to": {"event_field": "by"}, "name": "trust"}}, 30]}, -50]}
+        ]
+      },
+      "effects": [{"type": "core:emit", "args": {"event_type": "society:fell_out", "payload": {"map": {"target": {"event_field": "target"}, "by": {"event_field": "by"}}}}}]
+    },
+    {
+      "id": "society:bereaved",
+      "label": "When the one who spoke for a household is gone, nobody does",
+      "trigger": "individual.deactivated",
+      "priority": 100,
+      "condition": {
+        "op": "and",
+        "args": [
+          {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "id"}, "key": "household"}}, ""]}, ""]},
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "coalesce",
+                "args": [{"attr": {"entity": {"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "id"}, "key": "household"}}, ""]}, "key": "head"}}, ""]
+              },
+              {"event_field": "id"}
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {"type": "core:set_attr", "args": {"entity": {"attr": {"entity": {"event_field": "id"}, "key": "household"}}, "key": "head", "value": ""}},
+        {"type": "core:emit", "args": {"event_type": "society:headless", "payload": {"map": {"target": {"attr": {"entity": {"event_field": "id"}, "key": "household"}}}}}}
+      ]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "society:quarrel",
+      "label": "A quarrel is made good in time, or becomes a feud",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "society:quarrel_on", "event_type": "society:fell_out", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "society:wronged",
+          "label": "A quarrel is made good in time, or becomes a feud",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "individual"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "society:quarrel_made_good", "outcome": "made_good"}, {"op": "outcome_is", "node": "society:quarrel_feud", "outcome": "feud"}]
+      },
+      "nodes": [
+        {
+          "id": "society:quarrel_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["society:wronged"],
+          "eligibility": {"op": "event_matched", "event_type": "society:fell_out", "scope": "role", "role": "society:wronged"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "society:quarrel_made_good",
+          "label": "Made good",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["society:wronged"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "society:make_amends", "scope": "role", "role": "society:wronged"}]},
+              {"op": "obligation_is", "obligation": "society:quarrel_due", "status": "open"}
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "made_good",
+              "order": 1,
+              "effects": [{"type": "dispose_obligation", "obligation": "society:quarrel_due", "disposition": "made_good", "status": "fulfilled"}]
+            }
+          ]
+        },
+        {
+          "id": "society:quarrel_feud",
+          "label": "Feud",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["society:wronged"],
+          "eligibility": {"op": "obligation_is", "obligation": "society:quarrel_due", "status": "broken"},
+          "kind": "host_task",
+          "start_effects": [{"type": "request_host_task", "task": "society:show_feud", "parameters": {}}],
+          "outcomes": [{"id": "feud", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "society:quarrel_then", "kind": "requires", "source": "society:quarrel_opened", "source_outcome": "opened", "target": "society:quarrel_made_good"}],
+      "obligations": [
+        {
+          "id": "society:quarrel_due",
+          "label": "A quarrel is made good in time, or becomes a feud",
+          "open_on": "society:quarrel_opened",
+          "deadline_ticks": 72,
+          "closure_required": true,
+          "permitted_dispositions": ["made_good", "feud"],
+          "deadline_disposition": {"disposition": "feud", "status": "broken"}
+        }
+      ]
+    },
+    {
+      "id": "society:vacancy",
+      "label": "An office given up is filled in time, or its absence is felt",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "society:vacancy_on", "event_type": "society:step_down", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [],
+      "completion_condition": {
+        "op": "any",
+        "args": [
+          {"op": "outcome_is", "node": "society:vacancy_filled", "outcome": "filled"},
+          {"op": "outcome_is", "node": "society:vacancy_interregnum", "outcome": "interregnum"}
+        ]
+      },
+      "nodes": [
+        {
+          "id": "society:vacancy_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": [],
+          "eligibility": {"op": "event_matched", "event_type": "society:step_down", "scope": "instance"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "society:vacancy_filled",
+          "label": "Filled",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": [],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "society:appoint", "scope": "instance"}]},
+              {"op": "obligation_is", "obligation": "society:vacancy_due", "status": "open"}
+            ]
+          },
+          "outcomes": [{"id": "filled", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "society:vacancy_due", "disposition": "filled", "status": "fulfilled"}]}]
+        },
+        {
+          "id": "society:vacancy_interregnum",
+          "label": "Interregnum",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": [],
+          "eligibility": {"op": "obligation_is", "obligation": "society:vacancy_due", "status": "broken"},
+          "kind": "host_task",
+          "start_effects": [{"type": "request_host_task", "task": "society:show_interregnum", "parameters": {}}],
+          "outcomes": [{"id": "interregnum", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "society:vacancy_then", "kind": "requires", "source": "society:vacancy_opened", "source_outcome": "opened", "target": "society:vacancy_filled"}],
+      "obligations": [
+        {
+          "id": "society:vacancy_due",
+          "label": "An office given up is filled in time, or its absence is felt",
+          "open_on": "society:vacancy_opened",
+          "deadline_ticks": 72,
+          "closure_required": true,
+          "permitted_dispositions": ["filled", "interregnum"],
+          "deadline_disposition": {"disposition": "interregnum", "status": "broken"}
+        }
+      ]
+    },
+    {
+      "id": "society:succession",
+      "label": "Someone takes charge of a household in time, or it drifts",
+      "version": 1,
+      "arcs": ["main"],
+      "activation_triggers": [{"id": "society:succession_on", "event_type": "society:headless", "context_map": {"it": "target"}, "dedup_key": ["it"], "max_instances": 1}],
+      "roles": [
+        {
+          "id": "society:house",
+          "label": "Someone takes charge of a household in time, or it drifts",
+          "mode": "context",
+          "context_key": "it",
+          "replacement_allowed": false,
+          "entity_type": "society:household"
+        }
+      ],
+      "completion_condition": {
+        "op": "any",
+        "args": [
+          {"op": "outcome_is", "node": "society:succession_taken_up", "outcome": "taken_up"},
+          {"op": "outcome_is", "node": "society:succession_adrift", "outcome": "adrift"}
+        ]
+      },
+      "nodes": [
+        {
+          "id": "society:succession_opened",
+          "label": "It begins",
+          "arc_id": "main",
+          "kind": "observe",
+          "priority": 100,
+          "roles": ["society:house"],
+          "eligibility": {"op": "event_matched", "event_type": "society:headless", "scope": "role", "role": "society:house"},
+          "outcomes": [{"id": "opened", "order": 1, "effects": []}]
+        },
+        {
+          "id": "society:succession_taken_up",
+          "label": "Taken up",
+          "arc_id": "main",
+          "kind": "narrative",
+          "priority": 50,
+          "roles": ["society:house"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "any", "args": [{"op": "event_matched", "event_type": "society:take_charge", "scope": "role", "role": "society:house"}]},
+              {"op": "obligation_is", "obligation": "society:succession_due", "status": "open"}
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "taken_up",
+              "order": 1,
+              "effects": [{"type": "dispose_obligation", "obligation": "society:succession_due", "disposition": "taken_up", "status": "fulfilled"}]
+            }
+          ]
+        },
+        {
+          "id": "society:succession_adrift",
+          "label": "Adrift",
+          "arc_id": "main",
+          "priority": 50,
+          "roles": ["society:house"],
+          "eligibility": {"op": "obligation_is", "obligation": "society:succession_due", "status": "broken"},
+          "kind": "narrative",
+          "outcomes": [{"id": "adrift", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [{"id": "society:succession_then", "kind": "requires", "source": "society:succession_opened", "source_outcome": "opened", "target": "society:succession_taken_up"}],
+      "obligations": [
+        {
+          "id": "society:succession_due",
+          "label": "Someone takes charge of a household in time, or it drifts",
+          "open_on": "society:succession_opened",
+          "deadline_ticks": 72,
+          "closure_required": true,
+          "permitted_dispositions": ["taken_up", "adrift"],
+          "deadline_disposition": {"disposition": "adrift", "status": "broken"}
+        }
+      ]
+    }
+  ],
+  "entities": [{"id": "household:elm", "type": "society:household", "label": "Elm", "attrs": {"size": 0}}],
+  "living_runs": [
+    {
+      "id": "run:household",
+      "label": "A household, its head, and who follows",
+      "until": 60,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "society:join", "params": {"target": "individual:ada", "household": "household:elm"}},
+        {"tick": 3, "command": "society:join", "params": {"target": "individual:ben", "household": "household:elm"}},
+        {"tick": 4, "command": "society:join", "params": {"target": "individual:ben", "household": "household:elm"}},
+        {"tick": 4, "command": "society:take_charge", "params": {"target": "household:elm", "by": "individual:ada"}},
+        {"tick": 5, "command": "society:take_charge", "params": {"target": "household:elm", "by": "individual:ben"}},
+        {"tick": 6, "command": "society:leave", "params": {"target": "individual:ada"}},
+        {"tick": 8, "command": "core:deactivate_individual", "params": {"individual": "individual:ada"}},
+        {"tick": 20, "command": "society:take_charge", "params": {"target": "household:elm", "by": "individual:ben"}}
+      ],
+      "expect": [
+        {"id": "n_society_join", "label": "society:join", "kind": "event_count", "event_type": "society:join", "min": 2, "max": 2},
+        {"id": "n_society_leave", "label": "society:leave", "kind": "event_count", "event_type": "society:leave", "min": 0, "max": 0},
+        {"id": "household_elm.size", "label": "household:elm: size", "kind": "attribute", "entity": "household:elm", "key": "size", "equals": 2},
+        {"id": "n_society_headless", "label": "society:headless", "kind": "event_count", "event_type": "society:headless", "min": 1, "max": 1},
+        {"id": "n_society_take_charge", "label": "society:take_charge", "kind": "event_count", "event_type": "society:take_charge", "min": 2, "max": 2},
+        {"id": "household_elm.head", "label": "household:elm: head", "kind": "attribute", "entity": "household:elm", "key": "head", "equals": "individual:ben"},
+        {
+          "id": "society_succession_due.fulfilled",
+          "label": "society:succession_due: fulfilled",
+          "kind": "obligation_count",
+          "obligation": "society:succession_due",
+          "status": "fulfilled",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "run:quarrel",
+      "label": "One quarrel made good, one that becomes a feud; an office given up and filled",
+      "until": 100,
+      "graphs": [],
+      "steps": [
+        {"tick": 2, "command": "society:help", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 3, "command": "society:wrong", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 4, "command": "society:wrong", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 5, "command": "society:wrong", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 5, "command": "society:wrong", "params": {"target": "individual:ben", "by": "individual:cal"}},
+        {"tick": 6, "command": "society:wrong", "params": {"target": "individual:ben", "by": "individual:cal"}},
+        {"tick": 7, "command": "society:wrong", "params": {"target": "individual:ben", "by": "individual:cal"}},
+        {"tick": 10, "command": "society:make_amends", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 11, "command": "society:make_amends", "params": {"target": "individual:ada", "by": "individual:ben"}},
+        {"tick": 11, "command": "society:appoint", "params": {"target": "office:reeve", "individual": "individual:cal"}},
+        {"tick": 12, "command": "society:appoint", "params": {"target": "office:reeve", "individual": "individual:ada"}},
+        {"tick": 12, "command": "society:appoint", "params": {"target": "office:reeve", "individual": "individual:ben"}},
+        {"tick": 13, "command": "society:step_down", "params": {"target": "office:reeve"}},
+        {"tick": 14, "command": "society:appoint", "params": {"target": "office:reeve", "individual": "individual:ben"}}
+      ],
+      "expect": [
+        {"id": "n_society_fell_out", "label": "society:fell_out", "kind": "event_count", "event_type": "society:fell_out", "min": 2, "max": 2},
+        {"id": "n_society_make_amends", "label": "society:make_amends", "kind": "event_count", "event_type": "society:make_amends", "min": 1, "max": 1},
+        {
+          "id": "society_quarrel_due.fulfilled",
+          "label": "society:quarrel_due: fulfilled",
+          "kind": "obligation_count",
+          "obligation": "society:quarrel_due",
+          "status": "fulfilled",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "society_quarrel_feud.feud",
+          "label": "society:quarrel_feud: feud",
+          "kind": "occurrence_count",
+          "node": "society:quarrel_feud",
+          "outcome": "feud",
+          "min": 1,
+          "max": 1
+        },
+        {"id": "n_society_appoint", "label": "society:appoint", "kind": "event_count", "event_type": "society:appoint", "min": 2, "max": 2},
+        {
+          "id": "society_vacancy_due.fulfilled",
+          "label": "society:vacancy_due: fulfilled",
+          "kind": "obligation_count",
+          "obligation": "society:vacancy_due",
+          "status": "fulfilled",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "host": {"requests": "complete"}
+    }
+  ],
+  "entity_types": [
+    {
+      "id": "society:household",
+      "label": "Household",
+      "holds_resources": true,
+      "attributes": [{"key": "size", "type": "int", "label": "How many live in it"}, {"key": "head", "type": "string", "label": "Who speaks for it; empty for nobody"}]
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "market:theft", "version": "0.1.0", "label": "A theft at a market stall, and what comes of it", "world_id": "market", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+  "perceive_setup": true,
+  "witnessed_events": ["individual.arrived", "individual.departed"],
+
+  "units": [{"id": "market:coppers", "label": "Coppers' worth"}],
+  "time_types": [{"id": "market:hour", "label": "One hour: one tick. A week is 168.", "ticks": 1}],
+  "attributes": [
+    {"id": "guard", "label": "Is one of the watch", "type": "bool", "of": "individual"},
+    {"id": "arrested", "label": "Is under arrest", "type": "bool", "of": "individual"}
+  ],
+  "predicates": [
+    {"id": "guard", "label": "Is one of the watch", "type": "bool", "subject": "individual"},
+    {"id": "arrested", "label": "Is under arrest", "type": "bool", "subject": "individual"},
+    {"id": "stole", "label": "Stole goods worth this many coppers", "type": "int", "subject": "individual", "unit": "market:coppers"},
+    {"id": "seen_at", "label": "Was last seen at this place", "type": "entity", "subject": "individual"},
+    {"id": "place", "label": "Stands at this place", "type": "string"},
+    {"id": "merchant", "label": "Is run by this person", "type": "string"},
+    {"id": "trading", "label": "Is open for business", "type": "bool"},
+    {"id": "unanswered", "label": "Was robbed, and a week went by with nobody arrested", "type": "bool"},
+    {"id": "is_place", "label": "Is somewhere a person can go", "type": "bool"},
+    {"id": "worth_telling", "label": "Is something the watch should hear", "type": "bool"},
+    {"id": "watch_told", "label": "Has told the watch all it should hear", "type": "bool"},
+    {"id": "order_kept", "label": "Has no thief left to arrest", "type": "bool"}
+  ],
+  "entity_types": [
+    {"id": "market:stall", "label": "Market stall", "holds_resources": true, "attributes": [
+      {"key": "place", "type": "string"}, {"key": "merchant", "type": "string"},
+      {"key": "trading", "type": "bool"}, {"key": "unanswered", "type": "bool"}]}
+  ],
+  "resources": [
+    {"id": "market:goods", "label": "Goods, counted by what they are worth", "unit": "market:coppers", "precision": 1, "allow_debt": false}
+  ],
+  "event_types": [
+    {"id": "market:steal", "label": "Someone stole from a stall", "witnessed": true, "fields": [
+      {"name": "thief", "kind": "entity"}, {"name": "stall", "kind": "entity"}, {"name": "worth", "kind": "integer"},
+      {"name": "place", "kind": "entity"}, {"name": "theft_record", "kind": "value"}, {"name": "sighting_record", "kind": "value"}]},
+    {"id": "market:arrest", "label": "Someone was arrested", "fields": [{"name": "thief", "kind": "entity"}, {"name": "guard", "kind": "entity"}]},
+    {"id": "market:go_unanswered", "label": "A week went by and nobody was arrested", "fields": [{"name": "stall", "kind": "entity"}]},
+    {"id": "market:close_stall", "label": "A merchant closed the stall", "fields": [{"name": "stall", "kind": "entity"}, {"name": "merchant", "kind": "entity"}]}
+  ],
+
+  "entities": [
+    {"id": "stall:fruit", "type": "market:stall", "attrs": {"place": "place:market", "merchant": "individual:osk", "trading": true, "unanswered": false}, "balances": {"market:goods": 20}}
+  ],
+  "society": [
+    {"id": "setup:market", "command": "core:create_place", "params": {"id": "place:market", "name": "The market"}},
+    {"id": "setup:gatehouse", "command": "core:create_place", "params": {"id": "place:gatehouse", "name": "The gatehouse"}},
+    {"id": "setup:tavern", "command": "core:create_place", "params": {"id": "place:tavern", "name": "The tavern"}},
+    {"id": "setup:docks", "command": "core:create_place", "params": {"id": "place:docks", "name": "The docks"}},
+    {"id": "setup:market_docks", "command": "core:link_places", "params": {"from": "place:market", "to": "place:docks", "bidirectional": true}},
+    {"id": "setup:gatehouse_docks", "command": "core:link_places", "params": {"from": "place:gatehouse", "to": "place:docks", "bidirectional": true}},
+    {"id": "setup:tavern_docks", "command": "core:link_places", "params": {"from": "place:tavern", "to": "place:docks", "bidirectional": true}},
+    {"id": "setup:market_gatehouse", "command": "core:link_places", "params": {"from": "place:market", "to": "place:gatehouse", "bidirectional": true}},
+    {"id": "setup:market_tavern", "command": "core:link_places", "params": {"from": "place:market", "to": "place:tavern", "bidirectional": true}},
+    {"id": "setup:gatehouse_tavern", "command": "core:link_places", "params": {"from": "place:gatehouse", "to": "place:tavern", "bidirectional": true}},
+    {"id": "setup:osk", "command": "core:create_individual", "params": {"id": "individual:osk", "display_name": "Osk, who sells fruit", "place": "place:market"}},
+    {"id": "setup:nell", "command": "core:create_individual", "params": {"id": "individual:nell", "display_name": "Nell", "place": "place:market"}},
+    {"id": "setup:gar", "command": "core:create_individual", "params": {"id": "individual:gar", "display_name": "Gar, of the watch", "place": "place:gatehouse"}},
+    {"id": "setup:bram", "command": "core:create_individual", "params": {"id": "individual:bram", "display_name": "Bram, of the watch", "place": "place:tavern"}},
+    {"id": "setup:rook", "command": "core:create_individual", "params": {"id": "individual:rook", "display_name": "Rook", "place": "place:market"}},
+    {"id": "setup:magpie", "command": "core:create_individual", "params": {"id": "individual:magpie", "display_name": "Magpie", "place": "place:market"}},
+    {"id": "setup:gar_guard", "command": "core:set_attr", "params": {"entity": "individual:gar", "key": "guard", "value": true}},
+    {"id": "setup:bram_guard", "command": "core:set_attr", "params": {"entity": "individual:bram", "key": "guard", "value": true}},
+    {"id": "setup:word", "command": "core:create_channel", "params": {"id": "channel:word_of_mouth", "delay": 1, "reliability": 1000}}
+  ],
+
+  "world_actions": [
+    {"id": "market:steal", "label": "Steal from a stall", "command": "core:emit", "inputs": ["thief", "stall", "worth"],
+     "precondition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "stall"}, "key": "trading"}}, true]},
+       {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "thief"}, "field": "place_id"}}, {"attr": {"entity": {"event_field": "stall"}, "key": "place"}}]},
+       {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "thief"}, "key": "arrested"}}, false]}, true]},
+       {"op": "gt", "args": [{"event_field": "worth"}, 0]},
+       {"op": "ge", "args": [{"balance": {"account": {"op": "concat", "args": ["account:", {"event_field": "stall"}]}, "resource": "market:goods"}}, {"event_field": "worth"}]}]},
+     "parameters": {
+       "event_type": "market:steal",
+       "payload": {"map": {
+         "thief": {"event_field": "thief"}, "stall": {"event_field": "stall"}, "worth": {"event_field": "worth"},
+         "place": {"attr": {"entity": {"event_field": "stall"}, "key": "place"}},
+         "theft_record": {"op": "concat", "args": ["fact:stole:", {"event_field": "thief"}, ":", {"event_field": "$tick"}]},
+         "sighting_record": {"op": "concat", "args": ["fact:seen:", {"event_field": "thief"}, ":", {"event_field": "$tick"}]}}}},
+     "effects": [
+       {"type": "core:consume", "args": {"account": {"op": "concat", "args": ["account:", {"event_field": "stall"}]}, "resource": "market:goods", "quantity": {"event_field": "worth"}}},
+       {"type": "core:assert_fact", "args": {"id": {"op": "concat", "args": ["fact:stole:", {"event_field": "thief"}, ":", {"event_field": "$tick"}]}, "subject": {"event_field": "thief"}, "predicate": "stole", "value": {"event_field": "worth"}, "kind": "historical"}},
+       {"type": "core:assert_fact", "args": {"id": {"op": "concat", "args": ["fact:seen:", {"event_field": "thief"}, ":", {"event_field": "$tick"}]}, "subject": {"event_field": "thief"}, "predicate": "seen_at", "value": {"attr": {"entity": {"event_field": "stall"}, "key": "place"}}, "kind": "historical"}}
+     ]},
+    {"id": "market:arrest", "label": "Arrest a thief", "command": "core:emit", "inputs": ["thief", "guard"],
+     "precondition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "guard"}, "key": "guard"}}, true]},
+       {"op": "eq", "args": [{"record": {"collection": "individuals", "id": {"event_field": "guard"}, "field": "place_id"}}, {"record": {"collection": "individuals", "id": {"event_field": "thief"}, "field": "place_id"}}]},
+       {"op": "ne", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "thief"}, "key": "arrested"}}, false]}, true]}]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "thief"}, "key": "arrested", "value": true}}]},
+    {"id": "market:go_unanswered", "label": "A theft goes a week without an arrest", "command": "core:emit", "inputs": ["stall"],
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "stall"}, "key": "unanswered"}}, false]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "stall"}, "key": "unanswered", "value": true}}]},
+    {"id": "market:close_stall", "label": "Close a stall", "command": "core:emit", "inputs": ["stall", "merchant"],
+     "precondition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "stall"}, "key": "merchant"}}, {"event_field": "merchant"}]},
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "stall"}, "key": "trading"}}, true]}]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "stall"}, "key": "trading", "value": false}}]}
+  ],
+
+  "perception": [
+    {"id": "perception:theft", "label": "Seeing who stole, and how much", "event_type": "market:steal", "subject": {"payload": "thief"}, "predicate": {"value": "stole"}, "value": {"payload": "worth"}},
+    {"id": "perception:thief_place", "label": "Seeing where the thief was", "event_type": "market:steal", "subject": {"payload": "thief"}, "predicate": {"value": "seen_at"}, "value": {"payload": "place"}},
+    {"id": "perception:news_theft", "label": "Knowing the theft is worth telling", "event_type": "market:steal", "subject": {"payload": "theft_record"}, "predicate": {"value": "worth_telling"}, "value": {"value": true}},
+    {"id": "perception:news_sighting", "label": "Knowing the place is worth telling", "event_type": "market:steal", "subject": {"payload": "sighting_record"}, "predicate": {"value": "worth_telling"}, "value": {"value": true}},
+    {"id": "perception:told", "label": "Knowing you have passed it on", "event_type": "information.transmitted", "subject": {"payload": "fact"}, "predicate": {"value": "worth_telling"}, "value": {"value": false}, "recipients": {"payload": "agents.sender"}},
+    {"id": "perception:arrival", "label": "Seeing who comes in", "event_type": "individual.arrived", "subject": {"payload": "individual"}, "predicate": {"value": "seen_at"}, "value": {"payload": "place"}},
+    {"id": "perception:attribute", "label": "Hearing what is public: who is of the watch, who is arrested, which stall is open or unanswered", "event_type": "entity.attribute_set", "subject": {"payload": "entity"}, "predicate": {"payload": "key"}, "value": {"payload": "value"}},
+    {"id": "perception:free", "label": "Taking a newcomer to be free", "event_type": "individual.created", "subject": {"payload": "id"}, "predicate": {"value": "arrested"}, "value": {"value": false}},
+    {"id": "perception:place", "label": "Knowing the places in town", "event_type": "place.created", "subject": {"payload": "id"}, "predicate": {"value": "is_place"}, "value": {"value": true}}
+  ],
+  "goals": [
+    {"id": "goal:keep_order", "label": "Leave no known thief free", "wants": {"agent.order_kept": true}, "priority_class": 10, "urgency": 100},
+    {"id": "goal:tell_watch", "label": "Tell the watch what you saw", "wants": {"agent.watch_told": true}, "priority_class": 10, "urgency": 100},
+    {"id": "goal:close_up", "label": "Out of patience: close the stall", "wants": {"stall:fruit.trading": false}, "only_if": {"stall:fruit.unanswered": true}, "priority_class": 20, "urgency": 100}
+  ],
+  "actions": [
+    {"id": "action:go", "label": "Go to a place", "cost": 0, "produces": {"agent.location": "{place}"},
+     "targets": [{"name": "place", "believed": "is_place", "equals": true}],
+     "performs": {"command": "core:relocate_individual", "params": {"individual": "$actor", "place": "{place}"}}},
+    {"id": "action:arrest", "label": "Arrest the worst thief you know of, where he was last seen", "retry_after": 24,
+     "requires": {"agent.location": "{place}", "{thief}.seen_at": "{place}"}, "produces": {"agent.order_kept": true},
+     "targets": [{"name": "thief", "believed": "stole", "rank_by": "stole", "also": {"arrested": false}}, {"name": "place", "believed": "is_place", "equals": true}],
+     "performs": {"command": "market:arrest", "params": {"thief": "{thief}", "guard": "$actor"}}},
+    {"id": "action:tell", "label": "Tell one of the watch",
+     "requires": {"{news}.worth_telling": true}, "produces": {"agent.watch_told": true},
+     "targets": [{"name": "news", "believed": "worth_telling", "equals": true}, {"name": "hearer", "believed": "guard", "equals": true}],
+     "performs": {"command": "core:transmit_information", "params": {"channel": "channel:word_of_mouth", "sender": "$actor", "recipient": "{hearer}", "fact": "{news}", "confidence": 900}}},
+    {"id": "action:close_stall", "label": "Close the stall", "requires": {"{stall}.trading": true}, "produces": {"{stall}.trading": false},
+     "targets": [{"name": "stall", "believed": "trading", "equals": true}],
+     "performs": {"command": "market:close_stall", "params": {"stall": "{stall}", "merchant": "$actor"}}}
+  ],
+  "archetypes": [
+    {"id": "archetype:guard", "label": "Guard", "goals": ["goal:keep_order"], "actions": ["action:go", "action:arrest"]},
+    {"id": "archetype:townsperson", "label": "Townsperson", "goals": ["goal:tell_watch"], "actions": ["action:tell"]},
+    {"id": "archetype:merchant", "label": "Merchant", "goals": ["goal:tell_watch", "goal:close_up"], "actions": ["action:tell", "action:close_stall"]}
+  ],
+  "actors": [
+    {"id": "agent:gar", "archetype": "archetype:guard", "entity": "individual:gar", "knows": {}},
+    {"id": "agent:bram", "archetype": "archetype:guard", "entity": "individual:bram", "knows": {}},
+    {"id": "agent:nell", "archetype": "archetype:townsperson", "entity": "individual:nell", "knows": {}},
+    {"id": "agent:osk", "archetype": "archetype:merchant", "entity": "individual:osk", "knows": {"stall:fruit.trading": true}}
+  ],
+
+  "graphs": [
+    {
+      "id": "market:theft_followup", "label": "A theft at the fruit stall must be answered within a week", "version": 1, "arcs": ["main"], "roles": [],
+      "activation_triggers": [{"id": "market:on_theft", "label": "Each theft starts its own week", "event_type": "market:steal"}],
+      "completion_condition": {"op": "any", "args": [
+        {"op": "outcome_is", "node": "market:answered", "outcome": "arrested"},
+        {"op": "outcome_is", "node": "market:week_passed", "outcome": "unanswered"},
+        {"op": "outcome_is", "node": "market:week_passed", "outcome": "already"}]},
+      "nodes": [
+        {"id": "market:robbed", "label": "The stall is robbed", "arc_id": "main", "kind": "observe", "priority": 100,
+         "eligibility": {"op": "event_matched", "event_type": "market:steal", "payload_equals": {"stall": "stall:fruit"}},
+         "outcomes": [{"id": "robbed", "order": 1, "effects": []}]},
+        {"id": "market:answered", "label": "Somebody is arrested in time", "arc_id": "main", "kind": "narrative", "priority": 50,
+         "eligibility": {"op": "all", "args": [{"op": "event_occurred", "event_type": "market:arrest"}, {"op": "obligation_is", "obligation": "market:arrest_due", "status": "open"}]},
+         "outcomes": [{"id": "arrested", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "market:arrest_due", "disposition": "arrested", "status": "fulfilled"}]}]},
+        {"id": "market:week_passed", "label": "A week, and nobody", "arc_id": "main", "kind": "world_action", "priority": 50,
+         "eligibility": {"op": "obligation_is", "obligation": "market:arrest_due", "status": "broken"},
+         "start_effects": [{"type": "request_world_action", "action": "market:go_unanswered", "parameters": {"stall": "stall:fruit"}}],
+         "outcomes": [
+           {"id": "unanswered", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
+           {"id": "already", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}]}
+      ],
+      "edges": [{"id": "e:robbed_answered", "kind": "requires", "source": "market:robbed", "source_outcome": "robbed", "target": "market:answered"}],
+      "obligations": [
+        {"id": "market:arrest_due", "label": "An arrest is due", "open_on": "market:robbed", "deadline_ticks": 168, "closure_required": true,
+         "permitted_dispositions": ["arrested", "nobody"], "deadline_disposition": {"disposition": "nobody", "status": "broken"}}
+      ]
+    }
+  ],
+  "scenarios": [
+    {"id": "scenario:refusals", "label": "What the world refuses, whoever asks", "until": 6, "steps": [
+      {"id": "step:too_much", "tick": 2, "label": "Stealing more than the stall has", "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 21}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:not_there", "tick": 2, "label": "Stealing from somewhere else", "command": "market:steal", "params": {"thief": "individual:gar", "stall": "stall:fruit", "worth": 1}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:not_a_guard", "tick": 2, "label": "An arrest by someone not of the watch", "command": "market:arrest", "params": {"thief": "individual:rook", "guard": "individual:nell"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:too_far", "tick": 2, "label": "An arrest from the gatehouse", "command": "market:arrest", "params": {"thief": "individual:rook", "guard": "individual:gar"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:not_his", "tick": 2, "label": "Closing a stall that is not yours", "command": "market:close_stall", "params": {"stall": "stall:fruit", "merchant": "individual:nell"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:gar_comes", "tick": 3, "label": "Gar walks to the market", "command": "core:relocate_individual", "params": {"individual": "individual:gar", "place": "place:market"}, "expect": "completed"},
+      {"id": "step:arrest", "tick": 4, "label": "and there he can", "command": "market:arrest", "params": {"thief": "individual:rook", "guard": "individual:gar"}, "expect": "completed"},
+      {"id": "step:in_irons", "tick": 5, "label": "Stealing while under arrest", "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 1}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:closes", "tick": 5, "label": "The merchant closes", "command": "market:close_stall", "params": {"stall": "stall:fruit", "merchant": "individual:osk"}, "expect": "completed"},
+      {"id": "step:closed", "tick": 6, "label": "Stealing from a closed stall", "command": "market:steal", "params": {"thief": "individual:magpie", "stall": "stall:fruit", "worth": 1}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
+  ],
+  "living_runs": [
+    {"id": "run:caught", "label": "Seen, told, arrested within the week", "until": 180, "graphs": [], "save_load_at": 5,
+     "steps": [
+       {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],
+     "expect": [
+       {"id": "nell_saw", "label": "Nell was there, and a week later still knows who did it", "kind": "belief", "actor": "agent:nell", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "told", "label": "Word reached Bram: two facts, from each of two witnesses", "kind": "event_count", "event_type": "information.delivered", "min": 4, "max": 4},
+       {"id": "bram_told", "label": "Bram was not there and knows, because he was told", "kind": "belief", "actor": "agent:bram", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "gar_not_told", "label": "Gar was not there, nobody told him, and he does not know", "kind": "belief", "actor": "agent:gar", "fact": "individual:rook.stole", "absent": true},
+       {"id": "gar_still", "label": "so Gar goes nowhere", "kind": "intent_count", "action": "action:go", "actor": "agent:gar", "max": 0},
+       {"id": "gar_no_arrest", "label": "and arrests nobody", "kind": "intent_count", "action": "action:arrest", "actor": "agent:gar", "max": 0},
+       {"id": "bram_goes", "label": "Bram goes once", "kind": "intent_count", "action": "action:go", "actor": "agent:bram", "status": "committed", "min": 1, "max": 1},
+       {"id": "bram_arrests", "label": "and arrests once", "kind": "intent_count", "action": "action:arrest", "status": "committed", "min": 1, "max": 1},
+       {"id": "from_belief", "label": "on what he believes of the thief", "kind": "basis_cites", "action": "action:arrest", "predicate": "stole"},
+       {"id": "arrested", "label": "Rook is under arrest", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "duty_fulfilled", "label": "The arrest that was due: fulfilled", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "fulfilled", "min": 1, "max": 1},
+       {"id": "one_week", "label": "One theft started one week, and it ended", "kind": "development", "graph": "market:theft_followup", "status": "resolved", "min": 1, "max": 1},
+       {"id": "one_development", "label": "and there is no other", "kind": "development", "graph": "market:theft_followup", "min": 1, "max": 1},
+       {"id": "osk_stays", "label": "Osk never tries to close", "kind": "intent_count", "action": "action:close_stall", "max": 0},
+       {"id": "trading", "label": "The stall still trades after the week", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": true}]},
+    {"id": "run:unseen", "label": "Nobody was there: nobody knows, nobody goes, and the stall closes", "until": 178, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:nell", "place": "place:gatehouse"}},
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:osk", "place": "place:gatehouse"}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],
+     "expect": [
+       {"id": "theft", "label": "There was a theft", "kind": "event_count", "event_type": "market:steal", "min": 1, "max": 1},
+       {"id": "nell_ignorant", "label": "Nell does not know", "kind": "belief", "actor": "agent:nell", "fact": "individual:rook.stole", "absent": true},
+       {"id": "osk_ignorant", "label": "Osk does not know", "kind": "belief", "actor": "agent:osk", "fact": "individual:rook.stole", "absent": true},
+       {"id": "gar_ignorant", "label": "Gar does not know", "kind": "belief", "actor": "agent:gar", "fact": "individual:rook.stole", "absent": true},
+       {"id": "bram_ignorant", "label": "Bram does not know", "kind": "belief", "actor": "agent:bram", "fact": "individual:rook.stole", "absent": true},
+       {"id": "nothing_told", "label": "Nobody has anything to tell", "kind": "intent_count", "action": "action:tell", "max": 0},
+       {"id": "nobody_goes", "label": "No guard goes anywhere", "kind": "intent_count", "action": "action:go", "max": 0},
+       {"id": "no_arrest", "label": "No guard tries to arrest anyone", "kind": "intent_count", "action": "action:arrest", "max": 0},
+       {"id": "free", "label": "Rook is free", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "absent": true},
+       {"id": "duty_broken", "label": "The arrest that was due: broken", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "broken", "disposition": "nobody", "min": 1, "max": 1},
+       {"id": "unanswered", "label": "The theft went unanswered", "kind": "attribute", "entity": "stall:fruit", "key": "unanswered", "equals": true},
+       {"id": "osk_closes", "label": "Osk closes the stall himself, once", "kind": "intent_count", "action": "action:close_stall", "actor": "agent:osk", "status": "committed", "min": 1, "max": 1},
+       {"id": "his_reason", "label": "to close up, which he only wants once a theft has gone unanswered", "kind": "intent_count", "action": "action:close_stall", "goal": "goal:close_up", "status": "committed", "min": 1, "max": 1},
+       {"id": "closed", "label": "The stall is closed", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": false}]},
+    {"id": "run:not_yet", "label": "The same, an hour before the week is over", "until": 170, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:nell", "place": "place:gatehouse"}},
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:osk", "place": "place:gatehouse"}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],
+     "expect": [
+       {"id": "duty_open", "label": "The arrest that was due: open", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "open", "min": 1, "max": 1},
+       {"id": "not_unanswered", "label": "It is not yet unanswered", "kind": "attribute", "entity": "stall:fruit", "key": "unanswered", "equals": false},
+       {"id": "osk_waits", "label": "Osk has not tried to close", "kind": "intent_count", "action": "action:close_stall", "max": 0},
+       {"id": "trading", "label": "The stall still trades", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": true}]},
+    {"id": "run:fled", "label": "The thief has gone: the arrest is refused, and the week runs out", "until": 178, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}},
+       {"tick": 3, "command": "core:relocate_individual", "params": {"individual": "individual:rook", "place": "place:docks"}}],
+     "expect": [
+       {"id": "bram_wrong", "label": "Bram believes Rook is at the market", "kind": "belief", "actor": "agent:bram", "fact": "individual:rook.seen_at", "equals": "place:market"},
+       {"id": "refused", "label": "The world refuses the arrest", "kind": "intent_count", "action": "action:arrest", "actor": "agent:bram", "status": "failed", "min": 1},
+       {"id": "why", "label": "because Rook is not there", "kind": "outcome_count", "actor": "agent:bram", "ok": false, "code": "PRECONDITION_FAILED", "min": 1},
+       {"id": "none", "label": "No arrest is made", "kind": "intent_count", "action": "action:arrest", "status": "committed", "max": 0},
+       {"id": "no_event", "label": "and none is announced", "kind": "event_count", "event_type": "market:arrest", "max": 0},
+       {"id": "free", "label": "Rook is free", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "absent": true},
+       {"id": "duty_broken", "label": "The arrest that was due: broken", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "broken", "disposition": "nobody", "min": 1, "max": 1},
+       {"id": "osk_closes", "label": "Osk closes the stall, once", "kind": "intent_count", "action": "action:close_stall", "actor": "agent:osk", "status": "committed", "min": 1, "max": 1},
+       {"id": "closed", "label": "The stall is closed", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": false}]},
+    {"id": "run:best_target", "label": "Two thieves seen at once: the guard takes the worse one first", "until": 4, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:gar", "place": "place:market"}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:magpie", "stall": "stall:fruit", "worth": 3}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 8}}],
+     "expect": [
+       {"id": "knows_small", "label": "Gar saw Magpie take 3", "kind": "belief", "actor": "agent:gar", "fact": "individual:magpie.stole", "equals": 3},
+       {"id": "knows_big", "label": "and Rook take 8", "kind": "belief", "actor": "agent:gar", "fact": "individual:rook.stole", "equals": 8},
+       {"id": "one", "label": "Gar has made one arrest so far", "kind": "intent_count", "action": "action:arrest", "actor": "agent:gar", "status": "committed", "min": 1, "max": 1},
+       {"id": "worst_first", "label": "It is Rook", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "small_later", "label": "Magpie is still free", "kind": "attribute", "entity": "individual:magpie", "key": "arrested", "absent": true}]},
+    {"id": "run:both_thieves", "label": "The same two thieves, a day later: each was arrested once", "until": 30, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:gar", "place": "place:market"}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:magpie", "stall": "stall:fruit", "worth": 3}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 8}}],
+     "expect": [
+       {"id": "rook", "label": "Rook is under arrest", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "magpie", "label": "Magpie is under arrest", "kind": "attribute", "entity": "individual:magpie", "key": "arrested", "equals": true},
+       {"id": "each_once", "label": "Two arrests, not more", "kind": "event_count", "event_type": "market:arrest", "min": 2, "max": 2},
+       {"id": "duty_fulfilled", "label": "Each theft started its own week, and both were answered", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "fulfilled", "min": 2, "max": 2}]},
+    {"id": "run:worst_though_farther", "label": "The worse thief is farther away: the guard passes the small one beside him", "until": 3, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:magpie", "place": "place:gatehouse"}},
+       {"tick": 2, "command": "core:set_beliefs", "params": {"holder": "individual:gar", "beliefs": [
+         {"proposition": {"subject": "individual:magpie", "predicate": "stole", "value": 3}, "confidence": 900},
+         {"proposition": {"subject": "individual:magpie", "predicate": "seen_at", "value": "place:gatehouse"}, "confidence": 900},
+         {"proposition": {"subject": "individual:rook", "predicate": "stole", "value": 8}, "confidence": 900},
+         {"proposition": {"subject": "individual:rook", "predicate": "seen_at", "value": "place:market"}, "confidence": 900}]}}],
+     "expect": [
+       {"id": "small_is_here", "label": "Gar believes Magpie is here, at the gatehouse", "kind": "belief", "actor": "agent:gar", "fact": "individual:magpie.seen_at", "equals": "place:gatehouse"},
+       {"id": "goes", "label": "He goes to the market", "kind": "intent_count", "action": "action:go", "actor": "agent:gar", "status": "committed", "min": 1, "max": 1},
+       {"id": "worst_first", "label": "and arrests Rook", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "small_later", "label": "while Magpie is still free", "kind": "attribute", "entity": "individual:magpie", "key": "arrested", "absent": true}]},
+    {"id": "run:on_screen", "label": "A host shows Bram: he walks and arrests in the game, and it comes out the same", "until": 14, "graphs": [], "host": {"actions": {"action:go": {"ok": true, "commands": [{"command": "core:relocate_individual", "params": {"individual": "$actor", "place": "{place}"}}]}, "action:arrest": {"ok": true, "commands": [{"command": "market:arrest", "params": {"thief": "{thief}", "guard": "$actor"}}]}}},
+     "steps": [
+       {"tick": 2, "kind": "claim", "actor": "agent:bram", "executor": "host:view"},
+       {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],
+     "expect": [
+       {"id": "by_host", "label": "The host carried out both", "kind": "outcome_count", "actor": "agent:bram", "executor": "host:view", "ok": true, "min": 2, "max": 2},
+       {"id": "arrested", "label": "Rook is under arrest", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "once", "label": "once", "kind": "event_count", "event_type": "market:arrest", "min": 1, "max": 1},
+       {"id": "duty_fulfilled", "label": "The arrest that was due: fulfilled", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "fulfilled", "min": 1, "max": 1}]}
+  ]
+}

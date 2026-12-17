@@ -1,0 +1,1096 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x_": {}
+  },
+  "properties": {
+    "actions": {
+      "description": "actors: ANIMUS actions",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "capabilities": {},
+          "cost": {},
+          "duration_ticks": {},
+          "id": {},
+          "interruptible": {},
+          "label": {},
+          "note": {},
+          "performs": {},
+          "produces": {},
+          "requires": {},
+          "reservations": {},
+          "retry_after": {},
+          "satisfies": {},
+          "targets": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "activities": {
+      "description": "actors: activities (ANIMUS A4.1)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "conflict_scope": {},
+          "goals": {},
+          "id": {},
+          "interruptible": {},
+          "label": {},
+          "note": {},
+          "progress_units": {},
+          "required_capabilities": {},
+          "subject_archetypes": {},
+          "version": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "actor_runs": {
+      "description": "actors: actors runs",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "steps": {},
+          "until": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "actor_settings": {
+      "additionalProperties": false,
+      "description": "actors: the kernel settings the agent package carries",
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "failure_cooldown_ticks": {},
+        "goal_hysteresis": {},
+        "max_planning_expansions": {}
+      },
+      "type": "object"
+    },
+    "actors": {
+      "description": "actors: ANIMUS agents",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "archetype": {},
+          "entity": {},
+          "groups": {},
+          "id": {},
+          "knows": {},
+          "label": {},
+          "location": {},
+          "needs": {},
+          "note": {},
+          "preferences": {},
+          "profile": {},
+          "sees": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "archetypes": {
+      "description": "actors: ANIMUS archetypes (profiles)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "actions": {},
+          "capabilities": {},
+          "entity_type": {},
+          "goals": {},
+          "id": {},
+          "label": {},
+          "needs": {},
+          "note": {},
+          "preferences": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "attributes": {
+      "description": "shared: attributes of entity types",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "of": {},
+          "type": {},
+          "unit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "authority_scopes": {
+      "description": "shared: authority scopes (NEXUS 14)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "actors": {},
+          "authority": {},
+          "holder": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "operations": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "belief_decay": {
+      "description": "actors: how beliefs fade",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "archetype": {},
+          "forget_at": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "per_tick": {},
+          "predicate": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "bundle": {
+      "additionalProperties": false,
+      "description": "which progressions a bundle starts",
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "graphs": {}
+      },
+      "type": "object"
+    },
+    "calibrations": {
+      "description": "runs: a calibration of simulated against played outcomes",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "checks": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "recorded": {},
+          "recorded_records": {},
+          "run": {},
+          "seed_count": {},
+          "seeds": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "capabilities": {
+      "description": "shared: capabilities"
+    },
+    "checks": {
+      "description": "world: checks of the committed state",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "expr": {},
+          "id": {},
+          "label": {},
+          "note": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "collections": {
+      "description": "world: collection definitions (EDICT Addendum 01)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "capacity": {},
+          "exclusive": {},
+          "id": {},
+          "kind": {},
+          "label": {},
+          "members": {},
+          "mutations": {},
+          "note": {},
+          "others": {},
+          "renew_incarnation": {},
+          "stream": {},
+          "visibility": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "collectives": {
+      "description": "actors: collectives (ANIMUS A4.4)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "assigns": {},
+          "compulsory": {},
+          "group": {},
+          "id": {},
+          "interval": {},
+          "label": {},
+          "leader": {},
+          "lease_ticks": {},
+          "max_active": {},
+          "note": {},
+          "per_target": {},
+          "priority_class": {},
+          "score": {},
+          "speaks_for": {},
+          "targets": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "conditions": {
+      "description": "world: end conditions",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "terminal": {},
+          "when": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "decision_profiles": {
+      "description": "actors: decision profiles (ANIMUS A6.1, A9)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "agent": {},
+          "archetype": {},
+          "fidelity": {},
+          "goal": {},
+          "group": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "plan": {},
+          "version": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "entities": {
+      "description": "world: the instances that exist at the start",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "attrs": {},
+          "balances": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "type": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "entity_types": {
+      "description": "world: EDICT entity types and their attributes",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "attributes": {},
+          "holds_resources": {},
+          "id": {},
+          "label": {},
+          "note": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "event_types": {
+      "description": "world: event types, shared by every view",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "fields": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "witnessed": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "fidelity": {
+      "additionalProperties": false,
+      "description": "actors: who decides how much detail each actor gets",
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "default": {},
+        "hysteresis": {},
+        "min_residence_ticks": {},
+        "profiles": {},
+        "rules": {}
+      },
+      "type": "object"
+    },
+    "format": {
+      "const": "scribe.project",
+      "description": "SCRIBE: the document's format, \"scribe.project\""
+    },
+    "format_version": {
+      "const": 1,
+      "description": "SCRIBE: the document's format version"
+    },
+    "generated": {
+      "description": "the record of what was accepted from which generation proposal (SCRIBE 31)"
+    },
+    "goals": {
+      "description": "actors: ANIMUS goals",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "deadline_tick": {},
+          "earliest_tick": {},
+          "estimated_cost": {},
+          "expected_benefit": {},
+          "id": {},
+          "interruptible": {},
+          "label": {},
+          "min_commitment_ticks": {},
+          "need": {},
+          "need_min": {},
+          "note": {},
+          "obligation": {},
+          "only_if": {},
+          "preference": {},
+          "priority_class": {},
+          "risk": {},
+          "urgency": {},
+          "wants": {},
+          "weights": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "graphs": {
+      "description": "narrative: OMEN progressions",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "activation_triggers": {},
+          "allow_partial_binding_search": {},
+          "arcs": {},
+          "completion_condition": {},
+          "constraints": {},
+          "default_policy": {},
+          "edges": {},
+          "id": {},
+          "label": {},
+          "late_result_policy": {},
+          "nodes": {},
+          "note": {},
+          "obligations": {},
+          "outcome_groups": {},
+          "roles": {},
+          "version": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "holds": {
+      "description": "world: entities held from the start (EDICT core:place_hold)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "entity": {},
+          "holder": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "reason": {},
+          "refuses": {},
+          "until": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "host_actions": {
+      "description": "shared: the action signatures a host carries out",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "actor": {},
+          "authority": {},
+          "capabilities": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "parameters": {},
+          "result": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "imports": {
+      "description": "the packages whose shared definitions the project uses (SCRIBE 4; NEXUS 15)"
+    },
+    "inference_rules": {
+      "description": "actors: inference rules (ANIMUS 8)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "confidence_factor": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "output": {},
+          "premises": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "intent_order": {
+      "description": "world: how EDICT orders intents of equal priority"
+    },
+    "invariants": {
+      "description": "world: content invariants (EDICT Addendum 01)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "condition": {},
+          "entity_type": {},
+          "id": {},
+          "label": {},
+          "note": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "living_runs": {
+      "description": "runs: a living run through the host session",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "expect": {},
+          "graphs": {},
+          "host": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "save_load_at": {},
+          "steps": {},
+          "until": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "modules": {
+      "additionalProperties": false,
+      "description": "which views the project uses: world, narrative, actors",
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "actors": {},
+        "narrative": {},
+        "world": {}
+      },
+      "type": "object"
+    },
+    "narrative_capabilities": {
+      "description": "narrative: the capabilities the content pack requires of its world"
+    },
+    "needs": {
+      "description": "actors: ANIMUS needs",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "rate_per_tick": {},
+          "threshold": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "observer_policies": {
+      "description": "shared: observer policies (NEXUS)"
+    },
+    "offers": {
+      "description": "world: places that offer work (EDICT core:offer_work)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "action": {},
+          "capacity": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "open": {},
+          "place": {},
+          "tags": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "perceive_setup": {
+      "description": "world: whether actors see the world's setup when a session opens"
+    },
+    "perception": {
+      "description": "actors: sensor rules (ANIMUS perception rules)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "confidence": {},
+          "confidence_from": {},
+          "event_type": {},
+          "evidence_fields": {},
+          "expires_after": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "predicate": {},
+          "recipients": {},
+          "subject": {},
+          "value": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "perception_presets": {
+      "description": "actors: the engine's ready-made perception rule sets"
+    },
+    "predicates": {
+      "description": "shared: predicates",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "subject": {},
+          "type": {},
+          "unit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "procedures": {
+      "description": "world: procedures (EDICT Addendum 01)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "deadline_ticks": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "order": {},
+          "reset_passes_on_submit": {},
+          "selection": {},
+          "steps": {},
+          "work_limit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "project": {
+      "additionalProperties": false,
+      "description": "the project's manifest: id, version, label, world_id, seed, profile",
+      "patternProperties": {
+        "^x_": {}
+      },
+      "properties": {
+        "id": {},
+        "label": {},
+        "profile": {},
+        "seed": {},
+        "version": {},
+        "world_id": {}
+      },
+      "type": "object"
+    },
+    "projections": {
+      "description": "world: derived values",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "expr": {},
+          "id": {},
+          "label": {},
+          "note": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "promotions": {
+      "description": "actors: promotion rules (the host session's PromotionRule)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "agent_prefix": {},
+          "archetype": {},
+          "beliefs": {},
+          "cap": {},
+          "capabilities": {},
+          "event_type": {},
+          "id": {},
+          "individual": {},
+          "label": {},
+          "needs": {},
+          "note": {},
+          "policies": {},
+          "when_full": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "relationship_kinds": {
+      "description": "world: EDICT relationship kinds",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "from": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "to": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "relationships": {
+      "description": "world: the relationships that exist at the start",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "from": {},
+          "id": {},
+          "kind": {},
+          "label": {},
+          "note": {},
+          "to": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "reports": {
+      "description": "world: report templates",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "body": {},
+          "event_type": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "severity": {},
+          "source_field": {},
+          "sources": {},
+          "title": {},
+          "when": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "resources": {
+      "description": "world: EDICT resources",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "allow_debt": {},
+          "conserved": {},
+          "conserved_total": {},
+          "expiry_ticks": {},
+          "id": {},
+          "label": {},
+          "max_per_account": {},
+          "note": {},
+          "precision": {},
+          "unit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "result_types": {
+      "description": "shared: result types",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "codes": {},
+          "fields": {},
+          "id": {},
+          "label": {},
+          "note": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "routines": {
+      "description": "actors: routines (ANIMUS A4.4)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "activity": {},
+          "actor": {},
+          "archetype": {},
+          "conflict_scope": {},
+          "first_tick": {},
+          "id": {},
+          "interval_ticks": {},
+          "label": {},
+          "max_overlap": {},
+          "note": {},
+          "required_units": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "description": "world: EDICT rules",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "condition": {},
+          "cooldown": {},
+          "effects": {},
+          "every": {},
+          "id": {},
+          "interval": {},
+          "label": {},
+          "max_applications_per_tick": {},
+          "note": {},
+          "phase": {},
+          "priority": {},
+          "trigger": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "scenarios": {
+      "description": "world: scenario runs",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "steps": {},
+          "until": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "society": {
+      "description": "world: the society records and setup commands (EDICT's signatures)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "command": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "params": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stabilization": {
+      "description": "world: stabilization rules (EDICT Addendum 01)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "boundary": {},
+          "condition": {},
+          "effects": {},
+          "entity_type": {},
+          "group": {},
+          "id": {},
+          "label": {},
+          "max_iterations": {},
+          "note": {},
+          "on_limit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "time_types": {
+      "description": "shared: time types",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "ticks": {},
+          "unit": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "transitions": {
+      "description": "shared: transitions",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "from": {},
+          "id": {},
+          "label": {},
+          "note": {},
+          "of": {},
+          "to": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "trials": {
+      "description": "narrative: trial runs",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "complete_requests": {},
+          "events": {},
+          "expect": {},
+          "facts": {},
+          "graph": {},
+          "id": {},
+          "knows": {},
+          "label": {},
+          "note": {},
+          "participants": {},
+          "relationships": {},
+          "source": {},
+          "until": {},
+          "world_scenario": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "units": {
+      "description": "shared: units"
+    },
+    "witnessed_events": {
+      "description": "world: the event types a bystander can witness"
+    },
+    "world_actions": {
+      "description": "world: the actions an actor's intent may name (EDICT 14.2)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "command": {},
+          "effects": {},
+          "expected_benefit": {},
+          "expected_risk": {},
+          "goal_contribution": {},
+          "id": {},
+          "inputs": {},
+          "label": {},
+          "note": {},
+          "parameters": {},
+          "precondition": {},
+          "preference": {},
+          "required_capabilities": {},
+          "resource_cost": {},
+          "time_cost": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "project",
+    "modules"
+  ],
+  "title": "SCRIBE project.json",
+  "type": "object"
+}
