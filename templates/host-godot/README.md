@@ -3,14 +3,15 @@
 For Godot 4.7. `host.gd` is the host; use it as it is. `chooser.gd` and `world.gd` are optional: use one only if your game
 chooses for actors, or is the world itself.
 
-1. Build the library and copy it into `bin/`. Build it with the engines you use.
+1. Build the library and copy it into `bin/`. Build it with the engines you use. Keep `--release`: a debug build takes four
+   times as long for each tick.
 
    ```powershell
-   cargo build --manifest-path ../../../blackaxiom-godot/Cargo.toml
+   cargo build --release --manifest-path ../../../blackaxiom-godot/Cargo.toml
    ```
 
    ```powershell
-   Copy-Item ../../../blackaxiom-godot/target/debug/blackaxiom_godot.dll bin/
+   Copy-Item ../../../blackaxiom-godot/target/release/blackaxiom_godot.dll bin/
    ```
 
 2. Copy `blackaxiom.gdextension`, `bin/` and `host.gd` into your project, and your export folder too.

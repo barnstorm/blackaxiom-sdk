@@ -75,6 +75,31 @@ know whose act it was. `epoch` stops an old owner from finishing an action that 
 The same actor can be claimed and released in play. Nothing else in the project changes, and that is the test that your
 content is right: it must come out the same with nobody watching.
 
+## How fast it is
+
+Measured on one machine (Ryzen 9 5900HX, Windows, release build) with actors who sleep, work and talk, and who see
+everyone in the place they are in. A tick runs on the thread that calls it.
+
+| Actors | Usual tick | Busiest ticks (95 in 100 are shorter) |
+|---|---|---|
+| 10 | 0.7 ms | 2.5 ms |
+| 100, in places of ten | 12 ms | 30 ms |
+| 400, in places of ten | 56 ms | 130 ms |
+| 1,000, in places of ten | 125 ms | 275 ms |
+| 100, all in one place | 12 ms | 90 ms |
+| 400, all in one place | 60 ms | 1.4 s |
+
+- **Build with `--release` to play or to measure.** A debug build takes four times as long.
+- **A crowd costs its square.** Everyone in a place perceives what everyone there does. Use more and smaller places
+  before you cut the number of actors.
+- **A tick is not a frame.** Nothing needs the next tick until it is due: step on a timer, animate in between. If a busy
+  tick is longer than a frame you can spare, tick less often or, in Rust, open and step the session on a thread of its own
+  (it cannot move to another thread afterwards).
+- **A save grows with the history.** With those 100 actors it is 18 MB and 0.3 s after 3 days of 24 ticks, and 116 MB and
+  2.2 s after 30: the world keeps every event. A tick does not slow down with age.
+
+These are examples, not promises: measure your own project, with its busiest place full.
+
 ## Your own world
 
 A game that already has a world keeps it. Implement the world slot and leave EDICT out:
