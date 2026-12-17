@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "f703950d9d08ea4b0f9db070e831a4ef9e990698",
+      "commit": "2a34746e7e39f9ef180c703364960e5c8b649ee3",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -90,7 +90,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "c1c0edbe0f57fb4a71cf6fc586cfbedf816a688e",
+      "commit": "1ed0a4bfb0f69a7cfc181bab579e52c8b0021037",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -98,7 +98,7 @@
     },
     "blackaxiom-godot": {
       "access": "private",
-      "commit": "edbdb82e92b0c7a549165c68d775aa3cab2a5e42",
+      "commit": "0fc7eb700c39d69e34917dcaaeea60051b79add9",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot.git",
@@ -106,7 +106,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "ef1e27984edb762dc0ceb7c47b8a4f1972399e65",
+      "commit": "91f062b6dcfdf0a7362d36cb859bbb5811103e1a",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host.git",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "8e32f16f7d80c9b2e993eb0a76417912a98c27c3",
+      "commit": "e2289761589ffdf28b368a8035928793ef50f734",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -122,7 +122,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "a6a2fa86777b8cd4049f9b3c53f5a459c7464268",
+      "commit": "40040d4470f21eeb8d33c81fb7a1ed9d5b3f951e",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -130,7 +130,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "c148543f69b243c7e34207ae2de0ef50a9d9afbb",
+      "commit": "e5c9263352c848cf5137c980e87ea6b90bf62f40",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
@@ -138,7 +138,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "2455fb1f3e00418e65208fa43a41e8cde6068401",
+      "commit": "a0d1281f4493ba193c03d689b98c9f7d9639db52",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -146,14 +146,15 @@
     }
   },
   "sdk": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "name": "blackaxiom-sdk",
     "version": "0.1.0"
   },
   "status": "Development snapshot of each repository's main branch. Not an approved release.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-16: NEXUS 165, EDICT 252, ANIMUS 307, OMEN 280, ORACLE 73, the host 70 (123 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
-    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them."
+    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-17: NEXUS 172, EDICT 254, ANIMUS 309, OMEN 280, ORACLE 73, the host 72 (125 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
+    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them.",
+    "The release budgets of EDICT, OMEN and the host are met, and a session of 100 actors in places of ten has a usual tick of 12 ms and 95 in 100 under 33 ms (guides/host-integration.md, \"How fast it is\")."
   ]
 }
