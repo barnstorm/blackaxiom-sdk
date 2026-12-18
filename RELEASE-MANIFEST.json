@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "0a38056dfbe7f8ad2d6013f5581b15123a6daff8",
+      "commit": "3938ab82098a20f78d0a099ab541d8f09777f177",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -90,7 +90,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "447250d72478c5b0f0a022683bbf4a7a7ead92ff",
+      "commit": "88762380bc07eb3798838e5a27b67f35682acce6",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "176cac4c00a87797e581e37c4e5773570f95326d",
+      "commit": "d57005eb98e5b163cb74289845f63dc1cca17f3d",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -138,7 +138,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "a0d1281f4493ba193c03d689b98c9f7d9639db52",
+      "commit": "d267bbe13717bccfd5908042d609c12c3fe0896a",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
