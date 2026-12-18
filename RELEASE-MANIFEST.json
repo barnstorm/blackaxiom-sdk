@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "2a34746e7e39f9ef180c703364960e5c8b649ee3",
+      "commit": "0a38056dfbe7f8ad2d6013f5581b15123a6daff8",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -90,7 +90,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "1ed0a4bfb0f69a7cfc181bab579e52c8b0021037",
+      "commit": "447250d72478c5b0f0a022683bbf4a7a7ead92ff",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "e2289761589ffdf28b368a8035928793ef50f734",
+      "commit": "176cac4c00a87797e581e37c4e5773570f95326d",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -122,7 +122,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "40040d4470f21eeb8d33c81fb7a1ed9d5b3f951e",
+      "commit": "078809b7750ebdb81e848d1acfaa977521a5efdb",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -130,7 +130,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "e5c9263352c848cf5137c980e87ea6b90bf62f40",
+      "commit": "605417a5d6dabd3c771107bc78675451ed3ffd0d",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
