@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "3938ab82098a20f78d0a099ab541d8f09777f177",
+      "commit": "4b984c813085933fb2e391263f8580d39d38f326",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
