@@ -45,8 +45,10 @@ for when the requirement is more than one sentence. Practice cases, with the tem
    part to be present, and what SCRIBE exports must make sense to a plain script reading it as data.
 2. **One name for one thing.** The same noun, fact, action or event has the same name in every part. Facts belong to the
    world. A second name, or a second copy of a fact, is a defect.
-3. **No competing machinery.** Do not rebuild, as JSON or Rust, what a game engine does: pathfinding, behaviour trees,
-   animation, scripting. Content says what exists, what is true and what may change. It is not a programming language.
+3. **No competing machinery, and content is not code.** Content says what exists, what is true and what may change, in the typed
+   forms the specifications define. It is never code. What your game engine does (pathfinding, animation, input,
+   moment-to-moment movement) stays in your game. What the engines do (state, rules, wanting, choosing among declared
+   alternatives, conditions) you declare, and you may replace any of it with your own code (rule 1).
 
 ## 3. Stop if you are about to write one of these
 
@@ -103,7 +105,7 @@ scribe generate <dir> <design.json>   scribe studio <dir>            (http://127
 ## 7. What governs
 
 This SDK explains; it decides nothing. Where it disagrees with a repository's `SPECIFICATION.md`, the specification is
-right, except that rule 3 above is the owner's and is stricter than the specifications. Report a disagreement; do not pick
+right. Report a disagreement; do not pick
 a side silently. If you are changing an engine rather than using it, read `blackaxiom-nexus/ARCHITECTURE.md` and that
 engine's specification first: this SDK is not enough for that.
 
