@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "4b984c813085933fb2e391263f8580d39d38f326",
+      "commit": "7a3c18f05e9b6f4a38ac581da9dcaa3297a15348",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "d57005eb98e5b163cb74289845f63dc1cca17f3d",
+      "commit": "1eb3534f2bacc0aaf972a06bb9e3d0db086b0ccc",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
