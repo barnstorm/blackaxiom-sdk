@@ -1,0 +1,99 @@
+# One actor choosing shelter, two CPUs playing a board game
+
+Run from the blackaxiom-sdk repository beside blackaxiom-animus and blackaxiom-nexus.
+If you are reading an installed copy of the skill, use the repository for this command.
+
+~~~sh
+cargo run --locked --manifest-path examples/decisions/Cargo.toml
+~~~
+
+The executable checks both cases and prints the decisions. [main.rs](src/main.rs) creates an ANIMUS
+kernel per player once. It declares a small fixed set of possible goals and one action per goal.
+Each player receives observations, then ANIMUS ranks eligible goals and plans a step.
+The example reads the first step as a proposal. The game owns the world and the clock.
+For execution with receipts, see the [session example](../warehouse/README.md).
+
+## Shelter
+
+[Run the decisions in shelter.rs](src/shelter.rs). A storm is coming. A porter carrying dry goods
+and a courier carrying an urgent message can both reach the pier or the depot.
+
+The [interview with GSC programmer Dmitriy Iassenev](https://blog.jilecek.cz/blog/2022/04/13/a-life-emergent-ai-and-s-t-a-l-k-e-r-an-interview/)
+describes a coarse travel graph connected to detailed local navigation, and places that give
+inhabitants work. Here the place offers shelter. Wind protection is a property we chose for this example.
+The approach samples stand in for results from a game navigation query. No navigation engine runs here.
+
+| What supplies the observation | Pier | Depot |
+|---|---|---|
+| Distant travel cost | 100 | 300 |
+| Local approach A | reachable, cover 50 | reachable, cover 800 |
+| Local approach B | blocked, cover 950 | reachable, cover 100 |
+
+1. Far away the porter knows both places are open. Local cover contributes zero. The pier is closer.
+2. Materialize the same porter. For each place the game reports the best **reachable** cover.
+   Even a cover value of 950 is useless behind a blocked gate. The porter values cover minus travel.
+   The depot scores 500 against the pier's −50, before the common urgency of 100.
+3. Give the courier the same observations. The courier values cover at one tenth as much.
+   The pier wins with −95 against −220. Neither place names a preferred visitor.
+4. Block approach A at the depot. Approach B still works, so the depot remains legal.
+   Its score falls to −200. The porter changes course to the pier.
+
+### Connecting actual navigation
+
+| Design question | Where it belongs |
+|---|---|
+| Is the depot open? Is there a dry bay free? | The world owner, EDICT or the game. A reservation can still fail if another porter arrives first. |
+| Can this body reach a bay? How exposed is the approach? | Game navigation. Attach clearance, wind exposure or slope to polygons or grid cells. Query with this body's traversal capabilities. |
+| What can this actor know? | Report permitted observations against the same place identity. Keep a hidden obstruction unknown until detected. |
+| Should I go there? | ANIMUS or a game decider weighs accessible alternatives against the actor's priorities. |
+| How do I get there? | The game chooses the local path, steers and reports arrival or failure. An intent alone never consumes capacity. |
+
+For a live game, query a bounded set of entrances near a relevant destination. Keep the winning approach
+handle and navigation revision in the game. Invalidate that result when the route changes and recheck
+before moving. Send only changed observations to interested actors. Avoid copying a grid into every mind.
+
+The example changes a proposed destination before execution. A real handoff during travel also needs
+one owner for movement, the same actor and operation identities, progress, cargo and any reserved bay.
+Retire the coarse executor before the local one advances. If transfer cannot preserve a commitment,
+keep the current representation. On departure, discard transient navigation samples and retain lasting
+knowledge according to the game's observation rules. Test a blocked bay during transfer and check that
+the porter neither delivers twice nor forgets the job.
+
+## Draft
+
+[Read the complete board and two CPU policies](src/board.rs). Blue and Red each start on two points.
+Blue moves first. Take one unclaimed tile per turn. Seven points wins immediately. Otherwise the high
+score when the tiles run out wins, with equal scores a draw.
+
+| Tile | Blue gains | Red gains |
+|---|---:|---:|
+| Amber | 4 | 1 |
+| Jade | 1 | 5 |
+| Opal | 3 | 2 |
+| Ruby | 2 | 1 |
+
+Each seat is an actor. The board computes public facts for the active seat. A legal tile contributes
+100 per point, 2,000 for winning now and 1,000 for taking a tile that would win for the opponent.
+ANIMUS applies those weights. A taken tile fails eligibility even if its printed value is excellent.
+
+| Opening policy | Blue's first move | What happens |
+|---|---|---|
+| Score only | Amber for four | Red takes Jade and wins 7–6. |
+| Also value winning and blocking | Jade for one | Red takes Amber, Blue takes Opal, Red takes Ruby. Blue wins 6–4. |
+
+Only the active CPU runs. The board rejects an out-of-turn move, a second claim on a tile and a move
+after victory. A human seat can submit the same tile ID to the same function. The code checks both lines
+of play. The heuristic sees immediate threats and makes no claim to optimal play.
+
+### Changing the game
+
+- **Hidden hands.** Give the seat its own hand and public evidence. Change a hidden card while holding the
+  visible view fixed and verify that the CPU receives the same inputs.
+- **Longer tactics.** For search several moves ahead, use a game decider or a suitable decision provider
+  with a work budget and isolated hypothetical positions. Submit only the selected move to the live board.
+  [Choosing a provider](../../guides/decision-providers.md) explains the options.
+- **Larger boards.** These four tiles are fixed at load. For a large changing board, generate legal moves
+  from the current position and bind targets. Avoid declaring a separate goal for every possible board state.
+- **Optional parts.** EDICT can own a board's permitted changes if you want a declarative world. OMEN can
+  track a campaign consequence across matches. The draft itself needs neither. A purely tactical opponent
+  with no persistent beliefs or priorities can also use a game search directly.

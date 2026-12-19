@@ -1,6 +1,6 @@
 ---
 name: blackaxiom
-description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
+description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
 ---
 
 # BlackAxiom
@@ -39,6 +39,20 @@ Write the result down with [templates/decomposition.md](templates/decomposition.
 for when the requirement is more than one sentence. Practice cases, with the tempting wrong answers, are in
 [examples/decompositions.md](examples/decompositions.md).
 
+### What can the actor do here?
+
+Start with one decision. Which things offer an action? What can this actor learn about them?
+Which facts make the action legal, which make it attractive, and who can refuse it at execution?
+Try changing one fact with the actor held fixed, then change the actor with the facts held fixed.
+
+- **A-Life and materialized actors.** A place can offer shelter. A nearby navigation sample can say which
+  approach is reachable and protected. The game owns those samples and movement. Give the actor the relevant
+  observations and let its own priorities decide. Follow [the porter and courier](examples/decisions/README.md#shelter).
+- **Board games.** A seat can be the actor. A tile offers points and can deny an opponent a win.
+  Wake the CPU on its turn. The board enforces the same rules for every player. Follow
+  [two CPUs drafting tiles](examples/decisions/README.md#draft). Both examples run with ANIMUS and a game-owned
+  world. Neither needs a story, a physical character, a continuous clock or ORACLE.
+
 ## 2. Three rules that decide arguments
 
 1. **Every part is optional and replaceable.** The game's own code may fill any slot. Nothing you make may need another
@@ -74,11 +88,12 @@ a game's content into an engine.
 ## 5. Work in this order
 
 1. Decompose (section 1). Name the nouns, facts, actions and events once.
-2. Start from a [template](templates/README.md). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
+2. For a game-owned world using ANIMUS directly, follow the [Rust examples](examples/decisions/README.md).
+   For a SCRIBE project, start from a [template](templates/README.md). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
    society, civilization, survival, narrative, artificial life. **They are examples, not the way to do it.** Most
    requirements can be built in several ways, with different parts or with none. Where the choice changes the result, put it
    to the person you work for, and do not give a sketch's choice as BlackAxiom's.
-3. Write `project.json`. Take every key and `core:` name from [schemas/](schemas/README.md). Never guess one.
+3. For the SCRIBE path, continue through step 6. Write `project.json`. Take every key and `core:` name from [schemas/](schemas/README.md). Never guess one.
 4. Write a **living run** that states what should happen *and what should be refused*.
 5. `scribe validate` until it has no errors and you can explain each warning. `scribe run`. `scribe export`.
 6. Connect a [host](guides/host-integration.md) to `dist/`.

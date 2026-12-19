@@ -28,7 +28,8 @@ Each has the tempting answer first, because that is the one to recognise.
   not told does not know.
 - Trust between two people, if others act on it too: a relationship dimension in **EDICT**.
 - The asking price is his choice; the sale, and whether the money is there, is a world action: **EDICT**.
-- "And one day he takes revenge" has a beginning and an end: **OMEN**.
+- Whether to retaliate, forgive or keep trading is his choice (**ANIMUS** or a game decider).
+  **OMEN** can organize a later encounter if the design calls for one. Time passing alone requires no story.
 
 ## 4. "If the player spares the bandit, he comes back in chapter three."
 

@@ -11,6 +11,8 @@ happens.
 | the game, a player or a model to choose | a **chooser** in the host | a function |
 | a particular algorithm behind named actors | a **decision provider** and a decision profile | a provider, or ORACLE's |
 
+For a CPU seat that actually plays a game, see [Draft](../examples/decisions/README.md#draft).
+
 ## A chooser
 
 It receives the candidates as data, in the order ANIMUS prefers them, with the beliefs and memories behind each. It

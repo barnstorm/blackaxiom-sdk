@@ -1,0 +1,11 @@
+[package]
+name = "blackaxiom-decisions"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+blackaxiom-animus = { path = "../../../blackaxiom-animus" }
+blackaxiom-nexus = { path = "../../../blackaxiom-nexus" }
+
+[workspace]
