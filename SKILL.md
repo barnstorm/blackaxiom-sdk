@@ -1,6 +1,6 @@
 ---
 name: blackaxiom
-description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
+description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, sensory perception, adaptive play styles, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
 ---
 
 # BlackAxiom
@@ -50,8 +50,13 @@ Try changing one fact with the actor held fixed, then change the actor with the 
   observations and let its own priorities decide. Follow [the porter and courier](examples/decisions/README.md#shelter).
 - **Board games.** A seat can be the actor. A tile offers points and can deny an opponent a win.
   Wake the CPU on its turn. The board enforces the same rules for every player. Follow
-  [two CPUs drafting tiles](examples/decisions/README.md#draft). Both examples run with ANIMUS and a game-owned
-  world. Neither needs a story, a physical character, a continuous clock or ORACLE.
+  [two CPUs drafting tiles](examples/decisions/README.md#draft). The board needs no story or continuous clock.
+- **Senses.** Start with the signal, the observer and what can block it. A sound can justify inspection
+  while its source remains hidden. Test two worlds with the same sound and different hidden causes.
+  See [hearing and sight](examples/decisions/README.md#senses).
+- **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
+  Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
+  or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).
 
 ## 2. Three rules that decide arguments
 

@@ -1,4 +1,4 @@
-# One actor choosing shelter, two CPUs playing a board game
+# Sensing a world and changing a decision
 
 Run from the blackaxiom-sdk repository beside blackaxiom-animus and blackaxiom-nexus.
 If you are reading an installed copy of the skill, use the repository for this command.
@@ -7,7 +7,7 @@ If you are reading an installed copy of the skill, use the repository for this c
 cargo run --locked --manifest-path examples/decisions/Cargo.toml
 ~~~
 
-The executable checks both cases and prints the decisions. [main.rs](src/main.rs) creates an ANIMUS
+The executable checks the examples and prints the decisions. [main.rs](src/main.rs) creates an ANIMUS
 kernel per player once. It declares a small fixed set of possible goals and one action per goal.
 Each player receives observations, then ANIMUS ranks eligible goals and plans a step.
 The example reads the first step as a proposal. The game owns the world and the clock.
@@ -59,6 +59,30 @@ keep the current representation. On departure, discard transient navigation samp
 knowledge according to the game's observation rules. Test a blocked bay during transfer and check that
 the porter neither delivers twice nor forgets the job.
 
+## Senses
+
+[An operator hears a press and checks it](src/senses.rs). A normal press and a damaged one can
+make the same thump. The game samples the signal separately for each observer. ANIMUS receives a
+reading with the source, evidence ID, confidence and expiry. Its goals decide how to respond.
+
+| Observer | Available evidence | Proposed action |
+|---|---|---|
+| Three units away behind a wall | Loudness 600, damage unknown | Inspect either machine |
+| Same distance with a clear view of damage | Loudness 600, visible damage 1,000 | Stop the press |
+| Clear view of a working press | Loudness 600, no damage signal | Inspect, then resume work when the sound expires |
+| Eight units away | Below hearing threshold and outside visual range | Continue work |
+
+The wall blocks sight. Sound loses 100 per unit from 900 and must reach 300 to register.
+Sight requires a clear view within four units. These are example game rules. Work has a standing
+value of 200. The goals read loudness and visible damage directly. Confidence is recorded separately
+and does not automatically multiply utility. Missing evidence stays unknown. The example proposes
+actions only. A real shutdown still requires authorization and confirmation from the machine owner.
+
+For a larger world, start with the game's nearby listeners, filter by range, then pay for occlusion
+checks on the remaining candidates. A smell could persist in a ventilation zone after the source
+leaves. A board player could observe a bid without seeing the cards that motivated it. In each case
+test what remains unknown and when the evidence stops being useful.
+
 ## Draft
 
 [Read the complete board and two CPU policies](src/board.rs). Blue and Red each start on two points.
@@ -97,3 +121,36 @@ of play. The heuristic sees immediate threats and makes no claim to optimal play
 - **Optional parts.** EDICT can own a board's permitted changes if you want a declarative world. OMEN can
   track a campaign consequence across matches. The draft itself needs neither. A purely tactical opponent
   with no persistent beliefs or priorities can also use a game search directly.
+
+## Adaptation
+
+[Play several matches with the same Blue seat](src/board.rs). Here aggressive play means spending
+a move to take something valuable away from Red, even when Red has no immediate winning move.
+
+Blue still values its own points and immediate victories. It also values denial according to a private
+estimate called pressure. ANIMUS supplies the bounded update and duplicate protection. The example host
+explicitly feeds confirmed results to the adaptation rule and converts the estimate into a utility input.
+This is a chosen policy for this CPU. The engine cannot infer that a particular loss deserves retaliation.
+
+For each distinct public result, move one quarter of the remaining distance toward 1,000 after a loss
+or toward zero after a win, truncating the delta toward zero. Keep the estimate across matches.
+The sample rejects concealed evidence and checks that replaying a result cannot teach the CPU twice.
+
+| Experience | Pressure | Amber value | Jade value | Next opening |
+|---|---:|---:|---:|---|
+| Fresh | 500 | 450 | 350 | Amber |
+| Red wins with Jade once | 625 | 462 | 412 | Amber |
+| Twice | 718 | 471 | 459 | Amber |
+| Three times | 788 | 478 | 494 | Jade |
+| Blue wins a separate scoring position | 591 | 459 | 395 | Amber |
+
+The table compares the original opening, excluding the common urgency. Each tile earns 100 per own
+point plus the opponent's points times pressure divided by ten, rounded down. The example also sets
+Red's score to zero. On that identical early board a fresh CPU chooses Amber and experienced Blue
+chooses Jade. After a scoring win Blue returns to Amber. No turn number or forced move drives the switch.
+
+**If the player keeps intervening**, decide what the actor can attribute to that player. A public
+block can support an opponent-specific estimate. A private sabotage may reveal only a missed delivery.
+The sample learns a general style across opponents. For a personal rivalry, track the responsible
+opponent separately and test that a stranger receives different treatment. A campaign could use OMEN
+to offer a rematch after public defeats. Accepting it and deciding how to play remain separate choices.

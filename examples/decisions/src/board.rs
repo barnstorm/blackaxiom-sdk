@@ -32,9 +32,16 @@ impl Board {
     fn choose(&self, cpu: &mut Player) -> String {
         let us = self.turn;
         let them = 1 - us;
+        // Only the adaptive seat uses denial as a utility term.
+        let pressure = cpu
+            .kernel
+            .adaptation
+            .estimate(cpu.who, "pressure")
+            .unwrap_or(500);
         for (i, id) in TILES.iter().enumerate() {
             cpu.see(id, "legal", self.free[i]);
             cpu.see(id, "gain", POINTS[i][us] * 100);
+            cpu.see(id, "deny", POINTS[i][them] * pressure / 10);
             cpu.see(
                 id,
                 "win",
@@ -95,4 +102,91 @@ pub fn run() {
     assert_eq!(replay.score, [6, 7]);
     assert!(!replay.play(0, "opal"));
     println!("Greedy replay: amber, {reply}, score {:?}", replay.score);
+}
+
+// Same seat across matches. Only a finished, public match can teach it.
+pub fn adapt() {
+    use animus::agency::AdaptationRule;
+    let mut blue = Player::new(
+        "blue",
+        &TILES,
+        &[("gain", 1000), ("win", 2000), ("deny", 1000)],
+    );
+    blue.kernel.adaptation.register_rule(AdaptationRule {
+        rule_id: "respond".into(),
+        target_field: "pressure".into(),
+        min_value: 0,
+        max_value: 1000,
+        learning_rate: 250,
+    });
+    assert_eq!(
+        blue.kernel
+            .adaptation
+            .adapt("respond", blue.who, "private", 1000, false)
+            .unwrap_err()
+            .code,
+        nexus::ErrorCode::NotAuthorised
+    );
+    let opening = Board {
+        score: [2, 2],
+        free: [true; 4],
+        turn: 0,
+    };
+    let mut estimates = vec![];
+    for result in ["match1", "match2", "match3"] {
+        let mut game = opening.clone();
+        let tile = game.choose(&mut blue);
+        assert_eq!(tile, "amber");
+        assert!(game.play(0, &tile));
+        // The opponent exploits the opening. Learn only after the board accepts it.
+        assert!(game.play(1, "jade"));
+        assert!(game.over() && game.score[1] >= WIN);
+        let learning = &mut blue.kernel.adaptation;
+        estimates.push(
+            learning
+                .adapt("respond", blue.who, result, 1000, true)
+                .unwrap()
+                .unwrap(),
+        );
+        assert_eq!(
+            learning
+                .adapt("respond", blue.who, result, 1000, true)
+                .unwrap(),
+            None
+        );
+    }
+    assert_eq!(estimates, [625, 718, 788]);
+    let revised = opening.choose(&mut blue);
+    assert_eq!(revised, "jade");
+    // Even when Red has no immediate win, Blue now competes for Red's best tile.
+    let early = Board {
+        score: [2, 0],
+        ..opening.clone()
+    };
+    let mut fresh = Player::new(
+        "fresh",
+        &TILES,
+        &[("gain", 1000), ("win", 2000), ("deny", 1000)],
+    );
+    assert_eq!(early.choose(&mut fresh), "amber");
+    assert_eq!(early.choose(&mut blue), "jade");
+    // A successful scoring game moves the estimate back toward zero.
+    let mut late = Board {
+        score: [3, 2],
+        ..opening.clone()
+    };
+    let winning_move = late.choose(&mut blue);
+    assert!(late.play(0, &winning_move));
+    assert!(late.over() && late.score[0] >= WIN);
+    let eased = blue
+        .kernel
+        .adaptation
+        .adapt("respond", blue.who, "match4", 0, true)
+        .unwrap()
+        .unwrap();
+    assert_eq!(eased, 591);
+    assert_eq!(early.choose(&mut blue), "amber");
+    println!(
+        "Pressure 500 -> {estimates:?}. Blue contests {revised}. After winning: {eased}, amber."
+    );
 }

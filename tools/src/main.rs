@@ -75,7 +75,7 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     docs::check(&mut r, sdk, workspace);
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/decisions"));
-    r.check(ok, "examples/decisions runs the shelter and board assertions", &out);
+    r.check(ok, "examples/decisions checks shelter, senses, drafting and adaptation", &out);
 
     let (built, out) = run(Path::new("cargo"), &["build", "--quiet", "--bin", "scribe"], &workspace.join("blackaxiom-scribe"));
     let scribe = workspace.join("blackaxiom-scribe/target/debug").join(format!("scribe{}", std::env::consts::EXE_SUFFIX));

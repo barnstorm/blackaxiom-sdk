@@ -6,11 +6,14 @@ use animus::GoapState;
 use nexus::Value;
 
 mod board;
+mod senses;
 mod shelter;
 
 fn main() {
     shelter::run();
+    senses::run();
     board::run();
+    board::adapt();
 }
 
 // A tiny fixed menu for each example. The game supplies observations.
@@ -23,6 +26,22 @@ struct Player {
 
 impl Player {
     fn new(who: &'static str, options: &[&str], weights: &[(&str, i64)]) -> Self {
+        Self::with_terms(who, options, |id| {
+            weights
+                .iter()
+                .map(|&(key, weight)| UtilityTerm {
+                    input: UtilityInput::Belief(format!("{id}.{key}")),
+                    weight,
+                })
+                .collect()
+        })
+    }
+
+    fn with_terms(
+        who: &'static str,
+        options: &[&str],
+        terms: impl Fn(&str) -> Vec<UtilityTerm>,
+    ) -> Self {
         let mut config = KernelConfig::new("decisions", 1);
         config.goal_hysteresis = 0;
         let mut kernel = AnimusKernel::new(config);
@@ -46,13 +65,7 @@ impl Player {
                 interruptible: true,
                 need_trigger: None,
                 eligibility: legal.clone(),
-                terms: weights
-                    .iter()
-                    .map(|&(key, weight)| UtilityTerm {
-                        input: UtilityInput::Belief(format!("{id}.{key}")),
-                        weight,
-                    })
-                    .collect(),
+                terms: terms(id),
             });
             kernel.actions.push(AgentActionDef {
                 id: id.into(),

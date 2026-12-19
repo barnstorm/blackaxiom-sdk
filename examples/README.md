@@ -6,7 +6,9 @@
 - [market](market/README.md): "we need a quest system and NPC AI for this", and why neither was needed. Witnesses, hearsay,
   the best of several targets, a week's deadline.
 
-- [Shelter and Draft](decisions/README.md) run directly in Rust. Compare a distant and materialized actor, then play a complete board game with two CPU seats.
+- [Shelter and Draft](decisions/README.md) run directly in Rust. Compare distant and local navigation,
+  [hear and see a fault](decisions/README.md#senses), play a complete board game and
+  [watch a CPU change tactics](decisions/README.md#adaptation).
 
 In the repositories, for features this SDK only names:
 
