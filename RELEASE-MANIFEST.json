@@ -74,7 +74,7 @@
   },
   "open": [
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
-    "None of the repositories has a licence file. Ask the owner before you distribute anything built on them.",
+    "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",
     "Deferred by the owner: network transports, remote deployment, language bindings beyond C, dynamic plugin loading, ORACLE's scheduler and pipelines."
   ],
@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "9c93feaada2a7dcfdedff5adeb0c59b573364673",
+      "commit": "e0b2cd6fe737ffa92d9498725bec41f49cf69d4e",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -90,7 +90,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "38d2207489fafaffef361ad8319a0d40f017bb7d",
+      "commit": "e0d1950940cc156018f63afeeb33c7664ee63e1b",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -106,7 +106,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "cee1e8ca61267e3615a3711745d43cdb17112718",
+      "commit": "651880cf748e34186d57f9d0e0e2813c42c8ba8c",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host.git",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "fdc0242794046ccc4137f9296f6eca0d442ee1bb",
+      "commit": "cf7d5407b4b7d2d7b58556e63001eadd990b6a3b",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -122,7 +122,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "a12a78b9b830a846e1d5f8a5d7401f19d7f24e0e",
+      "commit": "ae0fdef3675e155146ca4acb1b78f5d368c152ec",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -130,7 +130,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "605417a5d6dabd3c771107bc78675451ed3ffd0d",
+      "commit": "b08b2f54bf3d61ebebfc1b483868bf1865a0cf3f",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
@@ -138,7 +138,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "fd9d016a89f1f45ac6a642523c7737cdd1501768",
+      "commit": "530a0993b75899fe2beca86dd2ed0cb1b7f6ccac",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -150,7 +150,7 @@
     "name": "blackaxiom-sdk",
     "version": "0.1.0"
   },
-  "status": "Release candidate at the commits listed here. Not an approved release.",
+  "status": "Version 0.1.0 at the commits listed here. The public repositories are under the MIT licence.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
     "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",

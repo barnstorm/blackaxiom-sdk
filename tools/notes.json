@@ -1,6 +1,6 @@
 {
   "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-19"},
-  "status": "Release candidate at the commits listed here. Not an approved release.",
+  "status": "Version 0.1.0 at the commits listed here. The public repositories are under the MIT licence.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
     "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
@@ -9,7 +9,7 @@
   ],
   "open": [
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
-    "None of the repositories has a licence file. Ask the owner before you distribute anything built on them.",
+    "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",
     "Deferred by the owner: network transports, remote deployment, language bindings beyond C, dynamic plugin loading, ORACLE's scheduler and pipelines."
   ],
