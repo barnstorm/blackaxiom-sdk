@@ -101,7 +101,7 @@
       "commit": "c8446eb652a80b53c8f3bb84b88d06026f69d959",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
-      "remote": "https://github.com/barnstorm/blackaxiom-godot.git",
+      "remote": "https://github.com/barnstorm/blackaxiom-godot",
       "version": "0.1.0"
     },
     "blackaxiom-host": {
@@ -109,7 +109,7 @@
       "commit": "651880cf748e34186d57f9d0e0e2813c42c8ba8c",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
-      "remote": "https://github.com/barnstorm/blackaxiom-host.git",
+      "remote": "https://github.com/barnstorm/blackaxiom-host",
       "version": "0.1.0"
     },
     "blackaxiom-nexus": {

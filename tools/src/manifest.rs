@@ -27,7 +27,8 @@ pub fn build(workspace: &Path, held: Option<&Value>) -> Value {
             continue;
         }
         let mut m = note.as_map().cloned().unwrap_or_default();
-        m.insert("remote".into(), git(&dir, &["remote", "get-url", "origin"]).as_str().into());
+        // One address for one repository: a clone may have been made from it with or without `.git`.
+        m.insert("remote".into(), git(&dir, &["remote", "get-url", "origin"]).trim_end_matches(".git").into());
         m.insert("commit".into(), git(&dir, &["rev-parse", "HEAD"]).as_str().into());
         m.insert("version".into(), crate_version(&dir).as_str().into());
         repos.insert(name.clone(), Value::Map(m.into()));
