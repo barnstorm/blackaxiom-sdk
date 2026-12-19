@@ -762,7 +762,8 @@
         "confidence_from",
         "recipients",
         "expires_after",
-        "evidence_fields"
+        "evidence_fields",
+        "repeat"
       ],
       "read_by": "actors: sensor rules (ANIMUS perception rules)",
       "section": "perception"

@@ -1,11 +1,11 @@
 {
-  "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-17"},
-  "status": "Development snapshot of each repository's main branch. Not an approved release.",
+  "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-19"},
+  "status": "Release candidate at the commits listed here. Not an approved release.",
   "verified": [
-    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-17: NEXUS 172, EDICT 254, ANIMUS 309, OMEN 280, ORACLE 73, the host 72 (125 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
-    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them.",
-    "The release budgets of EDICT, OMEN and the host are met, and a session of 100 actors in places of ten has a usual tick of 12 ms and 95 in 100 under 33 ms (guides/host-integration.md, \"How fast it is\")."
+    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
+    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
+    "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take 0.2 ms for a tick in which nothing happens and 2.2 ms for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
+    "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ],
   "open": [
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",

@@ -82,7 +82,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "7a3c18f05e9b6f4a38ac581da9dcaa3297a15348",
+      "commit": "3f5768f7c8bd23c493122cddcaec97258d82914e",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -90,7 +90,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "88762380bc07eb3798838e5a27b67f35682acce6",
+      "commit": "38d2207489fafaffef361ad8319a0d40f017bb7d",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -106,7 +106,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "91f062b6dcfdf0a7362d36cb859bbb5811103e1a",
+      "commit": "cee1e8ca61267e3615a3711745d43cdb17112718",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host.git",
@@ -114,7 +114,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "1eb3534f2bacc0aaf972a06bb9e3d0db086b0ccc",
+      "commit": "fdc0242794046ccc4137f9296f6eca0d442ee1bb",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -122,7 +122,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "078809b7750ebdb81e848d1acfaa977521a5efdb",
+      "commit": "a12a78b9b830a846e1d5f8a5d7401f19d7f24e0e",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -138,7 +138,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "d267bbe13717bccfd5908042d609c12c3fe0896a",
+      "commit": "fd9d016a89f1f45ac6a642523c7737cdd1501768",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -146,15 +146,15 @@
     }
   },
   "sdk": {
-    "date": "2026-12-17",
+    "date": "2026-12-19",
     "name": "blackaxiom-sdk",
     "version": "0.1.0"
   },
-  "status": "Development snapshot of each repository's main branch. Not an approved release.",
+  "status": "Release candidate at the commits listed here. Not an approved release.",
   "verified": [
-    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world.",
-    "The repositories' own test suites pass at these commits, from clean copies, 2026-12-17: NEXUS 172, EDICT 254, ANIMUS 309, OMEN 280, ORACLE 73, the host 72 (125 with its `oracle` feature), SCRIBE 143, and the settlement composition 27.",
-    "In Godot 4.7.2 the villagers of domain-packs/artificial-life live three days exactly as `scribe run` has them.",
-    "The release budgets of EDICT, OMEN and the host are met, and a session of 100 actors in places of ten has a usual tick of 12 ms and 95 in 100 under 33 ms (guides/host-integration.md, \"How fast it is\")."
+    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
+    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
+    "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take 0.2 ms for a tick in which nothing happens and 2.2 ms for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
+    "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ]
 }

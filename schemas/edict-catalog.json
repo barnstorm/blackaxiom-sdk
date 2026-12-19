@@ -777,6 +777,10 @@
         {
           "kind": "value",
           "name": "previous"
+        },
+        {
+          "kind": "change_list",
+          "name": "changes"
         }
       ],
       "summary": "An attribute changed",

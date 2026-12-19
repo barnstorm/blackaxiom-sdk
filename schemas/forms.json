@@ -1427,6 +1427,23 @@
           "key": "evidence_fields",
           "label": "Kept as evidence",
           "type": "list"
+        },
+        {
+          "def": "remember",
+          "help": "Ignore suits a fact the world tells over and over (where a thing is, what it offers): nothing is remembered, and the actor is not disturbed.",
+          "key": "repeat",
+          "label": "When it tells an actor what the actor already believes",
+          "options": [
+            [
+              "remember",
+              "remember it: the belief's tick and evidence follow"
+            ],
+            [
+              "ignore",
+              "ignore it: nothing happens"
+            ]
+          ],
+          "type": "select"
         }
       ],
       "kind": "perception_rule",

@@ -5,6 +5,8 @@
 - [warehouse](warehouse/README.md): one requirement followed all the way to a running host. Start here.
 - [market](market/README.md): "we need a quest system and NPC AI for this", and why neither was needed. Witnesses, hearsay,
   the best of several targets, a week's deadline.
+- [ferry](ferry/README.md): one favour that one person remembers with gratitude and another with a grudge, years later,
+  between people nobody named. Debts, sabotage, an heir, and a story that waits.
 
 - [Shelter and Draft](decisions/README.md) run directly in Rust. Compare distant and local navigation,
   [hear and see a fault](decisions/README.md#senses), play a complete board game and

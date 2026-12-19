@@ -110,6 +110,7 @@
       "id": "entity"
     },
     "entity.attribute_set": {
+      "changes": "change_list",
       "entity": "entity",
       "key": "string",
       "previous": "value",

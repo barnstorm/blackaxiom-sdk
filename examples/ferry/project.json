@@ -1,0 +1,276 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "ferry:crossing", "version": "0.1.0", "label": "A ferry landing, where a favour is remembered and so is its cost", "world_id": "ferry", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+
+  "time_types": [{"id": "ferry:day", "label": "One day: one tick. A year is 365.", "ticks": 1}],
+  "relationship_kinds": [{"id": "regard", "label": "What one person thinks of another", "from": "individual", "to": "individual"}],
+  "attributes": [
+    {"id": "berths", "label": "Berths still open on this person's ferry", "type": "int", "of": "individual"},
+    {"id": "owes", "label": "Who this person's ferry owes a crossing; empty for nobody", "type": "string", "of": "individual"},
+    {"id": "losses", "label": "Cargoes this person has lost to sabotage", "type": "int", "of": "individual"}
+  ],
+  "predicates": [
+    {"id": "regard", "label": "How well the actor thinks of this person, from -100 to 100", "type": "int", "subject": "individual"},
+    {"id": "waiting", "label": "Is waiting for a berth on the actor's ferry", "type": "bool", "subject": "individual"},
+    {"id": "owed", "label": "Is owed a crossing by the actor's ferry", "type": "bool", "subject": "individual"},
+    {"id": "wronged_me", "label": "Cost the actor a cargo, and it was never put right", "type": "bool", "subject": "individual"},
+    {"id": "berth_open", "label": "Has a berth to give", "type": "bool"},
+    {"id": "debt_honoured", "label": "Owes nobody who is waiting", "type": "bool"},
+    {"id": "even", "label": "Has let no wrong go unanswered", "type": "bool"}
+  ],
+  "event_types": [
+    {"id": "ferry:take_licence", "label": "Someone was licensed to run a ferry", "fields": [{"name": "skipper", "kind": "entity"}]},
+    {"id": "ferry:open_berth", "label": "A berth opened", "fields": [{"name": "skipper", "kind": "entity"}]},
+    {"id": "ferry:stand_aside", "label": "Someone gave up a berth so another's cargo could cross, and a third person's was left behind", "fields": [
+      {"name": "giver", "kind": "entity"}, {"name": "receiver", "kind": "entity"}, {"name": "loser", "kind": "entity"}]},
+    {"id": "ferry:ask_passage", "label": "Someone asked for a berth", "fields": [
+      {"name": "carrier", "kind": "entity"}, {"name": "skipper", "kind": "entity"}, {"name": "regard", "kind": "integer"}]},
+    {"id": "ferry:grant_passage", "label": "A skipper gave someone the berth", "fields": [
+      {"name": "carrier", "kind": "entity"}, {"name": "skipper", "kind": "entity"}]},
+    {"id": "ferry:sabotage", "label": "Someone spoiled another's cargo", "fields": [{"name": "by", "kind": "entity"}, {"name": "target", "kind": "entity"}]},
+    {"id": "ferry:put_right", "label": "Someone learned that another was not to blame", "fields": [{"name": "who", "kind": "entity"}, {"name": "about", "kind": "entity"}]},
+    {"id": "ferry:succeed", "label": "A skipper's ferry passed to an heir, with what it owes", "fields": [
+      {"name": "skipper", "kind": "entity"}, {"name": "heir", "kind": "entity"}, {"name": "owed_to", "kind": "entity"}]}
+  ],
+
+  "host_actions": [{"id": "ferry:show_friendship", "label": "Two people are friends for life: show it"}],
+
+  "society": [
+    {"id": "setup:regard", "label": "Regard, from -100 to 100. Time alone does not change it.", "command": "core:define_dimension", "params": {"name": "regard", "min": -100, "max": 100, "initial": 0, "decay": 0}}
+  ],
+
+  "world_actions": [
+    {"id": "ferry:take_licence", "label": "License someone to run a ferry", "command": "core:emit", "inputs": ["skipper"],
+     "precondition": {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "berths"}}, -1]}, -1]},
+     "effects": [
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "berths", "value": 0}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "owes", "value": ""}}]},
+    {"id": "ferry:open_berth", "label": "Open one berth", "command": "core:emit", "inputs": ["skipper"],
+     "precondition": {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "berths"}}, -1]}, 0]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "berths", "value": 1}}]},
+    {"id": "ferry:stand_aside", "label": "Give up a berth for someone, at another's cost", "command": "core:emit", "inputs": ["giver", "receiver", "loser"],
+     "precondition": {"op": "and", "args": [
+       {"op": "ne", "args": [{"event_field": "giver"}, {"event_field": "receiver"}]},
+       {"op": "ne", "args": [{"event_field": "giver"}, {"event_field": "loser"}]},
+       {"op": "ne", "args": [{"event_field": "receiver"}, {"event_field": "loser"}]}]},
+     "effects": [
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "receiver"}, "key": "owes", "value": {"event_field": "giver"}}},
+       {"type": "core:set_dimension", "args": {"from": {"event_field": "receiver"}, "to": {"event_field": "giver"}, "dimension": "regard",
+         "value": {"op": "min", "args": [100, {"op": "add", "args": [{"dimension": {"from": {"event_field": "receiver"}, "to": {"event_field": "giver"}, "name": "regard"}}, 60]}]}}},
+       {"type": "core:set_dimension", "args": {"from": {"event_field": "loser"}, "to": {"event_field": "giver"}, "dimension": "regard",
+         "value": {"op": "max", "args": [-100, {"op": "sub", "args": [{"dimension": {"from": {"event_field": "loser"}, "to": {"event_field": "giver"}, "name": "regard"}}, 60]}]}}}]},
+    {"id": "ferry:ask_passage", "label": "Ask a skipper for a berth", "command": "core:emit", "inputs": ["carrier", "skipper"],
+     "precondition": {"op": "ne", "args": [{"event_field": "carrier"}, {"event_field": "skipper"}]},
+     "parameters": {"event_type": "ferry:ask_passage", "payload": {"map": {
+       "carrier": {"event_field": "carrier"}, "skipper": {"event_field": "skipper"},
+       "regard": {"dimension": {"from": {"event_field": "skipper"}, "to": {"event_field": "carrier"}, "name": "regard"}}}}}},
+    {"id": "ferry:grant_passage", "label": "Give someone the open berth", "command": "core:emit", "inputs": ["carrier", "skipper"],
+     "precondition": {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "berths"}}, 0]}, 0]},
+     "effects": [
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "berths",
+         "value": {"op": "sub", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "berths"}}, 1]}}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "owes",
+         "value": {"op": "if", "args": [{"op": "eq", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "owes"}}, {"event_field": "carrier"}]}, "", {"attr": {"entity": {"event_field": "skipper"}, "key": "owes"}}]}}}]},
+    {"id": "ferry:sabotage", "label": "Spoil someone's cargo", "command": "core:emit", "inputs": ["by", "target"],
+     "precondition": {"op": "ne", "args": [{"event_field": "by"}, {"event_field": "target"}]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "target"}, "key": "losses",
+       "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "target"}, "key": "losses"}}, 0]}, 1]}}}]},
+    {"id": "ferry:put_right", "label": "Tell someone that another was not to blame", "command": "core:emit", "inputs": ["who", "about"],
+     "precondition": {"op": "lt", "args": [{"dimension": {"from": {"event_field": "who"}, "to": {"event_field": "about"}, "name": "regard"}}, 0]},
+     "effects": [{"type": "core:set_dimension", "args": {"from": {"event_field": "who"}, "to": {"event_field": "about"}, "dimension": "regard", "value": 0}}]},
+    {"id": "ferry:succeed", "label": "Pass a ferry to an heir: what the ferry owes goes with it, what its skipper felt does not", "command": "core:emit", "inputs": ["skipper", "heir"],
+     "precondition": {"op": "and", "args": [
+       {"op": "ne", "args": [{"event_field": "skipper"}, {"event_field": "heir"}]},
+       {"op": "ge", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "skipper"}, "key": "berths"}}, -1]}, 0]},
+       {"op": "eq", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "heir"}, "key": "berths"}}, -1]}, -1]}]},
+     "parameters": {"event_type": "ferry:succeed", "payload": {"map": {
+       "skipper": {"event_field": "skipper"}, "heir": {"event_field": "heir"}, "owed_to": {"attr": {"entity": {"event_field": "skipper"}, "key": "owes"}}}}},
+     "effects": [
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "heir"}, "key": "berths", "value": 0}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "heir"}, "key": "owes", "value": {"attr": {"entity": {"event_field": "skipper"}, "key": "owes"}}}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "berths", "value": -1}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "skipper"}, "key": "owes", "value": ""}}]}
+  ],
+
+  "perception": [
+    {"id": "perception:felt", "label": "Knowing what you have come to think of someone", "event_type": "relationship.dimension_changed", "subject": {"payload": "to"}, "predicate": {"payload": "dimension"}, "value": {"payload": "value"}, "recipients": {"payload": "agents.from"}},
+    {"id": "perception:asked", "label": "Knowing who waits for a berth, for a week", "event_type": "ferry:ask_passage", "subject": {"payload": "carrier"}, "predicate": {"value": "waiting"}, "value": {"value": true}, "recipients": {"payload": "agents.skipper"}, "expires_after": 7},
+    {"id": "perception:sized_up", "label": "Looking at who asks, stranger or not", "event_type": "ferry:ask_passage", "subject": {"payload": "carrier"}, "predicate": {"value": "regard"}, "value": {"payload": "regard"}, "recipients": {"payload": "agents.skipper"}},
+    {"id": "perception:berth", "label": "Knowing a berth is yours to give", "event_type": "ferry:open_berth", "subject": {"value": "agent"}, "predicate": {"value": "berth_open"}, "value": {"value": true}, "recipients": {"payload": "agents.skipper"}},
+    {"id": "perception:given", "label": "Knowing you have given it", "event_type": "ferry:grant_passage", "subject": {"value": "agent"}, "predicate": {"value": "berth_open"}, "value": {"value": false}, "recipients": {"payload": "agents.skipper"}},
+    {"id": "perception:helped", "label": "Knowing who you owe", "event_type": "ferry:stand_aside", "subject": {"payload": "giver"}, "predicate": {"value": "owed"}, "value": {"value": true}, "recipients": {"payload": "agents.receiver"}},
+    {"id": "perception:repaid", "label": "Knowing you have repaid them", "event_type": "ferry:grant_passage", "subject": {"payload": "carrier"}, "predicate": {"value": "owed"}, "value": {"value": false}, "recipients": {"payload": "agents.skipper"}},
+    {"id": "perception:inherited", "label": "Learning what the ferry you inherit owes", "event_type": "ferry:succeed", "subject": {"payload": "owed_to"}, "predicate": {"value": "owed"}, "value": {"value": true}, "recipients": {"payload": "agents.heir"}},
+    {"id": "perception:wronged", "label": "Knowing who your loss was owed to", "event_type": "ferry:stand_aside", "subject": {"payload": "giver"}, "predicate": {"value": "wronged_me"}, "value": {"value": true}, "recipients": {"payload": "agents.loser"}},
+    {"id": "perception:not_to_blame", "label": "Learning they were not to blame", "event_type": "ferry:put_right", "subject": {"payload": "about"}, "predicate": {"value": "wronged_me"}, "value": {"value": false}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:got_even", "label": "Knowing you have answered it", "event_type": "ferry:sabotage", "subject": {"payload": "target"}, "predicate": {"value": "wronged_me"}, "value": {"value": false}, "recipients": {"payload": "agents.by"}}
+  ],
+  "goals": [
+    {"id": "goal:get_even", "label": "Answer a wrong, when the one who did it comes by", "wants": {"agent.even": true}, "priority_class": 30, "urgency": 100},
+    {"id": "goal:honour_debt", "label": "Carry whoever the ferry owes", "wants": {"agent.debt_honoured": true}, "priority_class": 20, "urgency": 100},
+    {"id": "goal:fill_berth", "label": "Fill the berth", "wants": {"agent.berth_open": false}, "priority_class": 10, "urgency": 100}
+  ],
+  "actions": [
+    {"id": "action:grant_passage", "label": "Give the berth to whoever you think best of", "retry_after": 1,
+     "requires": {"agent.berth_open": true, "{carrier}.waiting": true}, "produces": {"agent.berth_open": false},
+     "targets": [{"name": "carrier", "believed": "waiting", "equals": true, "rank_by": "regard"}],
+     "performs": {"command": "ferry:grant_passage", "params": {"carrier": "{carrier}", "skipper": "$actor"}}},
+    {"id": "action:honour_debt", "label": "Give the berth to someone the ferry owes", "retry_after": 1,
+     "requires": {"agent.berth_open": true, "{carrier}.owed": true}, "produces": {"agent.debt_honoured": true},
+     "targets": [{"name": "carrier", "believed": "owed", "equals": true, "also": {"waiting": true}}],
+     "performs": {"command": "ferry:grant_passage", "params": {"carrier": "{carrier}", "skipper": "$actor"}}},
+    {"id": "action:sabotage", "label": "Spoil the cargo of someone who wronged you", "retry_after": 1,
+     "requires": {"{rival}.wronged_me": true}, "produces": {"agent.even": true},
+     "targets": [{"name": "rival", "believed": "wronged_me", "equals": true, "also": {"waiting": true}}],
+     "performs": {"command": "ferry:sabotage", "params": {"by": "$actor", "target": "{rival}"}}}
+  ],
+  "archetypes": [
+    {"id": "archetype:skipper", "label": "Skipper", "goals": ["goal:get_even", "goal:honour_debt", "goal:fill_berth"], "actions": ["action:sabotage", "action:honour_debt", "action:grant_passage"]}
+  ],
+  "promotions": [
+    {"id": "promotion:licensed", "label": "Whoever is licensed decides for themselves from then on", "event_type": "ferry:take_licence", "individual": "skipper", "archetype": "archetype:skipper", "agent_prefix": "agent"},
+    {"id": "promotion:heir", "label": "and so does whoever inherits", "event_type": "ferry:succeed", "individual": "heir", "archetype": "archetype:skipper", "agent_prefix": "agent"}
+  ],
+
+  "graphs": [
+    {
+      "id": "ferry:old_debt", "label": "A favour, and the bond it can become", "version": 1, "arcs": ["main"],
+      "activation_triggers": [{"id": "ferry:on_favour", "label": "The first favour between two people opens their one story", "event_type": "ferry:stand_aside", "context_map": {"holder": "receiver", "helper": "giver"}, "dedup_key": ["holder", "helper"], "max_instances": 1}],
+      "roles": [
+        {"id": "ferry:holder", "label": "Who was helped", "mode": "context", "context_key": "holder", "replacement_allowed": false, "entity_type": "individual"},
+        {"id": "ferry:helper", "label": "Who stood aside", "mode": "context", "context_key": "helper", "replacement_allowed": false, "entity_type": "individual"}
+      ],
+      "completion_condition": {"op": "outcome_is", "node": "ferry:fast_friends", "outcome": "shown"},
+      "nodes": [
+        {"id": "ferry:fast_friends", "label": "A second favour, however much later: they are friends for life", "arc_id": "main", "kind": "host_task", "priority": 50,
+         "roles": ["ferry:holder", "ferry:helper"],
+         "eligibility": {"op": "relationship_at_least", "source": "ferry:holder", "target": "ferry:helper", "dimension": "regard", "value": 100},
+         "start_effects": [{"type": "request_host_task", "task": "ferry:show_friendship", "parameters": {}}],
+         "outcomes": [{"id": "shown", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []}]}
+      ],
+      "edges": [], "obligations": []
+    }
+  ],
+  "scenarios": [
+    {"id": "scenario:refusals", "label": "What the world refuses, whoever asks", "until": 9,
+     "steps": [
+       {"id": "step:0", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p1", "display_name": "p1"}},
+       {"id": "step:1", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p2", "display_name": "p2"}},
+       {"id": "step:2", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p3", "display_name": "p3"}},
+       {"id": "step:3", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p4", "display_name": "p4"}},
+       {"id": "step:4", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p5", "display_name": "p5"}},
+       {"id": "step:5", "tick": 2, "command": "core:create_individual", "params": {"id": "individual:p6", "display_name": "p6"}},
+       {"id": "step:6", "tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}},
+       {"id": "step:7", "tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p2"}},
+       {"id": "step:8", "label": "A berth on a ferry nobody runs", "tick": 4, "command": "ferry:open_berth", "params": {"skipper": "individual:p3"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:9", "label": "A second licence", "tick": 4, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:10", "label": "A favour to oneself", "tick": 4, "command": "ferry:stand_aside", "params": {"giver": "individual:p3", "receiver": "individual:p3", "loser": "individual:p2"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:11", "label": "Giving a berth that is not open", "tick": 4, "command": "ferry:grant_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p1"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:12", "label": "Putting right what was never wrong", "tick": 4, "command": "ferry:put_right", "params": {"who": "individual:p2", "about": "individual:p3"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:13", "label": "Passing on a ferry one does not have", "tick": 4, "command": "ferry:succeed", "params": {"skipper": "individual:p3", "heir": "individual:p4"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+       {"id": "step:14", "tick": 5, "command": "ferry:open_berth", "params": {"skipper": "individual:p1"}},
+       {"id": "step:15", "label": "Giving the one that is", "tick": 6, "command": "ferry:grant_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p1"}, "expect": "completed"},
+       {"id": "step:16", "label": "Giving it twice", "tick": 7, "command": "ferry:grant_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p1"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
+  ],
+  "living_runs": [
+    {"id": "run:remembered", "label": "One deed helps one skipper and costs another. Two years on, each acts on it.", "until": 740, "graphs": [], "save_load_at": 400,
+     "steps": [
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p1", "display_name": "p1"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p2", "display_name": "p2"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p3", "display_name": "p3"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p4", "display_name": "p4"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p5", "display_name": "p5"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p6", "display_name": "p6"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p2"}},
+       {"tick": 4, "command": "ferry:stand_aside", "params": {"giver": "individual:p3", "receiver": "individual:p1", "loser": "individual:p2"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p2"}}],
+     "expect": [
+       {"id": "thinks_well", "label": "The one who was helped thinks well of them", "kind": "belief", "actor": "agent:p1", "fact": "individual:p3.regard", "equals": 60},
+       {"id": "thinks_ill", "label": "the one who lost by it thinks ill of the same person", "kind": "belief", "actor": "agent:p2", "fact": "individual:p3.regard", "equals": -60},
+       {"id": "repaid", "label": "The first carries them, because the ferry owes them", "kind": "intent_count", "action": "action:honour_debt", "actor": "agent:p1", "status": "committed", "min": 1, "max": 1},
+       {"id": "sabotage", "label": "The second spoils their cargo", "kind": "intent_count", "action": "action:sabotage", "actor": "agent:p2", "status": "committed", "min": 1, "max": 1},
+       {"id": "loss", "label": "which the world records as a loss", "kind": "attribute", "entity": "individual:p3", "key": "losses", "equals": 1},
+       {"id": "other_berth", "label": "and gives the berth to somebody else", "kind": "intent_count", "action": "action:grant_passage", "actor": "agent:p2", "status": "committed", "min": 1, "max": 1},
+       {"id": "not_them", "label": "not to them", "kind": "belief", "actor": "agent:p2", "fact": "individual:p3.owed", "absent": true},
+       {"id": "clear", "label": "The first ferry owes nobody now", "kind": "attribute", "entity": "individual:p1", "key": "owes", "equals": ""},
+       {"id": "one_story", "label": "The story of the favour is still open: it can become a friendship", "kind": "development", "graph": "ferry:old_debt", "status": "running", "min": 1, "max": 1}]},
+    {"id": "run:no_deed", "label": "The same two years without the deed: nobody is favoured and nobody is harmed", "until": 740, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p1", "display_name": "p1"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p2", "display_name": "p2"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p3", "display_name": "p3"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p4", "display_name": "p4"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p5", "display_name": "p5"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p6", "display_name": "p6"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p2"}}],
+     "expect": [
+       {"id": "no_sabotage", "label": "Nobody spoils anything", "kind": "intent_count", "action": "action:sabotage", "max": 0},
+       {"id": "no_debt", "label": "and nobody repays anything", "kind": "intent_count", "action": "action:honour_debt", "max": 0},
+       {"id": "p1_fills", "label": "Each fills the berth", "kind": "intent_count", "action": "action:grant_passage", "actor": "agent:p1", "status": "committed", "min": 1, "max": 1},
+       {"id": "p2_fills", "label": "with whoever asked", "kind": "intent_count", "action": "action:grant_passage", "actor": "agent:p2", "status": "committed", "min": 1, "max": 1},
+       {"id": "no_story", "label": "and there is no story", "kind": "development", "graph": "ferry:old_debt", "max": 0}]},
+    {"id": "run:put_right", "label": "The second skipper learns in time that they were not to blame", "until": 740, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p1", "display_name": "p1"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p2", "display_name": "p2"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p3", "display_name": "p3"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p4", "display_name": "p4"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p5", "display_name": "p5"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p6", "display_name": "p6"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p2"}},
+       {"tick": 4, "command": "ferry:stand_aside", "params": {"giver": "individual:p3", "receiver": "individual:p1", "loser": "individual:p2"}},
+       {"tick": 301, "command": "ferry:put_right", "params": {"who": "individual:p2", "about": "individual:p3"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p1"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p2"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p2"}}],
+     "expect": [
+       {"id": "forgiven", "label": "Nobody spoils anything", "kind": "intent_count", "action": "action:sabotage", "max": 0},
+       {"id": "no_grudge", "label": "because there is nothing left to answer", "kind": "belief", "actor": "agent:p2", "fact": "individual:p3.wronged_me", "equals": false},
+       {"id": "still_repaid", "label": "The first still repays", "kind": "intent_count", "action": "action:honour_debt", "actor": "agent:p1", "status": "committed", "min": 1, "max": 1}]},
+    {"id": "run:inherited", "label": "The skipper who was helped hands the ferry on. The heir never met the one it owes.", "until": 740, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p1", "display_name": "p1"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p2", "display_name": "p2"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p3", "display_name": "p3"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p4", "display_name": "p4"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p5", "display_name": "p5"}},
+       {"tick": 2, "command": "core:create_individual", "params": {"id": "individual:p6", "display_name": "p6"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p1"}},
+       {"tick": 3, "command": "ferry:take_licence", "params": {"skipper": "individual:p2"}},
+       {"tick": 4, "command": "ferry:stand_aside", "params": {"giver": "individual:p3", "receiver": "individual:p1", "loser": "individual:p2"}},
+       {"tick": 501, "command": "ferry:succeed", "params": {"skipper": "individual:p1", "heir": "individual:p6"}},
+       {"tick": 734, "command": "ferry:open_berth", "params": {"skipper": "individual:p6"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p5", "skipper": "individual:p6"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p4", "skipper": "individual:p6"}},
+       {"tick": 734, "command": "ferry:ask_passage", "params": {"carrier": "individual:p3", "skipper": "individual:p6"}}],
+     "expect": [
+       {"id": "heir_repays", "label": "The heir honours what the ferry owes", "kind": "intent_count", "action": "action:honour_debt", "actor": "agent:p6", "status": "committed", "min": 1, "max": 1},
+       {"id": "no_warmth", "label": "with none of the old skipper's regard", "kind": "belief", "actor": "agent:p6", "fact": "individual:p3.regard", "equals": 0},
+       {"id": "heir_clear", "label": "and then it is settled", "kind": "attribute", "entity": "individual:p6", "key": "owes", "equals": ""}]}
+  ]
+}
