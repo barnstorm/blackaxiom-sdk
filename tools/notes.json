@@ -1,14 +1,14 @@
 {
   "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-19"},
-  "status": "A local candidate after version 0.1.0. The SCRIBE commit listed here is not published yet, so it cannot be cloned; every other commit is the one tagged v0.1.0. The public repositories are under the MIT licence.",
+  "status": "Local candidate after v0.1.0. The ANIMUS and SCRIBE pins require local branches until publication. The public repositories use the MIT licence.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates with no unexplained finding, runs and exports; four broken copies of the ferry are refused at the field that is wrong; the logistics export runs in a host that has no SCRIBE, OMEN or ORACLE; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
-    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 153, and the settlement composition 27. Only SCRIBE changed after version 0.1.0, and only its suite was run again.",
-    "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
+    "The review passed 156 SCRIBE tests. The learning-rules checkouts passed 354 ANIMUS tests and 78 default-feature host tests. The host suite passed on retry after shared temporary directory failures.",
+    "The dormant_relationships test times the narrative epoch after the world step. With complete coverage over 10,000 pinned pairs it evaluates zero nodes at rest and at most two for one change. This measures only a part of a tick.",
     "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ],
   "open": [
-    "Before this manifest can be installed from outside, the SCRIBE commit it names has to be published. Until then use the tag v0.1.0 of every repository, this one included.",
+    "Publish the listed ANIMUS and SCRIBE commits before offering this candidate for external installation. For the published version use v0.1.0 throughout, including the SDK.",
     "Version 0.1.0 is published: the owner released it on 2026-12-19, and each public repository has the tag v0.1.0. That is not the end of the BA-CAR-002 audit, which is a separate piece of work: its own manifest is still a candidate awaiting the owner's approval, and several of its review files still say NOT MET. A published version does not mean that those findings are closed.",
     "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",

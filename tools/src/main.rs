@@ -73,34 +73,84 @@ fn project(r: &mut Report, scribe: &Path, dir: &Path, label: &str, allowed: &[St
     r.check(ok, &format!("{label} exports"), &out);
 }
 
+fn fixture_row<'a>(doc: &'a mut Value, key: &str, id: &str) -> &'a mut Value {
+    let Value::Map(m) = doc else { panic!("expected object") };
+    let Some(Value::List(rows)) = m.get_mut(key) else { panic!("missing {key}") };
+    rows.iter_mut().find(|row| text(row, "id") == id).unwrap_or_else(|| panic!("missing {key}/{id}"))
+}
+
 /// The checks above mean something only if they fail on content that is wrong. Each copy of the ferry here has one mistake
 /// in it, goes through the same `project` check, and must fail it at the field that is wrong, export nothing, and leave
 /// the export made before the mistake as it was.
 fn broken(r: &mut Report, scribe: &Path, ferry: &Path, work: &Path) {
-    const ACTION: &str = r#""command": "ferry:stand_aside", "params": {"giver": "#;
-    let good = std::fs::read_to_string(ferry.join("project.json")).unwrap_or_default();
+    let good = read(&ferry.join("project.json"));
+    // A check of the process status alone would miss an unexpected warning.
+    // Keep the required skipper. The extra field cannot prevent the crossing.
+    let mut noisy = good.clone();
+    let scenario = fixture_row(&mut noisy, "scenarios", "scenario:refusals");
+    let Value::Map(step) = fixture_row(scenario, "steps", "step:6") else { unreachable!() };
+    let Some(Value::Map(params)) = step.get_mut("params") else { unreachable!() };
+    params.insert("boat".into(), "unused".into());
+    let dir = work.join("unexpected-warning");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("project.json"), pretty(&noisy)).unwrap();
+    let mut probe = Report { failed: 0, quiet: Some(Vec::new()) };
+    project(&mut probe, scribe, &dir, "it", &[]);
+    let said = probe.quiet.unwrap();
+    let warning = "it validates\nwarning [editor] scenarios/scenario:refusals/steps/step:6/params/boat: ";
+    r.check(matches!(&said[..], [only] if only.starts_with(warning) && only.contains("[UNKNOWN_REFERENCE]")),
+        "the checker flags an unexpected warning even when the ferry runs and exports", &said.join("\n"));
+
     let cases = [
-        ("a misspelt command", ACTION, ACTION.replace("stand_aside", "stand_asied"), "/command: "),
-        ("a misspelt parameter", ACTION, ACTION.replace("giver", "givr"), "/params/givr: "),
-        ("a parameter of the wrong kind", ACTION, ACTION.replace(r#""giver": "#, r#""giver": 7, "was": "#), "/params/giver: "),
-        ("an effect the world does not have", "core:set_dimension", "core:set_dimensoin".to_string(), "world_actions/ferry:stand_aside: "),
+        ("a misspelt command", "command", Value::from("ferry:stand_asied"), "command"),
+        ("a misspelt parameter", "giver", Value::Null, "params/givr"),
+        ("a parameter of the wrong kind", "giver", Value::Int(7), "params/giver"),
+        ("an effect the world does not have", "type", Value::from("core:set_dimensoin"), "type"),
     ];
-    for (what, from, to, at) in cases {
+    for (what, field, value, path) in cases {
+        let mut bad = good.clone();
+        let at = if field == "type" {
+            let Value::Map(action) = fixture_row(&mut bad, "world_actions", "ferry:stand_aside") else { unreachable!() };
+            let Some(Value::List(effects)) = action.get_mut("effects") else { unreachable!() };
+            let Value::Map(effect) = effects.iter_mut().find(|e| text(e, "type") == "core:set_dimension").unwrap() else { unreachable!() };
+            effect.insert("type".into(), value);
+            "world_actions/ferry:stand_aside: ".to_string()
+        } else {
+            let scenario = fixture_row(&mut bad, "scenarios", "scenario:refusals");
+            let Value::Map(step) = fixture_row(scenario, "steps", "step:10") else { unreachable!() };
+            if field == "command" {
+                step.insert("command".into(), value);
+            } else {
+                let Some(Value::Map(params)) = step.get_mut("params") else { unreachable!() };
+                let giver = params.remove("giver").unwrap();
+                if value == Value::Null {
+                    params.insert("givr".into(), giver);
+                } else {
+                    params.insert("giver".into(), value);
+                }
+            }
+            format!("scenarios/scenario:refusals/steps/step:10/{path}: ")
+        };
         let dir = work.join(what.replace(' ', "-"));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("project.json");
         let d = dir.to_string_lossy().to_string();
-        std::fs::write(&file, &good).unwrap();
+        std::fs::write(&file, pretty(&good)).unwrap();
         let (exported, _) = run(scribe, &["export", &d], &dir);
         let pack = || std::fs::read(dir.join("dist/ferry.edictpack.json")).unwrap_or_default();
         let before = pack();
-        std::fs::write(&file, good.replacen(from, &to, 1)).unwrap();
+        let source = pretty(&bad);
+        std::fs::write(&file, &source).unwrap();
 
         let mut probe = Report { failed: 0, quiet: Some(Vec::new()) };
         project(&mut probe, scribe, &dir, "it", &[]);
         let said = probe.quiet.unwrap_or_default();
         let found = |what: &str, why: &str| said.iter().any(|s| s.starts_with(what) && s.contains(why));
-        let ok = good.contains(from) && exported && !before.is_empty() && found("it validates", at) && found("it exports", "must be fixed before export") && pack() == before;
+        let ok = exported && !before.is_empty()
+            && found("it validates", &at)
+            && found("it exports", "must be fixed before export")
+            && std::fs::read_to_string(&file).unwrap() == source
+            && pack() == before;
         r.check(ok, &format!("examples/ferry with {what} is refused at {}", at.trim_matches([':', ' ', '/'])), &said.join("\n"));
     }
 }
@@ -117,12 +167,12 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     docs::check(&mut r, sdk, workspace);
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/decisions"));
-    r.check(ok, "examples/decisions runs ANIMUS over a world the game owns", &out);
+    r.check(ok && out.contains("Blue proposes jade") && out.contains("Blue proposes amber"), "examples/decisions runs ANIMUS over a world the game owns", &out);
 
     let (built, out) = run(Path::new("cargo"), &["build", "--quiet", "--bin", "scribe"], &workspace.join("blackaxiom-scribe"));
     let scribe = workspace.join("blackaxiom-scribe/target/debug").join(format!("scribe{}", std::env::consts::EXE_SUFFIX));
     r.check(built && scribe.exists(), "scribe builds", &out);
-    if !scribe.exists() {
+    if !built || !scribe.exists() {
         return r.failed;
     }
     for dir in ["templates", "examples", "examples/senses", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
@@ -184,10 +234,18 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
         Err(_) => println!("skip templates/host-godot (set GODOT to check it)"),
         Ok(godot) => {
             let dir = sdk.join("templates/host-godot");
-            // The first import of a project ends in a crash after it is saved (blackaxiom-godot README, known issue).
-            let _ = run(Path::new(&godot), &["--headless", "--path", ".", "--import"], &dir);
-            let (_, out) = run(Path::new(&godot), &["--headless", "--path", ".", "-s", "res://check.gd", "--", &e], &dir);
-            r.check(out.lines().any(|l| l.trim() == "PASS"), "templates/host-godot runs the warehouse, with EDICT and with world.gd", &out);
+            // Godot 4.7.2 can crash on shutdown after the first import (binding README).
+            let cache = dir.join(".godot");
+            let fresh = !cache.exists();
+            let import = || run(Path::new(&godot), &["--headless", "--path", ".", "--import"], &dir);
+            let (mut imported, mut log) = import();
+            if !imported && fresh && cache.is_dir() {
+                eprintln!("First Godot import failed after creating the cache. Retrying once.\n{log}");
+                (imported, log) = import();
+            }
+            r.check(imported, "templates/host-godot imports", &log);
+            let (ok, out) = run(Path::new(&godot), &["--headless", "--path", ".", "-s", "res://check.gd", "--", &e], &dir);
+            r.check(ok && out.lines().any(|l| l.trim() == "PASS"), "templates/host-godot runs the warehouse, with EDICT and with world.gd", &out);
         }
     }
     r.failed
