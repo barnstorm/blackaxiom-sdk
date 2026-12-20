@@ -8,7 +8,7 @@ The content names no winner. [project.json](project.json) declares a hub, two de
 window the hub opens before anything ships. Which depot is served comes out of a ranking the dispatcher
 holds; the living runs pick the winner by changing one priority while the world runs.
 
-The domain sketch [domain-packs/logistics/design.json](../domain-packs/logistics/design.json) only flips a
+The domain sketch [domain-packs/logistics/design.json](../../domain-packs/logistics/design.json) only flips a
 shortage flag: its `replenish` sets `short` to false and moves nothing. This example is the one that moves
 stock: `logistics:replenish` transfers the parcel from the hub's account to the depot's, and EDICT refuses
 the transfer when the hub holds none.
