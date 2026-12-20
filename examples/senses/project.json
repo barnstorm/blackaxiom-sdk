@@ -64,7 +64,7 @@
      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "press"}, "key": "thumps",
        "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "thumps"}}, 0]}, 1]}}}]},
     {"id": "senses:stop", "label": "Stop the press", "command": "core:emit", "inputs": ["press", "who"], "parameter_types": {"press": "string", "who": "string"},
-     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "running"}}, true]},
+     "precondition": {"op": "and", "args": [{"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}, {"op": "eq", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "running"}}, true]}]},
      "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "press"}, "key": "running", "value": false}}]},
     {"id": "senses:inspect", "label": "Go and look at the press", "command": "core:emit", "inputs": ["press", "who"], "parameter_types": {"press": "string", "who": "string"},
      "precondition": {"op": "and", "args": [
@@ -138,9 +138,10 @@
 
   "scenarios": [
     {"id": "scenario:refusals", "label": "What the world refuses, whoever asks", "until": 6, "steps": [
-      {"id": "step:0", "tick": 2, "command": "senses:stop", "params": {"press": "press:seven", "who": "individual:o1"}},
-      {"id": "step:1", "label": "A thump from a press that is not running", "tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
-      {"id": "step:2", "label": "Stopping a press that is already stopped", "tick": 3, "command": "senses:stop", "params": {"press": "press:seven", "who": "individual:o2"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
+      {"id": "step:0", "label": "Stopping the press in somebody else's name", "tick": 2, "command": "senses:stop", "params": {"press": "press:seven", "who": "individual:o1"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:1", "tick": 3, "command": "core:set_attr", "params": {"entity": "press:seven", "key": "running", "value": false}},
+      {"id": "step:2", "label": "A thump from a press that is not running", "tick": 4, "command": "senses:thump", "params": {"press": "press:seven"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}
+    ]}
   ],
   "living_runs": [
     {"id": "run:damaged", "label": "The same thump, a damaged press: the workshop stops it, the corridor only goes to look", "until": 9,

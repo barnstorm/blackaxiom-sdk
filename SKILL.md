@@ -47,13 +47,13 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 
 - **A-Life and materialized actors.** A place can offer shelter. A nearby navigation sample can say which
   approach is reachable and protected. The game owns those samples and movement. Give the actor the relevant
-  observations and let its own priorities decide. Follow [the porter and courier](examples/decisions/README.md#shelter).
+  observations and let its own priorities decide. Follow [the porter and courier](examples/shelter/README.md).
 - **Board games.** A seat can be the actor. A tile offers points and can deny an opponent a win.
   Wake the CPU on its turn. The board enforces the same rules for every player. Follow
-  [two CPUs drafting tiles](examples/decisions/README.md#draft). The board needs no story or continuous clock.
+  [two CPUs drafting tiles](examples/draft/README.md). The board needs no story or continuous clock.
 - **Senses.** Start with the signal, the observer and what can block it. A sound can justify inspection
   while its source remains hidden. Test two worlds with the same sound and different hidden causes.
-  See [hearing and sight](examples/decisions/README.md#senses).
+  See [hearing and sight](examples/senses/README.md).
 - **People who remember each other.** One deed can be a debt to one person and a grievance to another. Let the world hold
   what is owed, let each actor hold what it feels, and pass on the first without the second. A story may notice a
   friendship; it does not choose for anybody. See [the ferry](examples/ferry/README.md).
@@ -61,7 +61,7 @@ Try changing one fact with the actor held fixed, then change the actor with the 
   different reasons. Change one priority: another depot goes without, and it does something else about it. See [logistics](examples/logistics/README.md).
 - **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
-  or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).
+  or offer a rematch if the game calls for one. See [adaptive play](examples/draft/README.md).
 
 ## 2. Three rules that decide arguments
 
@@ -98,8 +98,8 @@ a game's content into an engine.
 ## 5. Work in this order
 
 1. Decompose (section 1). Name the nouns, facts, actions and events once.
-2. For a game-owned world using ANIMUS directly, follow the [Rust examples](examples/decisions/README.md).
-   For a SCRIBE project, start from a [template](templates/README.md). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
+2. Declare it: start from a [template](templates/README.md). Only a game that keeps a world of its own links ANIMUS
+   directly ([example](examples/decisions/README.md)). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
    society, civilization, survival, narrative, artificial life. **They are examples, not the way to do it.** Most
    requirements can be built in several ways, with different parts or with none. Where the choice changes the result, put it
    to the person you work for, and do not give a sketch's choice as BlackAxiom's.

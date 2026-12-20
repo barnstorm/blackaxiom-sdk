@@ -73,7 +73,7 @@ Each row is one edit in a copy of the project. Predict the result before you run
 | Survey the depot at cover 40 (below the pier's 50) and run `run:surveyed` | The porter takes the pier: the ranking, not the name, picks the depot. `porter_at_depot` fails. |
 | Move `run:blocked`'s blocking survey from tick 2 to tick 3, after the decision | The porter still ends at the pier — but refused, not choosing: `never_refused` fails with one refusal. |
 | Shut the depot (`receiving` false) and run `run:surveyed` | The world refuses the porter's entry; it re-plans and takes the pier. `porter_at_depot` fails. |
-| Give the depot two bays and run `run:last_bay` | Both porters fit: `one_bay` observes 2 and nobody is refused. |
+| Give the depot two bays and run `run:last_bay` | Both porters fit: `one_bay` is observed false and `one_refused` 0. |
 | Delete the `shelter:last_bay` rule and run `run:last_bay` | The refused porter still finds the pier (a failed target is left out for a while), but nobody ever believes the depot is full: both belief expectations fail. |
 
 ## When you need less

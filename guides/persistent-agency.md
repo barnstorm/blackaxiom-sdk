@@ -8,7 +8,7 @@ Working content: [project-full](../templates/project-full/project.json) (one act
 [market](../examples/market/README.md) (witnesses, telling, choosing among several, going somewhere), and
 `blackaxiom-scribe/examples/alife` (offers of work, orders, forgetting, promotion).
 
-For an actor moving between distant simulation and local navigation, see [Shelter](../examples/decisions/README.md#shelter).
+For an actor moving between distant simulation and local navigation, see [Shelter](../examples/shelter/README.md).
 
 ## The chain
 

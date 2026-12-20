@@ -117,7 +117,7 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     docs::check(&mut r, sdk, workspace);
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/decisions"));
-    r.check(ok, "examples/decisions checks shelter, senses, drafting and adaptation", &out);
+    r.check(ok, "examples/decisions runs ANIMUS over a world the game owns", &out);
 
     let (built, out) = run(Path::new("cargo"), &["build", "--quiet", "--bin", "scribe"], &workspace.join("blackaxiom-scribe"));
     let scribe = workspace.join("blackaxiom-scribe/target/debug").join(format!("scribe{}", std::env::consts::EXE_SUFFIX));
@@ -125,7 +125,7 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     if !scribe.exists() {
         return r.failed;
     }
-    for dir in ["templates", "examples", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
+    for dir in ["templates", "examples", "examples/senses", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
         project(&mut r, &scribe, &dir, &name(&dir), &[]);
     }
 

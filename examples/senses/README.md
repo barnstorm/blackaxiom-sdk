@@ -30,7 +30,7 @@ anything.
 time: every room that `hears` the workshop gets a `senses:sound` event, witnessed at that room; every room that
 `sees` the workshop gets a `senses:sight` event, if the press is damaged, witnessed at that room. Each room's own
 `hears` and `sees` decide, so opening the wall is one attribute on one room, and a room that reaches nowhere
-hears nothing.
+hears nothing. Both rules read one press, `press:seven`. For several presses, give each its own counter in the rooms it reaches.
 
 A witnessed event reaches the individuals who are in its place, and nobody else. The sound reading expires after
 three ticks and the sight after eight: the operators go back to their work when the reading fades, and by the end

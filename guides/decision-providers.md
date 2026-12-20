@@ -11,7 +11,7 @@ happens.
 | the game, a player or a model to choose | a **chooser** in the host | a function |
 | a particular algorithm behind named actors | a **decision provider** and a decision profile | a provider, or ORACLE's |
 
-For a CPU seat that actually plays a game, see [Draft](../examples/decisions/README.md#draft).
+For a CPU seat that actually plays a game, see [the tile table](../examples/draft/README.md).
 
 ## A chooser
 
