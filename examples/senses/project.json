@@ -1,0 +1,198 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "senses:workshop", "version": "0.1.0", "label": "A thump in the workshop: what each operator may know", "world_id": "senses", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": false},
+  "perceive_setup": true,
+
+  "predicates": [
+    {"id": "hears", "label": "Sound from the workshop reaches this room", "type": "bool"},
+    {"id": "sees", "label": "The workshop can be seen from this room", "type": "bool"},
+    {"id": "sounded", "label": "Thumps this room has already sounded", "type": "int"},
+    {"id": "shown", "label": "Thumps this room has already shown", "type": "int"},
+    {"id": "running", "label": "The press is running", "type": "bool"},
+    {"id": "damaged", "label": "The press is damaged", "type": "bool"},
+    {"id": "thumps", "label": "Thumps the press has made", "type": "int"},
+    {"id": "thumping", "label": "Has been heard thumping", "type": "bool"},
+    {"id": "heard", "label": "Has heard the press thump", "type": "bool"},
+    {"id": "saw_damage", "label": "Has seen the press damaged", "type": "bool"},
+    {"id": "stopped", "label": "Has stopped a damaged press", "type": "bool"},
+    {"id": "inspected", "label": "Has gone to look at a heard press", "type": "bool"},
+    {"id": "working", "label": "Is getting on with the work", "type": "bool"}
+  ],
+  "entity_types": [
+    {"id": "senses:room", "label": "A room of the workshop building", "attributes": [
+      {"key": "hears", "type": "bool"}, {"key": "sees", "type": "bool"},
+      {"key": "sounded", "type": "int"}, {"key": "shown", "type": "int"},
+      {"key": "place", "type": "string"}]},
+    {"id": "senses:press", "label": "A machine press", "attributes": [
+      {"key": "running", "type": "bool"}, {"key": "damaged", "type": "bool"}, {"key": "thumps", "type": "int"}]}
+  ],
+  "entities": [
+    {"id": "room:workshop", "type": "senses:room", "attrs": {"hears": true, "sees": true, "sounded": 0, "shown": 0, "place": "place:workshop"}},
+    {"id": "room:corridor", "type": "senses:room", "attrs": {"hears": true, "sees": false, "sounded": 0, "shown": 0, "place": "place:corridor"}},
+    {"id": "room:yard", "type": "senses:room", "attrs": {"hears": false, "sees": false, "sounded": 0, "shown": 0, "place": "place:yard"}},
+    {"id": "press:seven", "type": "senses:press", "attrs": {"running": true, "damaged": false, "thumps": 0}}
+  ],
+  "society": [
+    {"id": "setup:workshop", "label": "The workshop, where the press stands", "command": "core:create_place", "params": {"id": "place:workshop", "name": "The workshop"}},
+    {"id": "setup:corridor", "label": "The corridor, on the other side of a wall", "command": "core:create_place", "params": {"id": "place:corridor", "name": "The corridor"}},
+    {"id": "setup:yard", "label": "The yard, far off", "command": "core:create_place", "params": {"id": "place:yard", "name": "The yard"}},
+    {"id": "setup:link_workshop_corridor", "label": "A doorway between workshop and corridor", "command": "core:link_places", "params": {"from": "place:workshop", "to": "place:corridor", "bidirectional": true}},
+    {"id": "setup:link_corridor_yard", "label": "A way from the corridor out to the yard", "command": "core:link_places", "params": {"from": "place:corridor", "to": "place:yard", "bidirectional": true}},
+    {"id": "setup:link_workshop_yard", "label": "A way from the workshop out to the yard", "command": "core:link_places", "params": {"from": "place:workshop", "to": "place:yard", "bidirectional": true}},
+    {"id": "setup:o1", "command": "core:create_individual", "params": {"id": "individual:o1", "display_name": "The operator in the workshop", "place": "place:workshop"}},
+    {"id": "setup:o2", "command": "core:create_individual", "params": {"id": "individual:o2", "display_name": "The operator in the corridor", "place": "place:corridor"}},
+    {"id": "setup:o3", "command": "core:create_individual", "params": {"id": "individual:o3", "display_name": "The operator in the yard", "place": "place:yard"}}
+  ],
+
+  "event_types": [
+    {"id": "senses:thump", "label": "The press thumped once", "fields": [{"name": "press", "kind": "entity"}]},
+    {"id": "senses:sound", "label": "A thump was heard in a room", "witnessed": true, "fields": [
+      {"name": "press", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "senses:sight", "label": "A damaged press was seen in a room", "witnessed": true, "fields": [
+      {"name": "press", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "senses:stop", "label": "Someone stopped the press", "fields": [
+      {"name": "press", "kind": "entity"}, {"name": "who", "kind": "entity"}]},
+    {"id": "senses:inspect", "label": "Someone went to look at the press", "fields": [
+      {"name": "press", "kind": "entity"}, {"name": "who", "kind": "entity"}]},
+    {"id": "senses:work", "label": "Someone got on with their work", "fields": [{"name": "who", "kind": "entity"}]}
+  ],
+  "world_actions": [
+    {"id": "senses:thump", "label": "The press thumps once", "command": "core:emit", "inputs": ["press"], "parameter_types": {"press": "string"},
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "running"}}, true]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "press"}, "key": "thumps",
+       "value": {"op": "add", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "thumps"}}, 0]}, 1]}}}]},
+    {"id": "senses:stop", "label": "Stop the press", "command": "core:emit", "inputs": ["press", "who"], "parameter_types": {"press": "string", "who": "string"},
+     "precondition": {"op": "eq", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "running"}}, true]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "press"}, "key": "running", "value": false}}]},
+    {"id": "senses:inspect", "label": "Go and look at the press", "command": "core:emit", "inputs": ["press", "who"], "parameter_types": {"press": "string", "who": "string"},
+     "precondition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]},
+       {"op": "gt", "args": [{"op": "coalesce", "args": [{"attr": {"entity": {"event_field": "press"}, "key": "thumps"}}, 0]}, 0]}]}},
+    {"id": "senses:work", "label": "Get on with the work", "command": "core:emit", "inputs": ["who"], "parameter_types": {"who": "string"},
+     "precondition": {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}}
+  ],
+  "stabilization": [
+    {"id": "senses:sound_reaches", "label": "Each thump sounds in every room that hears the workshop",
+     "boundary": "tick", "group": 1, "entity_type": "senses:room",
+     "condition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "hears"}}, true]},
+       {"op": "lt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sounded"}}, {"attr": {"entity": "press:seven", "key": "thumps"}}]}]},
+     "effects": [
+       {"type": "core:emit", "args": {"event_type": "senses:sound", "payload": {"map": {
+         "press": "press:seven",
+         "place": {"attr": {"entity": {"event_field": "entity"}, "key": "place"}}}}}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "sounded", "value": {"attr": {"entity": "press:seven", "key": "thumps"}}}}],
+     "max_iterations": 2},
+    {"id": "senses:sight_reaches", "label": "Damage shows in every room that sees the workshop, when the press is damaged",
+     "boundary": "tick", "group": 1, "entity_type": "senses:room",
+     "condition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "sees"}}, true]},
+       {"op": "eq", "args": [{"attr": {"entity": "press:seven", "key": "damaged"}}, true]},
+       {"op": "lt", "args": [{"attr": {"entity": {"event_field": "entity"}, "key": "shown"}}, {"attr": {"entity": "press:seven", "key": "thumps"}}]}]},
+     "effects": [
+       {"type": "core:emit", "args": {"event_type": "senses:sight", "payload": {"map": {
+         "press": "press:seven",
+         "place": {"attr": {"entity": {"event_field": "entity"}, "key": "place"}}}}}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "entity"}, "key": "shown", "value": {"attr": {"entity": "press:seven", "key": "thumps"}}}}],
+     "max_iterations": 2}
+  ],
+
+  "perception": [
+    {"id": "perception:running", "label": "Knowing the press is running", "event_type": "entity.created", "subject": {"payload": "id"}, "predicate": {"value": "running"}, "value": {"payload": "attrs.running"}},
+    {"id": "perception:sound", "label": "Hearing the press thump", "event_type": "senses:sound", "subject": {"payload": "press"}, "predicate": {"value": "thumping"}, "value": {"value": true}, "expires_after": 3},
+    {"id": "perception:heard", "label": "Knowing you heard it", "event_type": "senses:sound", "subject": {"value": "agent"}, "predicate": {"value": "heard"}, "value": {"value": true}, "expires_after": 3},
+    {"id": "perception:interrupted", "label": "Knowing the thump broke off your work", "event_type": "senses:sound", "subject": {"value": "agent"}, "predicate": {"value": "working"}, "value": {"value": false}, "expires_after": 3},
+    {"id": "perception:sight", "label": "Seeing the press is damaged", "event_type": "senses:sight", "subject": {"payload": "press"}, "predicate": {"value": "damaged"}, "value": {"value": true}, "expires_after": 8},
+    {"id": "perception:saw", "label": "Knowing you saw it", "event_type": "senses:sight", "subject": {"value": "agent"}, "predicate": {"value": "saw_damage"}, "value": {"value": true}, "expires_after": 8},
+    {"id": "perception:stopped", "label": "Hearing the press has stopped", "event_type": "senses:stop", "subject": {"payload": "press"}, "predicate": {"value": "running"}, "value": {"value": false}},
+    {"id": "perception:stopped_me", "label": "Knowing you stopped it", "event_type": "senses:stop", "subject": {"value": "agent"}, "predicate": {"value": "stopped"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:inspected_me", "label": "Knowing you went and looked", "event_type": "senses:inspect", "subject": {"value": "agent"}, "predicate": {"value": "inspected"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:worked", "label": "Knowing you are back at the work", "event_type": "senses:work", "subject": {"value": "agent"}, "predicate": {"value": "working"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}}
+  ],
+  "actor_settings": {"goal_hysteresis": 0},
+  "goals": [
+    {"id": "goal:stop", "label": "Stop a press you have seen to be damaged", "only_if": {"agent.saw_damage": true}, "wants": {"agent.stopped": true}, "priority_class": 30, "urgency": 100},
+    {"id": "goal:inspect", "label": "Go and look at a press you have only heard", "only_if": {"agent.heard": true}, "wants": {"agent.inspected": true}, "priority_class": 20, "urgency": 100},
+    {"id": "goal:work", "label": "Carry on with the work", "wants": {"agent.working": true}, "priority_class": 10, "urgency": 100}
+  ],
+  "actions": [
+    {"id": "action:stop", "label": "Stop the damaged press", "requires": {"{press}.damaged": true, "{press}.running": true}, "produces": {"agent.stopped": true},
+     "targets": [{"name": "press", "believed": "damaged", "equals": true}],
+     "performs": {"command": "senses:stop", "params": {"press": "{press}", "who": "$actor"}}},
+    {"id": "action:inspect", "label": "Go and look at the press", "requires": {"{press}.thumping": true}, "produces": {"agent.inspected": true},
+     "targets": [{"name": "press", "believed": "thumping", "equals": true}],
+     "performs": {"command": "senses:inspect", "params": {"press": "{press}", "who": "$actor"}}},
+    {"id": "action:work", "label": "Get on with it", "produces": {"agent.working": true},
+     "performs": {"command": "senses:work", "params": {"who": "$actor"}}}
+  ],
+  "archetypes": [
+    {"id": "archetype:operator", "label": "Operator", "goals": ["goal:stop", "goal:inspect", "goal:work"], "actions": ["action:stop", "action:inspect", "action:work"]}
+  ],
+  "actors": [
+    {"id": "agent:o1", "archetype": "archetype:operator", "entity": "individual:o1"},
+    {"id": "agent:o2", "archetype": "archetype:operator", "entity": "individual:o2"},
+    {"id": "agent:o3", "archetype": "archetype:operator", "entity": "individual:o3"}
+  ],
+
+  "scenarios": [
+    {"id": "scenario:refusals", "label": "What the world refuses, whoever asks", "until": 6, "steps": [
+      {"id": "step:0", "tick": 2, "command": "senses:stop", "params": {"press": "press:seven", "who": "individual:o1"}},
+      {"id": "step:1", "label": "A thump from a press that is not running", "tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:2", "label": "Stopping a press that is already stopped", "tick": 3, "command": "senses:stop", "params": {"press": "press:seven", "who": "individual:o2"}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
+  ],
+  "living_runs": [
+    {"id": "run:damaged", "label": "The same thump, a damaged press: the workshop stops it, the corridor only goes to look", "until": 9,
+     "steps": [
+       {"tick": 2, "command": "core:set_attr", "params": {"entity": "press:seven", "key": "damaged", "value": true}},
+       {"tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}}],
+     "expect": [
+       {"id": "two_sounds", "label": "The thump was heard in two rooms", "kind": "event_count", "event_type": "senses:sound", "min": 2, "max": 2},
+       {"id": "one_sight", "label": "and seen in one", "kind": "event_count", "event_type": "senses:sight", "min": 1, "max": 1},
+       {"id": "workshop_stops", "label": "The workshop operator stops it", "kind": "intent_count", "action": "action:stop", "actor": "agent:o1", "status": "committed", "min": 1, "max": 1},
+       {"id": "corridor_looks", "label": "The corridor operator goes to look", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o2", "status": "committed", "min": 1, "max": 1},
+       {"id": "corridor_never_stops", "label": "and never tries to stop it", "kind": "intent_count", "action": "action:stop", "actor": "agent:o2", "max": 0},
+       {"id": "corridor_dark", "label": "The corridor operator believes nothing about damage", "kind": "belief", "actor": "agent:o2", "fact": "press:seven.damaged", "absent": true},
+       {"id": "stopped", "label": "The press is stopped", "kind": "attribute", "entity": "press:seven", "key": "running", "equals": false},
+       {"id": "yard_quiet", "label": "Nothing reached the yard: its operator never even looks", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o3", "max": 0},
+       {"id": "expired", "label": "The reading expired: nobody still believes the thumping", "kind": "belief", "actor": "agent:o2", "fact": "press:seven.thumping", "absent": true}]},
+    {"id": "run:sound", "label": "The same thump, a sound press: the workshop operator only goes to look too", "until": 9,
+     "steps": [
+       {"tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}}],
+     "expect": [
+       {"id": "two_sounds", "label": "The thump was heard in two rooms", "kind": "event_count", "event_type": "senses:sound", "min": 2, "max": 2},
+       {"id": "no_sight", "label": "and seen nowhere: nothing shows damage that is not there", "kind": "event_count", "event_type": "senses:sight", "max": 0},
+       {"id": "workshop_looks", "label": "The workshop operator goes to look", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o1", "status": "committed", "min": 1, "max": 1},
+       {"id": "corridor_looks", "label": "and so does the corridor operator, exactly as before", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o2", "status": "committed", "min": 1, "max": 1},
+       {"id": "nobody_stops", "label": "nobody stops anything", "kind": "intent_count", "action": "action:stop", "max": 0},
+       {"id": "workshop_dark", "label": "The workshop operator believes nothing about damage either", "kind": "belief", "actor": "agent:o1", "fact": "press:seven.damaged", "absent": true},
+       {"id": "corridor_dark", "label": "nor the corridor operator", "kind": "belief", "actor": "agent:o2", "fact": "press:seven.damaged", "absent": true},
+       {"id": "still_running", "label": "The press runs on", "kind": "attribute", "entity": "press:seven", "key": "running", "equals": true}]},
+    {"id": "run:stepped_out", "label": "The workshop operator has stepped out: the same damage, the same thump, and nobody left who can see it", "until": 9,
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:o1", "place": "place:yard"}},
+       {"tick": 2, "command": "core:set_attr", "params": {"entity": "press:seven", "key": "damaged", "value": true}},
+       {"tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}}],
+     "expect": [
+       {"id": "one_sight", "label": "The damage still showed in the workshop, to nobody", "kind": "event_count", "event_type": "senses:sight", "min": 1, "max": 1},
+       {"id": "nobody_stops", "label": "but nobody who saw it was left, so nobody stops it", "kind": "intent_count", "action": "action:stop", "max": 0},
+       {"id": "still_running", "label": "and the press runs on", "kind": "attribute", "entity": "press:seven", "key": "running", "equals": true},
+       {"id": "corridor_looks", "label": "The corridor operator still goes to look", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o2", "status": "committed", "min": 1, "max": 1},
+       {"id": "stepped_out_quiet", "label": "and the operator who stepped out, wherever they are, hears nothing", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o1", "max": 0}]},
+    {"id": "run:wall_open", "label": "The workshop operator has stepped out, and the wall is open: the corridor operator sees the damage and stops the press", "until": 9,
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:o1", "place": "place:yard"}},
+       {"tick": 2, "command": "core:set_attr", "params": {"entity": "press:seven", "key": "damaged", "value": true}},
+       {"tick": 2, "command": "core:set_attr", "params": {"entity": "room:corridor", "key": "sees", "value": true}},
+       {"tick": 3, "command": "senses:thump", "params": {"press": "press:seven"}}],
+     "expect": [
+       {"id": "two_sounds", "label": "The thump still sounded in two rooms, empty as one of them was", "kind": "event_count", "event_type": "senses:sound", "min": 2, "max": 2},
+       {"id": "two_sights", "label": "The damage showed in two rooms", "kind": "event_count", "event_type": "senses:sight", "min": 2, "max": 2},
+       {"id": "corridor_sees", "label": "The corridor operator saw the damage", "kind": "belief", "actor": "agent:o2", "fact": "press:seven.damaged", "equals": true},
+       {"id": "corridor_stops", "label": "and now stops the press", "kind": "intent_count", "action": "action:stop", "actor": "agent:o2", "status": "committed", "min": 1, "max": 1},
+       {"id": "stopped", "label": "The press is stopped", "kind": "attribute", "entity": "press:seven", "key": "running", "equals": false},
+       {"id": "stepped_out_hears_nothing", "label": "The operator who stepped out to the yard hears nothing: no stop, no look", "kind": "intent_count", "action": "action:inspect", "actor": "agent:o1", "max": 0},
+       {"id": "stepped_out_never_stops", "kind": "intent_count", "action": "action:stop", "actor": "agent:o1", "max": 0}]}
+  ]
+}

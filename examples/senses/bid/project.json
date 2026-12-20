@@ -1,0 +1,99 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "bid:table", "version": "0.1.0", "label": "A public bid and a hidden card", "world_id": "bid", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": false},
+
+  "predicates": [
+    {"id": "card", "label": "The card this player holds", "type": "string", "subject": "individual"},
+    {"id": "bid", "label": "The bid on the table", "type": "int"},
+    {"id": "limit", "label": "What this bidder will not go above", "type": "int"},
+    {"id": "bid_on", "label": "A bid is on the table and not yet answered", "type": "bool"},
+    {"id": "raised", "label": "Has raised the bid", "type": "bool"},
+    {"id": "passed", "label": "Has passed on the bid", "type": "bool"}
+  ],
+  "event_types": [
+    {"id": "bid:draw", "label": "A player drew a card", "fields": [
+      {"name": "who", "kind": "entity"}, {"name": "card", "kind": "string"}]},
+    {"id": "bid:announce", "label": "A bid was made public", "fields": [
+      {"name": "bidder", "kind": "entity"}, {"name": "amount", "kind": "integer"}]},
+    {"id": "bid:raise", "label": "The bid was raised", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "bid:pass", "label": "The bid was passed on", "fields": [{"name": "who", "kind": "entity"}]}
+  ],
+  "society": [
+    {"id": "setup:red", "command": "core:create_individual", "params": {"id": "individual:red", "display_name": "Red"}},
+    {"id": "setup:blue", "command": "core:create_individual", "params": {"id": "individual:blue", "display_name": "Blue"}}
+  ],
+  "world_actions": [
+    {"id": "bid:draw", "label": "Draw a card, which nobody else sees", "command": "core:emit", "inputs": ["who", "card"], "parameter_types": {"who": "string", "card": "string"},
+     "precondition": {"op": "ne", "args": [{"event_field": "card"}, ""]}},
+    {"id": "bid:announce", "label": "Make a bid public", "command": "core:emit", "inputs": ["bidder", "amount"], "parameter_types": {"bidder": "string", "amount": "integer"},
+     "precondition": {"op": "gt", "args": [{"event_field": "amount"}, 0]}},
+    {"id": "bid:raise", "label": "Raise the bid", "command": "core:emit", "inputs": ["who"], "parameter_types": {"who": "string"},
+     "precondition": {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}},
+    {"id": "bid:pass", "label": "Pass on the bid", "command": "core:emit", "inputs": ["who"], "parameter_types": {"who": "string"},
+     "precondition": {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}}
+  ],
+  "perception": [
+    {"id": "perception:card", "label": "Knowing your own card, and nobody else's", "event_type": "bid:draw", "subject": {"payload": "who"}, "predicate": {"value": "card"}, "value": {"payload": "card"}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:bid", "label": "Hearing the bid on the table", "event_type": "bid:announce", "subject": {"value": "agent"}, "predicate": {"value": "bid"}, "value": {"payload": "amount"}},
+    {"id": "perception:bid_on", "label": "Knowing a bid is waiting to be answered", "event_type": "bid:announce", "subject": {"value": "agent"}, "predicate": {"value": "bid_on"}, "value": {"value": true}},
+    {"id": "perception:raised_me", "label": "Knowing you raised", "event_type": "bid:raise", "subject": {"value": "agent"}, "predicate": {"value": "raised"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:raised_closes", "label": "and that the bid is answered, for whoever was waiting", "event_type": "bid:raise", "subject": {"value": "agent"}, "predicate": {"value": "bid_on"}, "value": {"value": false}},
+    {"id": "perception:passed_me", "label": "Knowing you passed", "event_type": "bid:pass", "subject": {"value": "agent"}, "predicate": {"value": "passed"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:passed_closes", "label": "and that the bid is answered, for whoever was waiting", "event_type": "bid:pass", "subject": {"value": "agent"}, "predicate": {"value": "bid_on"}, "value": {"value": false}}
+  ],
+  "actor_settings": {"goal_hysteresis": 0},
+  "goals": [
+    {"id": "goal:raise", "label": "Raise: worth it up to your own limit", "only_if": {"agent.bid_on": true}, "wants": {"agent.raised": true}, "priority_class": 10, "urgency": 100, "weights": [{"belief": "agent.limit", "weight": 1000}]},
+    {"id": "goal:pass", "label": "Pass: worth it once the bid passes your own limit", "only_if": {"agent.bid_on": true}, "wants": {"agent.passed": true}, "priority_class": 10, "urgency": 100, "weights": [{"belief": "agent.bid", "weight": 1000}]},
+    {"id": "goal:wait", "label": "Wait until the bid you made is answered", "only_if": {"agent.bid_on": true}, "wants": {"agent.bid_on": false}, "priority_class": 10, "urgency": 100}
+  ],
+  "actions": [
+    {"id": "action:raise", "label": "Raise the bid", "produces": {"agent.raised": true}, "performs": {"command": "bid:raise", "params": {"who": "$actor"}}},
+    {"id": "action:pass", "label": "Pass on the bid", "produces": {"agent.passed": true}, "performs": {"command": "bid:pass", "params": {"who": "$actor"}}}
+  ],
+  "archetypes": [
+    {"id": "archetype:bidder", "label": "Bidder", "goals": ["goal:raise", "goal:pass"], "actions": ["action:raise", "action:pass"]},
+    {"id": "archetype:holder", "label": "Card holder, who has made the bid and now waits", "goals": ["goal:wait"], "actions": []}
+  ],
+  "actors": [
+    {"id": "agent:red", "archetype": "archetype:holder", "entity": "individual:red"},
+    {"id": "agent:blue", "archetype": "archetype:bidder", "entity": "individual:blue", "knows": {"agent.limit": 400}}
+  ],
+
+  "scenarios": [
+    {"id": "scenario:refusals", "label": "What the world refuses, whoever asks", "until": 5, "steps": [
+      {"id": "step:0", "label": "A bid of nothing", "tick": 2, "command": "bid:announce", "params": {"bidder": "individual:red", "amount": 0}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"},
+      {"id": "step:1", "label": "A card nobody drew", "tick": 2, "command": "bid:draw", "params": {"who": "individual:red", "card": ""}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
+  ],
+  "living_runs": [
+    {"id": "run:low", "label": "Bid 300 against a limit of 400: Blue raises, whatever Red holds", "until": 6,
+     "steps": [
+       {"tick": 2, "command": "bid:draw", "params": {"who": "individual:red", "card": "ace"}},
+       {"tick": 2, "command": "bid:announce", "params": {"bidder": "individual:red", "amount": 300}}],
+     "expect": [
+       {"id": "blue_raises", "label": "Blue raises", "kind": "intent_count", "action": "action:raise", "actor": "agent:blue", "status": "committed", "min": 1, "max": 1},
+       {"id": "blue_never_passes", "label": "and never passes", "kind": "intent_count", "action": "action:pass", "actor": "agent:blue", "max": 0},
+       {"id": "one_raise", "label": "The bid is raised exactly once", "kind": "event_count", "event_type": "bid:raise", "min": 1, "max": 1},
+       {"id": "blue_card", "label": "Blue believes nothing about the card", "kind": "belief", "actor": "agent:blue", "fact": "individual:red.card", "absent": true},
+       {"id": "red_card", "label": "Red alone knows what it is", "kind": "belief", "actor": "agent:red", "fact": "individual:red.card", "equals": "ace"}]},
+    {"id": "run:other_card", "label": "A different hidden card: the same choice", "until": 6,
+     "steps": [
+       {"tick": 2, "command": "bid:draw", "params": {"who": "individual:red", "card": "two"}},
+       {"tick": 2, "command": "bid:announce", "params": {"bidder": "individual:red", "amount": 300}}],
+     "expect": [
+       {"id": "blue_raises", "label": "Blue raises all the same", "kind": "intent_count", "action": "action:raise", "actor": "agent:blue", "status": "committed", "min": 1, "max": 1},
+       {"id": "blue_card", "label": "and still believes nothing about the card", "kind": "belief", "actor": "agent:blue", "fact": "individual:red.card", "absent": true},
+       {"id": "red_card", "label": "though Red holds a different one", "kind": "belief", "actor": "agent:red", "fact": "individual:red.card", "equals": "two"}]},
+    {"id": "run:high", "label": "Bid 600: the other choice", "until": 6,
+     "steps": [
+       {"tick": 2, "command": "bid:draw", "params": {"who": "individual:red", "card": "ace"}},
+       {"tick": 2, "command": "bid:announce", "params": {"bidder": "individual:red", "amount": 600}}],
+     "expect": [
+       {"id": "blue_passes", "label": "Blue passes", "kind": "intent_count", "action": "action:pass", "actor": "agent:blue", "status": "committed", "min": 1, "max": 1},
+       {"id": "blue_never_raises", "label": "and never raises", "kind": "intent_count", "action": "action:raise", "actor": "agent:blue", "max": 0},
+       {"id": "one_pass", "label": "The bid is passed on exactly once", "kind": "event_count", "event_type": "bid:pass", "min": 1, "max": 1},
+       {"id": "blue_card", "label": "Blue still believes nothing about the card", "kind": "belief", "actor": "agent:blue", "fact": "individual:red.card", "absent": true}]}
+  ]
+}
