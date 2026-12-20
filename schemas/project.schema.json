@@ -418,7 +418,28 @@
       "description": "SCRIBE: the document's format version"
     },
     "generated": {
-      "description": "the record of what was accepted from which generation proposal (SCRIBE 31)"
+      "description": "the record of what was accepted from which generation proposal (SCRIBE 31)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "accepted": {},
+          "assumptions": {},
+          "generator": {},
+          "generator_version": {},
+          "id": {},
+          "input_hash": {},
+          "label": {},
+          "left": {},
+          "note": {},
+          "proposal": {},
+          "source": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
     },
     "goals": {
       "description": "actors: ANIMUS goals",
@@ -527,7 +548,23 @@
       "type": "array"
     },
     "imports": {
-      "description": "the packages whose shared definitions the project uses (SCRIBE 4; NEXUS 15)"
+      "description": "the packages whose shared definitions the project uses (SCRIBE 4; NEXUS 15)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "package": {},
+          "path": {},
+          "version": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
     },
     "inference_rules": {
       "description": "actors: inference rules (ANIMUS 8)",

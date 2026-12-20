@@ -42,6 +42,12 @@ A scenario's steps each have an `id`, `tick`, `command`, `params`, and `expect` 
 `expect_code`). For a refusal in a living run, expect that nothing changed: the `event_count` of the action, or the
 attribute or balance.
 
+**A refusal is a result. A malformed request is a mistake.** A berth already taken, or a shelf already full, is for the world
+to say when the step runs: `validate` is silent, and the step passes with `"expect": "failed", "expect_code":
+"PRECONDITION_FAILED"`. A misspelt action, or a parameter of the wrong type, is an error at that field, because the step
+would be refused without ever testing what it is about. Always give the `expect_code`: a step that accepts any refusal is
+warned when its request is malformed. To test a malformed request on purpose, say `"expect_code": "INVALID_SCHEMA"`.
+
 The fields of each are described at the top of `blackaxiom-scribe/src/living.rs`.
 
 ## What a good set of runs has

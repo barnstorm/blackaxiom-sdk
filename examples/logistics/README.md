@@ -27,13 +27,13 @@ the transfer when the hub holds none.
 scribe validate blackaxiom-sdk/examples/logistics
 scribe run blackaxiom-sdk/examples/logistics
 scribe export blackaxiom-sdk/examples/logistics
-cd blackaxiom-sdk/examples/logistics && cargo run
+cargo run --locked --manifest-path blackaxiom-sdk/examples/logistics/Cargo.toml
+cargo run --locked --manifest-path blackaxiom-sdk/examples/logistics/Cargo.toml -- 5
 ~~~
 
-`cargo run` steps the exported project through two dispatch rounds and checks both. The first round uses
-the declared priorities, so the parcel goes south (20 over 10). The second round raises north's priority to
-the number on the command line, 30 by default: `cargo run -- 25` and any number at or above 20 sends the
-parcel north, anything below 20 leaves it south, and exactly 20 is a tie the engine's own order gives to
+The host steps the exported project through two dispatch rounds and checks both. The first round uses the
+declared priorities, so the parcel goes south (20 over 10). The second round sets north's priority to the
+number after `--`, 30 by default: any number at or above 20 sends the parcel north, anything below 20 leaves it south, and exactly 20 is a tie the engine's own order gives to
 north. The program exits nonzero when the hub and the two depots ever hold other than one parcel between
 them, when the wrong depot is served, or when the loser stays quiet.
 
@@ -61,10 +61,11 @@ around: submit early what a decision should rest on.
 - **The host** [supplied by the game]: the clock, the window, one priority from the command line, and the
   reading of the balances through the session. It never writes world state directly: it submits commands
   and reads receipts.
-- **Left out** [left out]: no OMEN, no ORACLE, no chooser in the host. A game that already knows which
-depot to serve needs neither dispatcher nor ranking: it can submit `logistics:replenish` itself. A game
-  that wants a story about a depot kept waiting can add OMEN; a game that wants a different way of
-choosing can give ANIMUS a decision profile or choose in the host.
+- **Left out**: OMEN, ORACLE, and a chooser in the host. A game that already knows which depot to serve
+  needs neither dispatcher nor ranking: it can submit `logistics:replenish` itself. A game that wants a story
+  about a depot kept waiting can add OMEN. One that wants a different way of choosing can give ANIMUS a
+  decision profile, or choose in the host.
+- **Only illustrative**: the two depots, the one parcel, and the numbers 10, 20 and 30.
 
 ## Try one change
 
@@ -75,4 +76,4 @@ Each row is an edit you can make in a copy of the project. Predict the second re
 | Lower south's declared priority in `project.json` from 20 to 5, run `run:regular` | North receives the parcel. The run fails on every expectation that named south, which is the point: the winner was the ranking, not the content. |
 | Move the priority step of `run:urgent` from tick 2 to tick 3 | The parcel still goes south and the run fails: the plan was formed with the old ranking. |
 | Give the hub two parcels in `project.json` and run `run:refused` | The second shipment leaves, and the run fails on `one_shipment` and `one_transfer`: the refusal was the empty hub. |
-| Run the host with `cargo run -- 5` | The second round still goes south, and the host says so without failing: 5 is below 20. |
+| Run the host with `-- 5` | The second round still goes south, and the host says so without failing: 5 is below 20. |

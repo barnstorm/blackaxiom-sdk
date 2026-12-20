@@ -3,14 +3,18 @@
 - [decompositions.md](decompositions.md): requirements taken apart, with the tempting wrong answer for each. Read this
   before your first design.
 - [warehouse](warehouse/README.md): one requirement followed all the way to a running host. Start here.
-- [market](market/README.md): "we need a quest system and NPC AI for this", and why neither was needed. Witnesses, hearsay,
-  the best of several targets, a week's deadline.
-- [ferry](ferry/README.md): one favour that one person remembers with gratitude and another with a grudge, years later,
-  between people nobody named. Debts, sabotage, an heir, and a story that waits.
 
-- [Shelter and Draft](decisions/README.md) run directly in Rust. Compare distant and local navigation,
-  [hear and see a fault](decisions/README.md#senses), play a complete board game and
-  [watch a CPU change tactics](decisions/README.md#adaptation).
+Then take the one that asks your question. Each gives a command, one thing to change, the difference to expect, and the
+check that fails if it does not happen.
+
+| Your question | Example | What runs | A plain game function is enough when |
+|---|---|---|---|
+| Why do two actors in one place choose differently? | [shelter](decisions/README.md#shelter) | ANIMUS, in Rust. The approach samples are simulated. | everybody should do the same |
+| What may an actor know? | [senses](decisions/README.md#senses): a sound behind a wall, a bid without the hand | ANIMUS, in Rust | nothing is hidden |
+| How does a computer player weigh its moves, and learn from its losses? | [draft](decisions/README.md#draft) and [adaptation](decisions/README.md#adaptation) | ANIMUS, in Rust. The game owns the board. No story, no ORACLE. | the best move is always the same rule |
+| How does one deed follow people for years? | [ferry](ferry/README.md): debts, a grudge, a correction, an heir, and a story that waits | all three engines, declared | the people are few and fixed |
+| Who gets the last one? | [logistics](logistics/README.md): one parcel, two depots, no characters, and a host that runs the export without SCRIBE | EDICT and ANIMUS, declared | one queue order always holds |
+| Is this a quest, or somebody's own choice? | [market](market/README.md): witnesses, hearsay, the best of several targets, a deadline | all three engines, declared | nobody but the player acts |
 
 In the repositories, for features this SDK only names:
 

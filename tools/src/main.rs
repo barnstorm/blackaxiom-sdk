@@ -7,16 +7,25 @@ mod manifest;
 mod schemas;
 
 use nexus::{json, Value};
-use scribe::workspace::pretty;
+use scribe::workspace::{list, pretty, text};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub struct Report {
     failed: usize,
+    /// What failed, kept and not printed: a check that is meant to fail (`broken`).
+    quiet: Option<Vec<String>>,
 }
 
 impl Report {
     pub fn check(&mut self, ok: bool, what: &str, why: &str) {
+        if let Some(said) = &mut self.quiet {
+            if !ok {
+                self.failed += 1;
+                said.push(format!("{what}\n{why}"));
+            }
+            return;
+        }
         println!("{} {what}", if ok { "ok  " } else { "FAIL" });
         if !ok {
             self.failed += 1;
@@ -51,11 +60,12 @@ fn name(p: &Path) -> String {
     p.components().rev().take(2).map(|c| c.as_os_str().to_string_lossy().to_string()).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("/")
 }
 
-/// Validates without a warning (`allowed` ones aside), runs and exports a project.
-fn project(r: &mut Report, scribe: &Path, dir: &Path, label: &str, allowed: &[&str]) {
+/// Validates without a warning, runs and exports a project. `allowed` is for a warning that is right and that the
+/// project cannot answer: the whole start of its line, which names the one definition it is about.
+fn project(r: &mut Report, scribe: &Path, dir: &Path, label: &str, allowed: &[String]) {
     let d = dir.to_string_lossy().to_string();
     let (ok, out) = run(scribe, &["validate", &d], dir);
-    let complaints: Vec<&str> = out.lines().filter(|l| (l.starts_with("warning") || l.starts_with("error")) && !allowed.iter().any(|a| l.contains(a))).collect();
+    let complaints: Vec<&str> = out.lines().filter(|l| (l.starts_with("warning") || l.starts_with("error")) && !allowed.iter().any(|a| l.starts_with(a))).collect();
     r.check(ok && complaints.is_empty(), &format!("{label} validates"), &if ok { complaints.join("\n") } else { out.clone() });
     let (ok, out) = run(scribe, &["run", &d], dir);
     r.check(ok && out.lines().any(|l| l.starts_with("PASS")) && !out.lines().any(|l| l.trim_start().starts_with("FAIL")), &format!("{label} runs"), &out);
@@ -63,8 +73,40 @@ fn project(r: &mut Report, scribe: &Path, dir: &Path, label: &str, allowed: &[&s
     r.check(ok, &format!("{label} exports"), &out);
 }
 
+/// The checks above mean something only if they fail on content that is wrong. Each copy of the ferry here has one mistake
+/// in it, goes through the same `project` check, and must fail it at the field that is wrong, export nothing, and leave
+/// the export made before the mistake as it was.
+fn broken(r: &mut Report, scribe: &Path, ferry: &Path, work: &Path) {
+    const ACTION: &str = r#""command": "ferry:stand_aside", "params": {"giver": "#;
+    let good = std::fs::read_to_string(ferry.join("project.json")).unwrap_or_default();
+    let cases = [
+        ("a misspelt command", ACTION, ACTION.replace("stand_aside", "stand_asied"), "/command: "),
+        ("a misspelt parameter", ACTION, ACTION.replace("giver", "givr"), "/params/givr: "),
+        ("a parameter of the wrong kind", ACTION, ACTION.replace(r#""giver": "#, r#""giver": 7, "was": "#), "/params/giver: "),
+        ("an effect the world does not have", "core:set_dimension", "core:set_dimensoin".to_string(), "world_actions/ferry:stand_aside: "),
+    ];
+    for (what, from, to, at) in cases {
+        let dir = work.join(what.replace(' ', "-"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("project.json");
+        let d = dir.to_string_lossy().to_string();
+        std::fs::write(&file, &good).unwrap();
+        let (exported, _) = run(scribe, &["export", &d], &dir);
+        let pack = || std::fs::read(dir.join("dist/ferry.edictpack.json")).unwrap_or_default();
+        let before = pack();
+        std::fs::write(&file, good.replacen(from, &to, 1)).unwrap();
+
+        let mut probe = Report { failed: 0, quiet: Some(Vec::new()) };
+        project(&mut probe, scribe, &dir, "it", &[]);
+        let said = probe.quiet.unwrap_or_default();
+        let found = |what: &str, why: &str| said.iter().any(|s| s.starts_with(what) && s.contains(why));
+        let ok = good.contains(from) && exported && !before.is_empty() && found("it validates", at) && found("it exports", "must be fixed before export") && pack() == before;
+        r.check(ok, &format!("examples/ferry with {what} is refused at {}", at.trim_matches([':', ' ', '/'])), &said.join("\n"));
+    }
+}
+
 fn check(sdk: &Path, workspace: &Path) -> usize {
-    let mut r = Report { failed: 0 };
+    let mut r = Report { failed: 0, quiet: None };
     for (file, v) in schemas::all() {
         let held = std::fs::read_to_string(sdk.join("schemas").join(file)).unwrap_or_default().replace("\r\n", "\n");
         r.check(held == pretty(&v), &format!("schemas/{file} is what the code says"), "run `sdk generate`");
@@ -84,13 +126,13 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
         return r.failed;
     }
     for dir in ["templates", "examples", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
-        // SCRIBE says this of a scenario step that names an authored action, and then runs it (troubleshooting.md).
-        project(&mut r, &scribe, &dir, &name(&dir), &["the runtime will reject this as written: unknown command type"]);
+        project(&mut r, &scribe, &dir, &name(&dir), &[]);
     }
 
     // A design is proved as its reader uses it: proposed against a blank project, accepted, and its run added.
     let work = sdk.join(".work");
     let _ = std::fs::remove_dir_all(&work);
+    broken(&mut r, &scribe, &sdk.join("examples/ferry"), &work.join("broken"));
     for pack in holding(&sdk.join("domain-packs"), "design.json") {
         let label = name(&pack);
         let dir = work.join(pack.file_name().unwrap());
@@ -115,14 +157,27 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
             m.insert("living_runs".into(), Value::List(vec![read(&pack.join("run.json"))]));
         }
         std::fs::write(&file, pretty(&doc)).unwrap();
-        // Two things SCRIBE says of every generated project, which a design cannot avoid (see domain-packs/README.md).
-        project(&mut r, &scribe, &dir, &label, &["generated/#", "NOTHING_DECLARED"]);
+        // A design has no way to say what a deadline does (see domain-packs/README.md), and SCRIBE is right to ask: for
+        // each obligation of this design, and for nothing else.
+        let design = read(&pack.join("design.json"));
+        let ns = text(&design, "namespace");
+        let open: Vec<String> = list(&design, "developments")
+            .iter()
+            .flat_map(|d| list(d, "obligations").iter().map(move |o| format!("warning [runtime] graphs/{ns}:{}/obligations/{ns}:{}: NOTHING_DECLARED: ", text(d, "name"), text(o, "name"))))
+            .collect();
+        project(&mut r, &scribe, &dir, &label, &open);
     }
 
     let export = sdk.join("examples/warehouse/dist");
     let e = export.to_string_lossy().to_string();
     let (ok, out) = run(Path::new("cargo"), &["run", "--quiet", "--", &e], &sdk.join("templates/host-rust"));
     r.check(ok && out.contains("host reports action:carry by agent:wren: OK"), "templates/host-rust runs the warehouse", &out);
+
+    // The export in a host that has neither SCRIBE, OMEN nor ORACLE. It checks the parcels itself and ends with what it found.
+    for (priority, winner) in [("5", "south"), ("30", "north")] {
+        let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet", "--", priority], &sdk.join("examples/logistics"));
+        r.check(ok && out.contains(&format!("priority {priority}: the parcel went to depot:{winner}")), &format!("examples/logistics ships {winner} in a host of its own when north's priority is {priority}"), &out);
+    }
 
     // Godot is optional: set GODOT to the console executable, with the binding's library in templates/host-godot/bin.
     match std::env::var("GODOT") {

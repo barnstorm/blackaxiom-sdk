@@ -73,7 +73,8 @@
     "blackaxiom-settlement": "test composition"
   },
   "open": [
-    "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
+    "Before this manifest can be installed from outside, the SCRIBE commit it names has to be published. Until then use the tag v0.1.0 of every repository, this one included.",
+    "Version 0.1.0 is published: the owner released it on 2026-12-19, and each public repository has the tag v0.1.0. That is not the end of the BA-CAR-002 audit, which is a separate piece of work: its own manifest is still a candidate awaiting the owner's approval, and several of its review files still say NOT MET. A published version does not mean that those findings are closed.",
     "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",
     "Deferred by the owner: network transports, remote deployment, language bindings beyond C, dynamic plugin loading, ORACLE's scheduler and pipelines."
@@ -138,7 +139,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "530a0993b75899fe2beca86dd2ed0cb1b7f6ccac",
+      "commit": "292477574fde0399e89932aa7e8206f4514a0a8b",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -150,10 +151,10 @@
     "name": "blackaxiom-sdk",
     "version": "0.1.0"
   },
-  "status": "Version 0.1.0 at the commits listed here. The public repositories are under the MIT licence.",
+  "status": "A local candidate after version 0.1.0. The SCRIBE commit listed here is not published yet, so it cannot be cloned; every other commit is the one tagged v0.1.0. The public repositories are under the MIT licence.",
   "verified": [
-    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
-    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
+    "At these commits `sdk check` passes: every template, domain pack and example validates with no unexplained finding, runs and exports; four broken copies of the ferry are refused at the field that is wrong; the logistics export runs in a host that has no SCRIBE, OMEN or ORACLE; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
+    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 153, and the settlement composition 27. Only SCRIBE changed after version 0.1.0, and only its suite was run again.",
     "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
     "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ]

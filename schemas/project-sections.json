@@ -278,10 +278,25 @@
       "section": "modules"
     },
     {
+      "entry_keys": [
+        "package",
+        "version",
+        "path"
+      ],
       "read_by": "the packages whose shared definitions the project uses (SCRIBE 4; NEXUS 15)",
       "section": "imports"
     },
     {
+      "entry_keys": [
+        "proposal",
+        "generator",
+        "generator_version",
+        "input_hash",
+        "source",
+        "accepted",
+        "left",
+        "assumptions"
+      ],
       "read_by": "the record of what was accepted from which generation proposal (SCRIBE 31)",
       "section": "generated"
     },

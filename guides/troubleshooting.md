@@ -35,6 +35,8 @@ journals say why; do not guess.
 | `UNKNOWN_FIELD` | nothing reads that key. Often a guessed name. | take the name from [schemas/](../schemas/README.md), or start it with `x_` if it is yours |
 | `INVALID_IDENTIFIER` | an `id` without a prefix | `setup:market`, not `market` |
 | `NO_PRECONDITION` | the world will never refuse this action | add one, or be sure that is right |
+| `UNKNOWN_COMMAND` | a scenario step, living run or host command names an action that neither your project nor the world has. The message gives the nearest name. | correct it, or define the action under `world_actions`. An imported action runs only in the package that owns it. |
+| `INVALID_PARAMS`, `MISSING_FIELD` at `.../params/<name>` | the action declares that parameter in `inputs` or `parameter_types`, and the request leaves it out or gives another type | correct the request. If a malformed request is what the step tests, see [simulation testing](simulation-testing.md) |
 | `NOTHING_DECLARED` | a deadline passes and nothing is said to happen | `deadline_disposition` |
 | `POLICY_VIOLATION` | this `kind` of node may not make that request | the table in [narrative](narrative-developments.md) |
 | `PRECONDITION_FAILED`, `INSUFFICIENT_RESOURCE` | the world said no. That is a result, not a fault. | let the actor or player find out |
@@ -48,9 +50,6 @@ journals say why; do not guess.
 These are the tools', not yours:
 
 - `scribe new` uses the `stock` template by default, and that one cannot be exported as it stands. Use `--template blank`.
-- `validate` warns `UNKNOWN_FIELD` on every key under `generated` and `imports`. Ignore those.
-- `validate` warns `ENGINE_REFUSED ... unknown command type` for a scenario step that names one of your own world actions.
-  The run accepts it.
 - Content from `scribe generate` warns `NOTHING_DECLARED` for each obligation. This one is worth acting on: the design
   format cannot say what the deadline does, so add it afterwards.
 - Two things learned in the same tick about the same fact of the same thing: an actor was seen to keep the first.

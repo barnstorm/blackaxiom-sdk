@@ -54,6 +54,11 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 - **Senses.** Start with the signal, the observer and what can block it. A sound can justify inspection
   while its source remains hidden. Test two worlds with the same sound and different hidden causes.
   See [hearing and sight](examples/decisions/README.md#senses).
+- **People who remember each other.** One deed can be a debt to one person and a grievance to another. Let the world hold
+  what is owed, let each actor hold what it feels, and pass on the first without the second. A story may notice a
+  friendship; it does not choose for anybody. See [the ferry](examples/ferry/README.md).
+- **Companies, depots, institutions.** An actor needs no body. Give a hub one shipment and two depots that want it, change
+  one priority, and check that nothing was made or lost. See [logistics](examples/logistics/README.md).
 - **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
   or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).
@@ -100,7 +105,8 @@ a game's content into an engine.
    to the person you work for, and do not give a sketch's choice as BlackAxiom's.
 3. For the SCRIBE path, continue through step 6. Write `project.json`. Take every key and `core:` name from [schemas/](schemas/README.md). Never guess one.
 4. Write a **living run** that states what should happen *and what should be refused*.
-5. `scribe validate` until it has no errors and you can explain each warning. `scribe run`. `scribe export`.
+5. `scribe validate` until it reports nothing you cannot explain. A refusal you expect (a full shelf) is a passing step with its
+   `expect_code`, not a warning to live with. `scribe run`. `scribe export`.
 6. Connect a [host](guides/host-integration.md) to `dist/`.
 
 ```text
@@ -129,6 +135,6 @@ right. Report a disagreement; do not pick
 a side silently. If you are changing an engine rather than using it, read `blackaxiom-nexus/ARCHITECTURE.md` and that
 engine's specification first: this SDK is not enough for that.
 
-[RELEASE-MANIFEST.json](RELEASE-MANIFEST.json) names the commits this text was checked against and what is not approved or
-not built. The repositories are expected beside this folder (`../blackaxiom-nexus` and so on). If you reached this file
+[RELEASE-MANIFEST.json](RELEASE-MANIFEST.json) names the commits this text was checked against, what is published, and which
+findings are still open. The repositories are expected beside this folder (`../blackaxiom-nexus` and so on). If you reached this file
 through a link, resolve the link first.

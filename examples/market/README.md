@@ -17,9 +17,6 @@ filled in, with the assumptions put back to the designer; [project.json](project
 | start one development for each event | `activation_triggers` in `market:theft_followup` |
 | let the story ask and the merchant decide | `market:go_unanswered`, then `goal:close_up` |
 
-`validate` gives nine `ENGINE_REFUSED ... unknown command type` warnings, for scenario steps that name the project's own
-actions. They are a known fault of the tool; the run carries the steps out.
-
 ```powershell
 scribe run blackaxiom-sdk/examples/market
 ```
