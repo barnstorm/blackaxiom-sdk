@@ -1567,7 +1567,7 @@
         {
           "blank": true,
           "group": "Evidence",
-          "help": "An event teaches an actor once. Empty: 1000.",
+          "help": "An event teaches an actor once. Empty: 100.",
           "key": "keep_evidence_ticks",
           "label": "Remembers which events it learned from for (ticks)",
           "min": 1,
