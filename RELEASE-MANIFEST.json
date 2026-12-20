@@ -139,7 +139,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "95d9a0ac6eaf91ac05b003ed444e6fb9b6fd665d",
+      "commit": "4f357a6df45da3c02321be0b81031976bc84971a",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -154,7 +154,7 @@
   "status": "Local candidate after v0.1.0. The ANIMUS, OMEN, host and SCRIBE pins are available in the local source archive. Git installation requires publication of these commits. The public repositories use the MIT licence.",
   "verified": [
     "At these commits `sdk check` passes: every template, domain pack and example validates with no unexplained finding, runs and exports; four broken copies of the ferry are refused at the field that is wrong; the logistics export runs in a host that has no SCRIBE, OMEN or ORACLE; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
-    "The integrated suites passed 158 SCRIBE, 358 ANIMUS and 303 OMEN tests, excluding separate release measurements. Host checks cover a game-owned world with no default engines and replay of changes in narrative reporting.",
+    "The integrated suites passed 160 SCRIBE, 358 ANIMUS and 303 OMEN tests, excluding separate release measurements. Host checks cover a game-owned world with no default engines and replay of changes in narrative reporting.",
     "The dormant_relationships release test measures only the narrative epoch after the world step. It compares default reporting with omission of the deferred list and verifies the exact participants and work counts.",
     "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ]
