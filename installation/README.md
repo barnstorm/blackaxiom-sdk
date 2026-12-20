@@ -1,6 +1,30 @@
 # Installation
 
-## The repositories
+## From a source archive
+
+Extract the entire archive into an empty directory. Check its SHA-256 against the
+checksum provided with it and keep the eight folders beside each other. `COMMITS.json`
+identifies the source revisions. The private Godot binding is excluded. No Git
+checkout is necessary. Cargo still needs the external crates in the lockfiles.
+
+From that directory, build SCRIBE and check its command catalog.
+
+~~~powershell
+cargo build --locked --release --manifest-path blackaxiom-scribe/Cargo.toml --bin scribe
+./blackaxiom-scribe/target/release/scribe catalog
+~~~
+
+For maintainers, after verification, run
+`python blackaxiom-sdk/tools/package-release.py candidate.zip` from the directory
+containing clean sibling Git checkouts. The packager checks the generated pins,
+reads only committed files, refuses an existing output, and prints the archive's
+SHA-256. Release checks that compare Git revisions run in the checkouts before packaging.
+The archive is for building and using the libraries.
+
+## From Git repositories
+
+The clone scripts require commits available on their remotes. An unpublished
+candidate must use the archive or the corresponding local Git checkouts.
 
 Needed: Git, and a current stable Rust toolchain. For Godot: 4.7.
 

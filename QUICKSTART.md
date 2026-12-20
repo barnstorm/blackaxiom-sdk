@@ -1,9 +1,12 @@
 # Quickstart
 
-From nothing to a running host. You need Git and a current stable Rust toolchain.
+You need a current stable Rust toolchain. For a source archive, extract the whole archive,
+open the directory containing `COMMITS.json`, and start at step 2. Cargo may need to fetch
+third-party crates. The archive contains the BlackAxiom dependencies beside each other.
 
-This checkout uses local ANIMUS and SCRIBE commits. For a public install use the matching
-`v0.1.0` SDK and repositories. The new examples require the candidate pins in [the manifest](RELEASE-MANIFEST.json).
+This candidate uses local ANIMUS, OMEN, host and SCRIBE commits. A Git installation needs
+those exact [pins](RELEASE-MANIFEST.json). Until published, use the source archive for
+this candidate. For the public release use the matching `v0.1.0` SDK and repositories.
 
 **1. Get the repositories, side by side.** Cargo finds each by its path beside the others.
 
@@ -17,7 +20,7 @@ Do the same for `blackaxiom-edict`, `-animus`, `-omen`, `-oracle`, `-host` and `
 **2. Build SCRIBE.**
 
 ```powershell
-cargo build --manifest-path blackaxiom-scribe/Cargo.toml --bin scribe
+cargo build --locked --manifest-path blackaxiom-scribe/Cargo.toml --bin scribe
 ```
 
 The program is `blackaxiom-scribe/target/debug/scribe`. The rest of this page calls it `scribe`.

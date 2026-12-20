@@ -24,6 +24,9 @@ Do this before you open an editor. Break the requirement into sentences and give
 | runs: ticks, saves, loads, takes commands | **the host session** (`blackaxiom-host`, or `BlackAxiomSession` in Godot) | a small host |
 | is shown, heard, animated, moved on screen, or input | **your game engine** or other host | ordinary engine code |
 
+Stress-test the split with [six questions about system boundaries](guides/system-boundaries.md).
+Change the role holder, delay a receipt, conceal the evidence or remove a provider before adding machinery.
+
 **Choosing.** If two sensible people could not choose differently, it is not a choice but a rule (EDICT), even if the
 request calls it a decision. ANIMUS already scores goals and plans actions. Change who chooses only for a reason:
 the game has its own idea of the choice → a *chooser* in the host; you need a particular reusable algorithm → **ORACLE**.
