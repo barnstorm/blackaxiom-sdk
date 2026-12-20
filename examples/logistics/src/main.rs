@@ -4,14 +4,12 @@
 //!     cargo run
 //!     cargo run -- 25
 //!
-//! One run of this program is two dispatch rounds. The first round uses the priorities the project declared,
-//! which the host reads from the world rather than assuming (in this project south 20 over north 10, so the
-//! parcel goes south). The second round raises north's priority to the number on the command line: any number
-//! at or above south's declared priority sends the parcel north and any number below it leaves it south, and
-//! with equal priorities the engine's own order serves north first. Both rounds check, at every tick, that the
-//! hub and the two depots still hold one parcel between them, and that the depot that lost asks for the next
-//! shipment. The program exits nonzero when a parcel is lost, the wrong depot is served, or the loser stays
-//! quiet.
+//! One run of this program is two dispatch rounds. The first uses the priorities the project declares, which the host
+//! reads from the world (south 20 over north 10, so the parcel goes south). The second sets north's priority to the
+//! number on the command line: at or above south's it sends the parcel north, below it leaves it south. At every tick
+//! both rounds check that the hub, the mill and the two depots still hold two parcels between them. At the end they
+//! check what the depot that lost did about it: one that cannot wait has bought from the mill, one that can has queued.
+//! The program exits nonzero if any of that is wrong.
 //!
 //! Who owns what:
 //!
@@ -19,7 +17,7 @@
 //!   action `logistics:replenish`, which refuses a depot that is not short, a hub with no parcel, and a closed
 //!   window. [authored]
 //! - ANIMUS owns the choice. The dispatcher reads the public board through the project's perception rules and
-//!   ranks the short depots by the priority it believes; the loser wants a place in the next round. [authored]
+//!   ranks the short depots by the priority it believes. The depot that lost chooses for itself. [authored]
 //! - This host owns the clock, the input and the reading: it opens the dispatch window, posts one priority of
 //!   its own, steps the ticks and reads the balances through the session. [supplied by the game]
 //! - No chooser in the host, no OMEN, no ORACLE: their slots are empty. A game that already knows which depot
@@ -31,12 +29,13 @@ use nexus::{json, Value};
 
 const WORLD_ID: &str = "logistics";
 const RESOURCE: &str = "logistics:parcel";
-/// The hub and the two depots: the accounts that hold the parcels between them.
-const ACCOUNTS: [&str; 3] = ["account:hub:dispatch", "account:depot:north", "account:depot:south"];
+/// The accounts that hold the parcels between them, and how many there are.
+const ACCOUNTS: [&str; 4] = ["account:hub:dispatch", "account:supplier:mill", "account:depot:north", "account:depot:south"];
+const PARCELS: i64 = 2;
 const NORTH: &str = "depot:north";
 const SOUTH: &str = "depot:south";
-/// The run stops here: the window opens at tick 2, the dispatcher decides at tick 3, the loser queues at tick 4.
-const UNTIL: i64 = 6;
+/// The run stops here: the window opens at tick 2, the dispatcher decides at tick 3, the loser answers at tick 4.
+const UNTIL: i64 = 7;
 
 type Outcome<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -68,13 +67,13 @@ fn attribute(s: &Session, entity: &str, key: &str) -> Outcome<Value> {
     Ok(value)
 }
 
-/// The hub, the north depot and the south depot together hold exactly one parcel, or the round is wrong.
+/// The hub, the mill and the two depots together hold every parcel there is, or the round is wrong.
 fn conserved(s: &Session, tick: i64) -> Outcome<()> {
     let held = ACCOUNTS.iter().map(|a| held(s, a)).collect::<Result<Vec<_>, _>>()?;
     let total: i64 = held.iter().sum();
-    println!("tick {tick} hub {} north {} south {} ({} parcel)", held[0], held[1], held[2], total);
-    if total != 1 {
-        return Err(format!("tick {tick}: parcels are not conserved: hub {} + north {} + south {} = {}", held[0], held[1], held[2], total).into());
+    println!("tick {tick} hub {} mill {} north {} south {} ({total} parcels)", held[0], held[1], held[2], held[3]);
+    if total != PARCELS {
+        return Err(format!("tick {tick}: parcels are not conserved: hub {} + mill {} + north {} + south {} = {total}", held[0], held[1], held[2], held[3]).into());
     }
     Ok(())
 }
@@ -88,20 +87,27 @@ fn command(s: &mut Session, id: &str, command: &str, params: Value) -> Outcome<(
 }
 
 /// One tick of the session: what the world committed, what it answered the host, and the parcels it still holds.
-fn tick(s: &mut Session) -> Outcome<()> {
+/// Returns the depot the hub shipped to, in the tick it did.
+fn tick(s: &mut Session) -> Outcome<Option<String>> {
+    let mut shipped = None;
     let report = s.step_tick(s.tick() + 1, 1000).map_err(|e| e.message)?;
     for e in list(&report, "world_events") {
-        println!("tick {} {} {}", s.tick(), text(e, "type"), json::encode(e.get("payload").unwrap_or(&Value::Null)));
+        let payload = e.get("payload").unwrap_or(&Value::Null);
+        println!("tick {} {} {}", s.tick(), text(e, "type"), json::encode(payload));
+        if text(e, "type") == "logistics:replenish" {
+            shipped = Some(text(payload, "target").to_string());
+        }
     }
     for r in list(&report, "host_receipts") {
         println!("tick {} the world answered {} with {}", s.tick(), text(r, "operation_id"), text(r, "status"));
     }
-    conserved(s, s.tick())
+    conserved(s, s.tick())?;
+    Ok(shipped)
 }
 
 /// One dispatch round: open the window, raise north's priority when the round has one, step to the end,
-/// and return the depot that received the parcel. `priority` is `None` for the declared priorities.
-fn round(dir: &str, label: &str, priority: Option<i64>) -> Outcome<&'static str> {
+/// and check who was served and what the other depot did. `priority` is `None` for the declared priorities.
+fn round(dir: &str, label: &str, priority: Option<i64>) -> Outcome<()> {
     let mut s = Session::open(dir, WORLD_ID, 1, None, &[]).map_err(|e| e.message)?;
     // The project says `perceive_setup`: the actors see the world as it was set up before the first tick.
     s.perceive_setup().map_err(|e| e.message)?;
@@ -120,13 +126,13 @@ fn round(dir: &str, label: &str, priority: Option<i64>) -> Outcome<&'static str>
         let params = Value::map([("entity", NORTH.into()), ("key", "priority".into()), ("value", p.into())]);
         command(&mut s, "host:priority", "core:set_attr", params)?;
     }
+    let mut shipments = Vec::new();
     while s.tick() < UNTIL {
-        tick(&mut s)?;
+        shipments.extend(tick(&mut s)?);
     }
 
-    // Who received it, and who therefore asks for the next shipment.
-    let (north, south) = (held(&s, "account:depot:north")?, held(&s, "account:depot:south")?);
-    let winner = if north == 1 { NORTH } else if south == 1 { SOUTH } else { return Err(format!("{label}: nobody received the parcel").into()) };
+    // Who the hub served, and what the other one did about it.
+    let [winner] = shipments.as_slice() else { return Err(format!("{label}: the hub shipped {} times", shipments.len()).into()) };
     // With equal priorities the engine's own order serves north first, so the comparison is `>=`.
     let expected = match priority {
         Some(p) if p >= south_declared => NORTH,
@@ -137,12 +143,15 @@ fn round(dir: &str, label: &str, priority: Option<i64>) -> Outcome<&'static str>
         return Err(format!("{label}: the wrong depot won: {winner} (expected {expected})").into());
     }
     let loser = if winner == NORTH { SOUTH } else { NORTH };
-    let queued = attribute(&s, loser, "queued")?;
-    if queued != Value::Bool(true) {
-        return Err(format!("{label}: {loser} did not ask for the next shipment (queued {})", json::encode(&queued)).into());
+    // Nothing here decides for the loser. The host only knows what each reason should lead to, and checks it.
+    let critical = attribute(&s, loser, "critical")? == Value::Bool(true);
+    let queued = attribute(&s, loser, "queued")? == Value::Bool(true);
+    let bought = held(&s, &format!("account:{loser}"))? == 1;
+    if (bought, queued) != (critical, !critical) {
+        return Err(format!("{label}: {loser} (cannot wait: {critical}) should have {}", if critical { "bought from the mill" } else { "queued" }).into());
     }
-    println!("{label}: the parcel went to {winner}; {loser} asked for the next shipment");
-    Ok(winner)
+    println!("{label}: the parcel went to {winner}; {loser} {}", if bought { "could not wait and bought from the mill" } else { "could wait and queued for the next shipment" });
+    Ok(())
 }
 
 fn main() -> Outcome<()> {
@@ -163,6 +172,6 @@ fn main() -> Outcome<()> {
     round(&dir, "declared priorities", None)?;
     println!("north's priority taken from the command line: {priority}");
     round(&dir, &format!("priority {priority}"), Some(priority))?;
-    println!("both rounds: one parcel conserved at every tick, the right depot served, the loser queued");
+    println!("both rounds: every parcel accounted for at every tick, the right depot served, and the other acted on its own reason");
     Ok(())
 }

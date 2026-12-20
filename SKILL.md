@@ -57,8 +57,8 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 - **People who remember each other.** One deed can be a debt to one person and a grievance to another. Let the world hold
   what is owed, let each actor hold what it feels, and pass on the first without the second. A story may notice a
   friendship; it does not choose for anybody. See [the ferry](examples/ferry/README.md).
-- **Companies, depots, institutions.** An actor needs no body. Give a hub one shipment and two depots that want it, change
-  one priority, and check that nothing was made or lost. See [logistics](examples/logistics/README.md).
+- **Companies, depots, institutions.** An actor needs no body. Give a hub one shipment and two depots that want it for
+  different reasons. Change one priority: another depot goes without, and it does something else about it. See [logistics](examples/logistics/README.md).
 - **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
   or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).

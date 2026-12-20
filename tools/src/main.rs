@@ -174,9 +174,9 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     r.check(ok && out.contains("host reports action:carry by agent:wren: OK"), "templates/host-rust runs the warehouse", &out);
 
     // The export in a host that has neither SCRIBE, OMEN nor ORACLE. It checks the parcels itself and ends with what it found.
-    for (priority, winner) in [("5", "south"), ("30", "north")] {
+    for (priority, winner, then) in [("5", "south", "depot:north could not wait and bought from the mill"), ("30", "north", "depot:south could wait and queued for the next shipment")] {
         let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet", "--", priority], &sdk.join("examples/logistics"));
-        r.check(ok && out.contains(&format!("priority {priority}: the parcel went to depot:{winner}")), &format!("examples/logistics ships {winner} in a host of its own when north's priority is {priority}"), &out);
+        r.check(ok && out.contains(&format!("priority {priority}: the parcel went to depot:{winner}; {then}")), &format!("examples/logistics ships {winner} in a host of its own when north's priority is {priority}"), &out);
     }
 
     // Godot is optional: set GODOT to the console executable, with the binding's library in templates/host-godot/bin.

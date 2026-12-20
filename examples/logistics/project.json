@@ -3,7 +3,7 @@
   "format_version": 1,
   "project": {
     "id": "logistics:dispatch",
-    "label": "One parcel, two depots",
+    "label": "One parcel, two depots, two reasons",
     "version": "0.1.0",
     "world_id": "logistics",
     "seed": 1,
@@ -19,6 +19,10 @@
     {
       "id": "logistics:parcels",
       "label": "Parcels"
+    },
+    {
+      "id": "logistics:coins",
+      "label": "Coins"
     }
   ],
   "resources": [
@@ -26,6 +30,13 @@
       "id": "logistics:parcel",
       "label": "Parcel",
       "unit": "logistics:parcels",
+      "precision": 1,
+      "allow_debt": false
+    },
+    {
+      "id": "logistics:coin",
+      "label": "Coin",
+      "unit": "logistics:coins",
       "precision": 1,
       "allow_debt": false
     }
@@ -55,6 +66,16 @@
       "id": "window",
       "label": "The dispatch window is open",
       "type": "bool"
+    },
+    {
+      "id": "critical",
+      "label": "Cannot wait for the next shipment",
+      "type": "bool"
+    },
+    {
+      "id": "sells",
+      "label": "Sells parcels from its own stock",
+      "type": "bool"
     }
   ],
   "entity_types": [
@@ -74,6 +95,10 @@
         {
           "key": "queued",
           "type": "bool"
+        },
+        {
+          "key": "critical",
+          "type": "bool"
         }
       ]
     },
@@ -88,6 +113,17 @@
         },
         {
           "key": "window",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "logistics:supplier",
+      "label": "Supplier",
+      "holds_resources": true,
+      "attributes": [
+        {
+          "key": "sells",
           "type": "bool"
         }
       ]
@@ -111,7 +147,11 @@
       "attrs": {
         "short": true,
         "priority": 10,
-        "queued": false
+        "queued": false,
+        "critical": true
+      },
+      "balances": {
+        "logistics:coin": 3
       }
     },
     {
@@ -120,7 +160,21 @@
       "attrs": {
         "short": true,
         "priority": 20,
-        "queued": false
+        "queued": false,
+        "critical": false
+      },
+      "balances": {
+        "logistics:coin": 3
+      }
+    },
+    {
+      "id": "supplier:mill",
+      "type": "logistics:supplier",
+      "attrs": {
+        "sells": true
+      },
+      "balances": {
+        "logistics:parcel": 1
       }
     }
   ],
@@ -141,6 +195,20 @@
       "fields": [
         {
           "name": "target",
+          "kind": "entity"
+        }
+      ]
+    },
+    {
+      "id": "logistics:buy",
+      "label": "A depot buys a parcel elsewhere",
+      "fields": [
+        {
+          "name": "target",
+          "kind": "entity"
+        },
+        {
+          "name": "buyer",
           "kind": "entity"
         }
       ]
@@ -316,6 +384,165 @@
           }
         }
       ]
+    },
+    {
+      "id": "logistics:buy",
+      "label": "Buy a parcel for three coins",
+      "command": "core:emit",
+      "inputs": [
+        "target",
+        "buyer"
+      ],
+      "parameter_types": {
+        "target": "string",
+        "buyer": "string"
+      },
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "args": [
+              {
+                "event_field": "actor_id"
+              },
+              {
+                "event_field": "buyer"
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": {
+                    "event_field": "buyer"
+                  },
+                  "key": "short"
+                }
+              },
+              true
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": {
+                    "event_field": "target"
+                  },
+                  "key": "sells"
+                }
+              },
+              true
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {
+                  "account": {
+                    "op": "concat",
+                    "args": [
+                      "account:",
+                      {
+                        "event_field": "target"
+                      }
+                    ]
+                  },
+                  "resource": "logistics:parcel"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {
+                  "account": {
+                    "op": "concat",
+                    "args": [
+                      "account:",
+                      {
+                        "event_field": "buyer"
+                      }
+                    ]
+                  },
+                  "resource": "logistics:coin"
+                }
+              },
+              3
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {
+              "op": "concat",
+              "args": [
+                "account:",
+                {
+                  "event_field": "buyer"
+                }
+              ]
+            },
+            "to": {
+              "op": "concat",
+              "args": [
+                "account:",
+                {
+                  "event_field": "target"
+                }
+              ]
+            },
+            "resource": "logistics:coin",
+            "quantity": 3
+          }
+        },
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": {
+              "op": "concat",
+              "args": [
+                "account:",
+                {
+                  "event_field": "target"
+                }
+              ]
+            },
+            "to": {
+              "op": "concat",
+              "args": [
+                "account:",
+                {
+                  "event_field": "buyer"
+                }
+              ]
+            },
+            "resource": "logistics:parcel",
+            "quantity": 1
+          }
+        },
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {
+              "event_field": "buyer"
+            },
+            "key": "short",
+            "value": false
+          }
+        }
+      ]
     }
   ],
   "perception": [
@@ -396,6 +623,37 @@
       }
     },
     {
+      "id": "perception:my_need",
+      "label": "Know whether I can wait",
+      "event_type": "entity.created",
+      "recipients": {
+        "payload": "agents.id"
+      },
+      "subject": {
+        "value": "agent"
+      },
+      "predicate": {
+        "value": "critical"
+      },
+      "value": {
+        "payload": "attrs.critical"
+      }
+    },
+    {
+      "id": "perception:initial_sells",
+      "label": "Read who sells",
+      "event_type": "entity.created",
+      "subject": {
+        "payload": "id"
+      },
+      "predicate": {
+        "value": "sells"
+      },
+      "value": {
+        "payload": "attrs.sells"
+      }
+    },
+    {
       "id": "perception:board",
       "label": "Public dispatch board",
       "event_type": "entity.attribute_set",
@@ -451,6 +709,21 @@
       "wants": {
         "agent.queued": true
       },
+      "urgency": 100,
+      "priority_class": 10
+    },
+    {
+      "id": "goal:stay_open",
+      "label": "Get a parcel now, at a price",
+      "only_if": {
+        "hub:dispatch.sent": true,
+        "agent.short": true,
+        "agent.critical": true
+      },
+      "wants": {
+        "agent.short": false
+      },
+      "priority_class": 20,
       "urgency": 100
     }
   ],
@@ -497,6 +770,31 @@
           "target": "$actor"
         }
       }
+    },
+    {
+      "id": "action:buy",
+      "label": "Buy from whoever sells",
+      "requires": {
+        "agent.short": true,
+        "{seller}.sells": true
+      },
+      "produces": {
+        "agent.short": false
+      },
+      "targets": [
+        {
+          "name": "seller",
+          "believed": "sells",
+          "equals": true
+        }
+      ],
+      "performs": {
+        "command": "logistics:buy",
+        "params": {
+          "target": "{seller}",
+          "buyer": "$actor"
+        }
+      }
     }
   ],
   "archetypes": [
@@ -514,9 +812,11 @@
       "id": "archetype:depot",
       "label": "Customer depot",
       "goals": [
+        "goal:stay_open",
         "goal:queue"
       ],
       "actions": [
+        "action:buy",
         "action:queue"
       ]
     }
@@ -541,8 +841,8 @@
   "living_runs": [
     {
       "id": "run:regular",
-      "label": "South has higher priority",
-      "until": 6,
+      "label": "South ranks higher. North cannot wait, so it buys from the mill.",
+      "until": 7,
       "steps": [
         {
           "tick": 2,
@@ -563,11 +863,18 @@
           "equals": 0
         },
         {
+          "id": "mill",
+          "kind": "balance",
+          "entity": "supplier:mill",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
           "id": "north",
           "kind": "balance",
           "entity": "depot:north",
           "resource": "logistics:parcel",
-          "equals": 0
+          "equals": 1
         },
         {
           "id": "south",
@@ -577,27 +884,45 @@
           "equals": 1
         },
         {
-          "id": "winner",
-          "kind": "intent_count",
-          "action": "action:queue",
-          "actor": "agent:south",
-          "max": 0
+          "id": "paid",
+          "kind": "balance",
+          "entity": "supplier:mill",
+          "resource": "logistics:coin",
+          "equals": 3
         },
         {
-          "id": "loser",
+          "id": "north_buys",
           "kind": "intent_count",
-          "action": "action:queue",
+          "action": "action:buy",
           "actor": "agent:north",
           "status": "committed",
           "min": 1,
           "max": 1
+        },
+        {
+          "id": "north_queues",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "id": "south_queues",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:south",
+          "status": "committed",
+          "min": 0,
+          "max": 0
         }
       ]
     },
     {
       "id": "run:urgent",
-      "label": "North posts an urgent request",
-      "until": 6,
+      "label": "North's priority is raised. South can wait, so it queues and nobody pays.",
+      "until": 7,
       "steps": [
         {
           "tick": 2,
@@ -627,6 +952,13 @@
           "equals": 0
         },
         {
+          "id": "mill",
+          "kind": "balance",
+          "entity": "supplier:mill",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
           "id": "north",
           "kind": "balance",
           "entity": "depot:north",
@@ -641,27 +973,45 @@
           "equals": 0
         },
         {
-          "id": "winner",
-          "kind": "intent_count",
-          "action": "action:queue",
-          "actor": "agent:north",
-          "max": 0
+          "id": "paid",
+          "kind": "balance",
+          "entity": "supplier:mill",
+          "resource": "logistics:coin",
+          "equals": 0
         },
         {
-          "id": "loser",
+          "id": "south_queues",
           "kind": "intent_count",
           "action": "action:queue",
           "actor": "agent:south",
           "status": "committed",
           "min": 1,
           "max": 1
+        },
+        {
+          "id": "south_buys",
+          "kind": "intent_count",
+          "action": "action:buy",
+          "actor": "agent:south",
+          "status": "committed",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "id": "north_buys",
+          "kind": "intent_count",
+          "action": "action:buy",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 0,
+          "max": 0
         }
       ]
     },
     {
-      "id": "run:refused",
-      "label": "The hub is empty: a second shipment is refused",
-      "until": 6,
+      "id": "run:mill_shut",
+      "label": "The mill has stopped selling. North has to wait after all.",
+      "until": 7,
       "steps": [
         {
           "tick": 2,
@@ -673,7 +1023,80 @@
           }
         },
         {
-          "tick": 5,
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "supplier:mill",
+            "key": "sells",
+            "value": false
+          }
+        }
+      ],
+      "expect": [
+        {
+          "id": "hub",
+          "kind": "balance",
+          "entity": "hub:dispatch",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "mill",
+          "kind": "balance",
+          "entity": "supplier:mill",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
+          "id": "north",
+          "kind": "balance",
+          "entity": "depot:north",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "south",
+          "kind": "balance",
+          "entity": "depot:south",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
+          "id": "north_queues",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "north_buys",
+          "kind": "intent_count",
+          "action": "action:buy",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "id": "run:refused",
+      "label": "The hub is empty: a second shipment is refused",
+      "until": 7,
+      "steps": [
+        {
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "hub:dispatch",
+            "key": "window",
+            "value": true
+          }
+        },
+        {
+          "tick": 4,
           "command": "logistics:replenish",
           "params": {
             "target": "depot:north"
@@ -689,39 +1112,9 @@
           "equals": 0
         },
         {
-          "id": "north",
-          "kind": "balance",
-          "entity": "depot:north",
-          "resource": "logistics:parcel",
-          "equals": 0
-        },
-        {
-          "id": "south",
-          "kind": "balance",
-          "entity": "depot:south",
-          "resource": "logistics:parcel",
-          "equals": 1
-        },
-        {
           "id": "one_shipment",
           "kind": "event_count",
           "event_type": "logistics:replenish",
-          "min": 1,
-          "max": 1
-        },
-        {
-          "id": "one_transfer",
-          "kind": "event_count",
-          "event_type": "resource.transferred",
-          "min": 1,
-          "max": 1
-        },
-        {
-          "id": "loser",
-          "kind": "intent_count",
-          "action": "action:queue",
-          "actor": "agent:north",
-          "status": "committed",
           "min": 1,
           "max": 1
         }
