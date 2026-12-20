@@ -9,6 +9,28 @@ BlackAxiom is a set of separate engines for simulated worlds, with one authoring
 Most of what you write for it is **data** in a SCRIBE project, not code. The usual mistake is to write code for
 something an engine already does.
 
+## Start here when given an idea
+
+Keep the author's words. Make a separate working directory. The SDK is reference material.
+Read the [one-page worksheet](templates/decomposition.md) and fill it in for **one consequence**
+before trying to model the rest. If asked to implement, go on to a working test.
+
+1. Finish two sentences. "When ___ happens, ___ can observe ___, may choose ___, and ___ can refuse it because ___." Then "If only ___ changes, I expect ___ instead." Omit choice when a rule is automatic.
+2. Identify what the game already supplies. For each missing part, use the table below. Give the world a fact once. Give each observer its own evidence and reasons. A name like "council" does not by itself require an actor. A council needs agency when it can choose between legal alternatives.
+3. Pick the smallest working shape. Use [world](templates/project-world/project.json) for rules, [narrative](templates/project-narrative/project.json) for developments from events, [per occurrence](templates/project-per-thing/project.json) when several cases can be open at once, or [combined](templates/project-full/project.json) for independent action. For a game-owned world or decision function, start with [host integration](guides/host-integration.md). Retain whichever slots the game already fills.
+4. Copy only the relevant source into your working directory. Remove unrelated content and test expectations. Declare the user's names once. For exact fields and real uses run `python tools/lookup.py world_actions perception living_runs` from the SDK, or search [schemas](schemas/README.md). The [lookup tool](tools/README.md) needs only Python 3. Do not invent keys.
+5. Run the [verification loop](#5-work-in-this-order) on your own content. Include the changed-input run. In a disposable copy, make one expectation wrong and see it fail by name. Restore it. Give the author the ownership decisions, the editable field, both observed outcomes, the commands and any missing host code. Never report a copied template's success as proof of their idea.
+
+If only the SDK is installed, decomposition and schema lookup work immediately. In a Windows agent kit,
+use the supplied `../bin/scribe.exe` relative to this folder. Otherwise locate `scribe` on PATH
+or build it from the [matching source](QUICKSTART.md). Record anything you could not run.
+
+**A deadline with no decision maker.** Combine the world and narrative sections in one project,
+with `"modules": {"world": true, "actors": false, "narrative": true}`. Keep one shared event name.
+Test whether a direct command can bypass the deadline. Check the [world precondition](guides/world-modeling.md#one-timestamp-two-operations)
+and the [narrative request](guides/narrative-developments.md#a-deadline-is-not-permission) separately.
+The request can be queued a tick before the world commits.
+
 ## 1. Decompose the requirement first
 
 Do this before you open an editor. Break the requirement into sentences and give each one an owner:
@@ -102,15 +124,14 @@ a game's content into an engine.
 ## 5. Work in this order
 
 1. Decompose (section 1). Name the nouns, facts, actions and events once.
-2. Declare it: start from a [template](templates/README.md). Only a game that keeps a world of its own links ANIMUS
-   directly ([example](examples/decisions/README.md)). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
+2. Declare it using a [template](templates/README.md). A game that keeps its own world can link ANIMUS
+   directly ([example](examples/decisions/README.md)) or provide a world to the host session. For ideas, look at the [domain sketches](domain-packs/README.md): economy,
    society, civilization, survival, narrative, artificial life. **They are examples, not the way to do it.** Most
    requirements can be built in several ways, with different parts or with none. Where the choice changes the result, put it
    to the person you work for, and do not give a sketch's choice as BlackAxiom's.
 3. For the SCRIBE path, continue through step 6. Write `project.json`. Take every key and `core:` name from [schemas/](schemas/README.md). Never guess one.
-4. Write a **living run** that states what should happen *and what should be refused*.
-5. `scribe validate` until it reports nothing you cannot explain. A refusal you expect (a full shelf) is a passing step with its
-   `expect_code`, not a warning to live with. `scribe run`. `scribe export`.
+4. Choose the [right kind of test](guides/simulation-testing.md). Use `living_runs` with `expect` for observable consequences. Use a world `scenarios` step with `expect: "failed"` and the exact `expect_code` for a refused command. Use `trials` for narrative alone. Put external inputs in steps. Leave an actor's choice to its decision provider.
+5. Run `scribe validate <dir> --json`. Fix the first source field it names. Repeat until every diagnostic is accounted for. Run `scribe run <dir>` and check the named assertions for both branches. A successful exit with no relevant assertions proves nothing. Run `scribe export <dir>` after the tests pass. On failure, an existing export may be stale.
 6. Connect a [host](guides/host-integration.md) to `dist/`.
 
 ```text

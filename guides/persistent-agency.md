@@ -115,7 +115,12 @@ A perception rule tells an actor something. A **learning rule** moves what it es
 - **Things that happen together become linked** (Hebbian learning) with `"given": {"{subject}.ringing": true}`: the event counts
   only while the actor believes that. `"otherwise": 0` makes the link weaken when the two happen apart. The first belief's
   `expires_after` is how close together counts.
-- An actor learns only from events it may see, and once from each. A `belief_decay` rule on the same name makes it forget.
+- An actor learns only from events it may see. Reusing the same event ID within
+  `keep_evidence_ticks` protects against a repeated lesson. A new ID counts as new evidence.
+  A `belief_decay` rule on the same predicate reduces confidence by `per_tick` at each
+  `interval_ticks` boundary. Omit the interval for every tick. When the estimate is forgotten,
+  check for an absent belief. An old receipt can still be recognized as a duplicate within
+  the evidence window. Use `save_load_at` just before a fade to test persistence.
 - Let the world keep what is *true between* two people, such as a debt or an alliance. Learn what is one actor's *private
   estimate*, such as wariness or which supplier delivers.
 

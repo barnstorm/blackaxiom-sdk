@@ -97,10 +97,26 @@ OMEN never changes the world and never makes an actor do something.
   ```
 
   Use it rarely. Each one takes a choice away from an actor.
-- **The parameters of a request are fixed values.** They cannot take the thing a role is bound to, or a value from the
-  event. A host task still says which thing it is about (`binding_references`), but a *world* action for "this stall"
-  needs the stall written out, so a graph that changes the world is written for each one. This is a limit of OMEN today.
+- **World request parameters are literal.** A bound `actor` role supplies `actor_id` and supersedes
+  a literal fallback. An assignment for just the fallback cannot cover the role. Other parameters
+  cannot interpolate roles or event fields. For a dynamic target, a host task can use
+  `binding_references` and submit the corresponding command through the world's normal checks.
+  For a fixed target, name it in `parameters`. SCRIBE checks both start and outcome requests
+  against the project's world. Use the action's declared parameter types.
 - A request made at tick T takes effect at T+1 at the earliest. Test for "by tick", not "at once".
+
+### A deadline is not permission
+
+Ask what happens if a caller submits the same operation early, or the world changes before commit.
+If acting early is illegal, enforce time in the world precondition too. In EDICT, store the
+triggering tick from `{"event_field":"$tick"}` in an integer attribute on the original action.
+Compare the attempted action's tick to that stored value plus the allowed interval. Choose
+`gt` for strictly after and `ge` for at or after. Check current eligibility again at commit.
+Keep the interval in one authoritative place. An OMEN deadline alone schedules an opportunity.
+
+Test just before, at, and after the boundary. Try the command directly as well. A graph resolving
+or a host accepting a request does not prove a transfer occurred. Verify the world event count
+and the resulting attribute or balance. Never infer a stable permission from a caller ID found in a trace.
 
 ## Good habits
 

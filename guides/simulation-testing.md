@@ -48,7 +48,49 @@ to say when the step runs: `validate` is silent, and the step passes with `"expe
 would be refused without ever testing what it is about. Always give the `expect_code`: a step that accepts any refusal is
 warned when its request is malformed. To test a malformed request on purpose, say `"expect_code": "INVALID_SCHEMA"`.
 
-The fields of each are described at the top of `blackaxiom-scribe/src/living.rs`.
+## Living runs without reading engine source
+
+`graphs` is an array of graph IDs to start. Put commands in `steps`, never in `graphs`.
+Each step is an object with an absolute `tick`, `command` and `params`, or a host operation
+such as `claim`, `release` or `demand`. A fresh world completes setup at tick 1.
+The first command can run at tick 2. `until` is a duration from the starting frontier.
+Inspect the tick report before interpreting the final state.
+
+`expect` is a list of assertions. Give each a distinct `id` and `kind`. Use the following
+fields with the declared names in your project. For counts, set both `min` and `max` to
+one to rule out duplicate effects, or both to zero to prove nothing happened.
+
+| Question | Kind | Fields to supply |
+|---|---|---|
+| Was a world change committed? | `event_count` | `event_type` and bounds |
+| What is true at the end? | `attribute` or `fact` | `entity` and `key`, or `subject` and `predicate`, with `equals` or `absent` |
+| How much remains? | `balance` | `entity` or `account`, `resource`, then `equals` or bounds |
+| What did the observer learn? | `belief` | `actor`, `fact` in subject.predicate form, then `equals` or `absent` |
+| What goal or plan survived? | `goal` or `plan` | `actor`, with `equals` for a goal, or `goal` and `steps` for a plan |
+| Which action did it try, and why? | `intent_count` or `basis_cites` | `action`, with `status` and bounds for intents or `predicate` for evidence |
+| Did a result arrive? | `outcome_count` | `ok`, optional `code` for a rejection, and bounds |
+| Did the development reach the expected outcome? | `occurrence_count` | `graph`, `node`, optional `outcome`, and bounds |
+| What became of the obligation? | `obligation_count` | `graph`, `obligation`, `status`, optional `disposition`, and bounds |
+
+For a private observation compare these two different assertions. Substitute your own
+actor and fact. Use the first for no knowledge and the second for knowledge of a negative.
+
+```json
+[
+  {"id":"unknown","kind":"belief","actor":"agent:a","fact":"item:x.disputed","absent":true},
+  {"id":"known_clear","kind":"belief","actor":"agent:b","fact":"item:x.disputed","equals":false}
+]
+```
+
+Pair a negative check with a positive one. Switch only the recipient and prove that
+the same actor can learn the very same fact. Otherwise a misspelled actor or fact
+could make an absence check pass. Check the belief and the resulting intent separately.
+Use `scribe run <dir> <id> --json`
+to inspect a single run. Compare with a run that changes one input, keeps the facts
+fixed but changes priorities, or changes hidden facts while keeping the evidence fixed.
+For the last case the uninformed actor must make the same decision. The [market](../examples/market/project.json)
+contains absent-belief checks. Use `python tools/lookup.py belief intent_count` from the SDK
+to find more examples.
 
 ## What a good set of runs has
 
@@ -58,7 +100,7 @@ The fields of each are described at the top of `blackaxiom-scribe/src/living.rs`
 4. **Who does *not* know.** An actor that was not told must not act. This catches actors reading the world by magic.
 5. **The same content carried out by a host**, with `claim` and `host.actions`.
 
-The warehouse has 1, 2, 3 and 5; the [patrol sketch](../domain-packs/README.md) has 4. **Then break it on purpose once**, for
+The warehouse covers 1, 2, 3 and 5. For 4 compare the observers in [senses](../examples/senses/README.md). **Then break it on purpose once**, for
 example by changing a deadline, and see the run fail. A run that cannot fail proves nothing.
 
 ## When a run fails

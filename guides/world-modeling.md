@@ -48,9 +48,30 @@ An entity of a type with `holds_resources: true` gets the account `account:<enti
 - An action can make a new thing: `core:create_entity`, with its id from an input. See `my:open_ticket` in
   [project-per-thing](../templates/project-per-thing/project.json).
 - Call the thing the action is done to `target`. Developments find it by that name.
-- A refusal does not say which part of the precondition failed. To explain it, the host asks for the facts and shows them.
-- **Without a precondition the world never refuses the action.** Put the limit here, not in the host and not in the
-  actor. An actor may be wrong about the world; the world is not.
+- A precondition failure does not identify the failed clause. Explain only what the caller may read.
+- **Put domain limits in the precondition.** An actor can act on a stale belief. The world rechecks
+  eligibility even for a direct command. Other checks such as types, balances and execution authority
+  can also prevent a change. Use `parameter_types` for required typed inputs to authored actions.
+  EDICT accepts `string`, `integer`, `bool` and `value` there. An entity ID travels as a string.
+
+### One timestamp, two operations
+
+When the first operation commits, give its `core:set_attr` effect an integer attribute
+and use `{"event_field":"$tick"}` as its value. Then in the second operation's
+precondition compare the current tick with the stored tick plus the permitted wait.
+For a target with an `issued_tick` attribute and a three-tick window, this fragment
+allows action strictly after the window.
+
+```json
+{"op":"gt","args":[
+  {"event_field":"$tick"},
+  {"op":"add","args":[{"attr":{"entity":{"event_field":"target"},"key":"issued_tick"}},3]}
+]}
+```
+
+Also require that issuance happened and the target is still eligible. Check the same
+deadline through the direct command and the narrative request. When the interval
+also appears in graph content, test both boundaries together after any change.
 
 ## A rule
 
