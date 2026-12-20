@@ -14,6 +14,12 @@ chooses for actors, or is the world itself.
    Copy-Item ../../../blackaxiom-godot/target/release/blackaxiom_godot.dll bin/
    ```
 
+   On Linux use the same Cargo command and copy the shared object instead.
+
+   ~~~sh
+   cp ../../../blackaxiom-godot/target/release/libblackaxiom_godot.so bin/
+   ~~~
+
 2. Copy `blackaxiom.gdextension`, `bin/` and `host.gd` into your project, and your export folder too.
 3. Use it:
 
@@ -40,3 +46,14 @@ The first `--import` of a project crashes after it has saved. That is known; run
 
 The export folder is opened by the library, not by Godot: give it a real path on disk
 (`ProjectSettings.globalize_path`), and ship the folder beside the game rather than inside the `.pck`.
+
+## Headless verification
+
+Set `GODOT` to the absolute path of your Godot 4.7 executable and run the [SDK check](../../installation/README.md#checking-it).
+The test uses a new project in the SDK scratch directory. It lists the extension in that project's
+`.godot/extension_list.cfg` before the first scan. This avoids a Godot 4.7.2 shutdown crash observed
+when import discovers the extension during that scan. Existing editor caches are left alone.
+
+The import must exit successfully in one attempt. The runner checks both world providers, requires
+a passing result and rejects errors and leaked objects even after a passing assertion. The example
+owns its chooser and world nodes and frees them when their sessions have finished.

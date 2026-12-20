@@ -23,7 +23,7 @@ The archive is for building and using the libraries.
 
 ## From Git repositories
 
-Start in a fresh directory. Clone the SDK once, then run the installer for your shell from the same directory.
+Start in a fresh directory. Authenticate Git for the private SDK repository. Clone the SDK once, then run the installer for your shell from the same directory. The seven dependencies of the default install are public.
 
 ~~~sh
 git clone --branch release-authoring https://github.com/barnstorm/blackaxiom-sdk
@@ -53,6 +53,14 @@ Each installer clones missing repositories at the exact commits in [RELEASE-MANI
 Existing folders are left untouched. The installer stops if a dependency is at another revision, has local changes or is not a Git checkout root. Keep that workspace and start in an empty directory. Add `-Godot` (or `--godot`) for the private Godot binding only if you have access.
 
 Then see [QUICKSTART.md](../QUICKSTART.md), step 2.
+
+For Linux and WSL, work in the Linux home directory. With a Linux Rust toolchain, run this after the shell installer.
+
+~~~sh
+cargo run --locked --manifest-path blackaxiom-scribe/Cargo.toml --bin scribe -- run blackaxiom-sdk/templates/project-full
+~~~
+
+The Linux agent kit also works without a source build. Extract the complete archive on a Linux filesystem and run `./bin/scribe run blackaxiom-sdk/templates/project-full` inside the extracted directory. The supplied executable targets x86-64 Linux with glibc.
 
 ## Giving the skill to an agent
 

@@ -4,7 +4,7 @@ Turn one consequence of a game or story idea into a runnable test. Declare a wor
 
 ## Start with a working project
 
-This branch is the **release-authoring candidate** after v0.1.0. Use Git and stable Rust in a new directory. If you already cloned this branch, skip the first command.
+This branch is the **release-authoring candidate** after v0.1.0. Use Git and stable Rust in a new directory. The SDK clone requires repository access. The seven pinned dependencies are public. If you already cloned this branch, skip the first command.
 
 ~~~powershell
 git clone --branch release-authoring https://github.com/barnstorm/blackaxiom-sdk

@@ -3,6 +3,7 @@
 Run the commands from the directory containing `blackaxiom-sdk`. Pick your installation.
 
 - **Windows agent kit** — extract it, run `$env:Path = (Resolve-Path ./bin).Path + ";" + $env:Path` in PowerShell and go to step 3. The CLI works without Rust. Building a host requires the matching sources and Rust.
+- **Linux agent kit** — extract it on a Linux filesystem, run `export PATH="$PWD/bin:$PATH"` from the extracted directory and go to step 3. For WSL use the Linux shell.
 - **Source archive** — extract it, open the directory containing `COMMITS.json` and start at step 2.
 - **Git** — start at step 1 in a new directory. These instructions use the `release-authoring` branch. For the tagged version use `v0.1.0` throughout.
 

@@ -155,6 +155,43 @@ fn broken(r: &mut Report, scribe: &Path, ferry: &Path, work: &Path) {
     }
 }
 
+// Always test a fresh project, without using or changing a developer's editor cache.
+// Godot 4.7.2 can abort on shutdown when an import discovers a Rust extension mid-scan.
+// List the extension before starting Godot. The import itself must succeed on the first try.
+fn godot_fixture(src: &Path, dir: &Path) -> std::io::Result<()> {
+    use std::fs;
+    fs::create_dir(dir)?;
+    for entry in fs::read_dir(src)? {
+        let file = entry?.path();
+        if file.is_file() && matches!(file.extension().and_then(|e| e.to_str()), Some("gd" | "gdextension" | "godot")) {
+            fs::copy(&file, dir.join(file.file_name().unwrap()))?;
+        }
+    }
+    fs::create_dir(dir.join("bin"))?;
+    let lib = format!("bin/{}blackaxiom_godot{}", std::env::consts::DLL_PREFIX, std::env::consts::DLL_SUFFIX);
+    fs::copy(src.join(&lib), dir.join(lib))?;
+    fs::create_dir(dir.join(".godot"))?;
+    fs::write(dir.join(".godot/extension_list.cfg"), "res://blackaxiom.gdextension\n")
+}
+
+fn godot_ok(success: bool, output: &str, require_pass: bool) -> bool {
+    success && (!require_pass || output.lines().any(|l| l.trim() == "PASS"))
+        && !output.lines().any(|l| l.contains("ERROR:") || l.contains("leaked at exit")
+            || l.trim_start().starts_with("FAIL ") || l.trim() == "FAIL")
+}
+
+#[test]
+fn godot_requires_clean_shutdown_even_after_passing_assertions() {
+    assert!(godot_ok(true, "PASS\n", true));
+    assert!(godot_ok(true, "imported", false));
+    assert!(!godot_ok(true, "imported", true));
+    assert!(!godot_ok(false, "PASS\n", true));
+    for issue in ["SCRIPT ERROR: parse error", "FAIL missing event", "WARNING: 7 ObjectDB instances were leaked at exit", "ERROR: 2 resources still in use at exit"] {
+        assert!(!godot_ok(true, &format!("PASS\n{issue}"), true));
+        assert!(!godot_ok(true, issue, false));
+    }
+}
+
 fn check(sdk: &Path, workspace: &Path) -> usize {
     let mut r = Report { failed: 0, quiet: None };
     for (file, v) in schemas::all() {
@@ -233,19 +270,15 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     match std::env::var("GODOT") {
         Err(_) => println!("skip templates/host-godot (set GODOT to check it)"),
         Ok(godot) => {
-            let dir = sdk.join("templates/host-godot");
-            // Godot 4.7.2 can crash on shutdown after the first import (binding README).
-            let cache = dir.join(".godot");
-            let fresh = !cache.exists();
-            let import = || run(Path::new(&godot), &["--headless", "--path", ".", "--import"], &dir);
-            let (mut imported, mut log) = import();
-            if !imported && fresh && cache.is_dir() {
-                eprintln!("First Godot import failed after creating the cache. Retrying once.\n{log}");
-                (imported, log) = import();
+            let dir = work.join("host-godot");
+            if let Err(error) = godot_fixture(&sdk.join("templates/host-godot"), &dir) {
+                r.check(false, "templates/host-godot prepares a fresh project", &format!("Check the binding in templates/host-godot/bin. {error}"));
+                return r.failed;
             }
-            r.check(imported, "templates/host-godot imports", &log);
+            let (imported, log) = run(Path::new(&godot), &["--headless", "--path", ".", "--import"], &dir);
+            r.check(godot_ok(imported, &log, false), "templates/host-godot imports", &log);
             let (ok, out) = run(Path::new(&godot), &["--headless", "--path", ".", "-s", "res://check.gd", "--", &e], &dir);
-            r.check(ok && out.lines().any(|l| l.trim() == "PASS"), "templates/host-godot runs the warehouse, with EDICT and with world.gd", &out);
+            r.check(godot_ok(ok, &out, true), "templates/host-godot runs the warehouse, with EDICT and with world.gd", &out);
         }
     }
     r.failed

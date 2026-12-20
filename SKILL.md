@@ -21,8 +21,8 @@ before trying to model the rest. If asked to implement, go on to a working test.
 4. Copy only the relevant source into your working directory. Remove unrelated content and test expectations. Declare the user's names once. For exact fields and real uses run `python tools/lookup.py world_actions perception living_runs` from the SDK, or search [schemas](schemas/README.md). The [lookup tool](tools/README.md) needs only Python 3. Do not invent keys.
 5. Run the [verification loop](#5-work-in-this-order) on your own content. Include the changed-input run. In a disposable copy, make one expectation wrong and see it fail by name. Restore it. Give the author the ownership decisions, the editable field, both observed outcomes, the commands and any missing host code. Never report a copied template's success as proof of their idea.
 
-If only the SDK is installed, decomposition and schema lookup work immediately. In a Windows agent kit,
-use the supplied `../bin/scribe.exe` relative to this folder. In a Git checkout look beside the SDK for
+If only the SDK is installed, decomposition and schema lookup work immediately. In an agent kit,
+use `../bin/scribe` on Linux or `../bin/scribe.exe` on Windows relative to this folder. In a Git checkout look beside the SDK for
 `../blackaxiom-scribe/target/debug/scribe` or its release build. For a standalone skill, ask the host environment
 for the matching `scribe` on PATH or follow the [pinned install](QUICKSTART.md) in a fresh workspace.
 Run `scribe run --help` before authoring. Record anything you could not run.
