@@ -9,6 +9,7 @@ mod shelter;
 
 fn main() {
     shelter::run();
+    board();
 }
 
 // For a game that already has a world of its own. A tiny fixed menu: the game supplies observations.
@@ -92,5 +93,21 @@ impl Player {
         self.turn += 1;
         self.kernel.step(self.turn, 16).unwrap();
         self.kernel.plans[self.who].steps[0].clone()
+    }
+}
+
+// For an existing board game. The game offers two legal tiles with public
+// values. No opponent hand enters this interface.
+fn board() {
+    for (deny, expected) in [(0, "amber"), (1000, "jade")] {
+        let mut seat = Player::new("blue", &["amber", "jade"], &[("points", 1000), ("denied", deny)]);
+        for (tile, points, denied) in [("amber", 4_i64, 1_i64), ("jade", 2, 5)] {
+            seat.see(tile, "legal", true);
+            seat.see(tile, "points", points);
+            seat.see(tile, "denied", denied);
+        }
+        let proposal = seat.choose();
+        assert_eq!(proposal, expected);
+        println!("Blue proposes {proposal} with denial weight {deny}.");
     }
 }

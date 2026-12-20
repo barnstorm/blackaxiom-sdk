@@ -29,6 +29,21 @@ scribe validate blackaxiom-sdk/examples/shelter
 scribe run blackaxiom-sdk/examples/shelter
 ~~~
 
+## Connecting movement in a game
+
+The runs simulate a survey. For example, the game reports `{"place": "shelter:depot", "reachable": true, "cover": 800}`
+as the parameters of `shelter:survey`. Check the exact field names in the run before wiring a host.
+
+For distant travel use a route cost and an arrival tick. Near the player, ask the game's navigation system
+for reachable entrances and cover. Share the mesh and send only the relevant samples. This example uses
+one public result per place. If clearance differs by actor, scope the result to that actor.
+
+**Illustrative handoff.** Freeze coarse progress at a committed tick. Give the local mover the same actor,
+trip, cargo account and reservation IDs, plus the remaining distance. Keep cargo and capacity with the
+world. Confirm arrival once against the same trip before settling, or release the reservation on cancellation.
+On dematerialization resume coarse progress from the last confirmed position. The runs enforce bay capacity.
+They do not implement cargo, reservations or a physical mover.
+
 ## Why the decision waits for the survey
 
 Both goals wait until the survey board is posted (`only_if` on `shelter:board.surveyed`, as the logistics

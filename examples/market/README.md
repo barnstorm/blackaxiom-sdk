@@ -20,3 +20,14 @@ filled in, with the assumptions put back to the designer; [project.json](project
 ```powershell
 scribe run blackaxiom-sdk/examples/market
 ```
+
+## Whose decision was it?
+
+The deadline in this project is an authored opportunity. OMEN requests `market:go_unanswered`.
+The world decides whether it can happen. The merchant can then pursue `goal:close_up`.
+A story request grants no right to close someone else's stall.
+
+For a response that starts with the actor's memory instead, run
+`scribe run blackaxiom-sdk/examples/ferry run:torn` and compare `run:cleared`.
+The same skipper can retaliate or repay. The [ferry experiment](../ferry/README.md)
+changes the priority of the grievance while keeping the debt and actors fixed.

@@ -50,7 +50,7 @@ Try changing one fact with the actor held fixed, then change the actor with the 
   observations and let its own priorities decide. Follow [the porter and courier](examples/shelter/README.md).
 - **Board games.** A seat can be the actor. A tile offers points and can deny an opponent a win.
   Wake the CPU on its turn. The board enforces the same rules for every player. Follow
-  [two CPUs drafting tiles](examples/draft/README.md). The board needs no story or continuous clock.
+  [two CPUs drafting tiles](examples/draft/README.md). For a game-owned board see [a single CPU turn](examples/decisions/README.md). Neither needs a story or continuous clock.
 - **Senses.** Start with the signal, the observer and what can block it. A sound can justify inspection
   while its source remains hidden. Test two worlds with the same sound and different hidden causes.
   See [hearing and sight](examples/senses/README.md).

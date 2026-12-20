@@ -2,6 +2,9 @@
 
 From nothing to a running host. You need Git and a current stable Rust toolchain.
 
+This checkout uses local ANIMUS and SCRIBE commits. For a public install use the matching
+`v0.1.0` SDK and repositories. The new examples require the candidate pins in [the manifest](RELEASE-MANIFEST.json).
+
 **1. Get the repositories, side by side.** Cargo finds each by its path beside the others.
 
 ```powershell

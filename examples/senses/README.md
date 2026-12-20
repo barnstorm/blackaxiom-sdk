@@ -5,7 +5,7 @@
 > through the wall, a sight of damage only where there is a view, nothing at all in the yard. This should hold for
 > any operators, in any rooms, with no player watching.
 
-Nothing in [project.json](project.json) names an operator or says who does what. All three share one archetype and
+The rules in [project.json](project.json) apply to every operator. All three share one archetype and
 differ only in where they are. The wall and the reach of sound are facts of the world, one attribute per room, and
 no rule names a room.
 
@@ -24,13 +24,31 @@ where an operator is is the game's to move — so the corridor operator is the o
 `run:stepped_out` is the same world with the sighted operator gone: the damage shows to nobody, and nobody stops
 anything.
 
+## Which machine is damaged?
+
+Run `scribe run blackaxiom-sdk/examples/senses run:closed_seven` and then `run:closed_eight`.
+Both presses thump at tick 3. Only the damaged machine changes between runs. The workshop is empty.
+
+| Run prefix | Corridor operator's evidence | Check |
+|---|---|---|
+| `closed_` at tick 4 | Both sources audible. Neither sound carries a diagnosis. | Both thumping beliefs true, both damage beliefs absent, zero stops |
+| `open_` at tick 9 | The wall opens before the thumps. Sight identifies the damaged press. | One stop, only that press stops running |
+| `quiet_` at tick 14 | The wall stays closed and there are no more thumps. | One inspection, both sounds expired, neither diagnosis learned |
+
+The sound names a machine and a room. An absent damage belief means the operator cannot tell.
+Only sight teaches damage, and the stop receipt goes to the operator who acted.
+Change the corridor's `sees` to true in a copy. The closed runs should now fail on the damage belief for
+the faulty machine. The other machine remains unknown.
+
 ## How the thump travels
 
 `senses:thump` raises the press's counter. Two stabilization rules then work through the rooms, one room at a
 time: every room that `hears` the workshop gets a `senses:sound` event, witnessed at that room; every room that
 `sees` the workshop gets a `senses:sight` event, if the press is damaged, witnessed at that room. Each room's own
 `hears` and `sees` decide, so opening the wall is one attribute on one room, and a room that reaches nowhere
-hears nothing. Both rules read one press, `press:seven`. For several presses, give each its own counter in the rooms it reaches.
+hears nothing. Each of the two presses has a pair of rules and its own room counters.
+This small example scales with the number of press and room combinations. For a large level, let the game
+supply the audible and visible events from its spatial queries instead.
 
 A witnessed event reaches the individuals who are in its place, and nobody else. The sound reading expires after
 three ticks and the sight after eight: the operators go back to their work when the reading fades, and by the end
@@ -66,7 +84,7 @@ scribe export blackaxiom-sdk/examples/senses
 | What each operator believes: the thumping they heard, the damage they saw, and when it fades | each operator, ANIMUS — **authored** perceptions |
 | What each operator wants: stop the seen damage (class 30), look at the heard press (20), work (10) | each operator, ANIMUS — **authored** |
 | The hidden cause, where the operators are, the wall, when the press thumps, the bid and the card | the host — **supplied by the game** |
-| One press, three rooms, three ticks of sound, eight of sight, 400 against 300 | **only illustrative** |
+| Two presses, three rooms, three ticks of sound, eight of sight, 400 against 300 | **only illustrative** |
 
 The steps of a living run stand in for what a game would send: the thump, the damage, the wall, a move, a bid.
 Nothing else drives anything.

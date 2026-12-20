@@ -11,7 +11,18 @@ Run from the folder that holds the repositories.
 cargo run --release --locked --manifest-path blackaxiom-sdk/examples/decisions/Cargo.toml
 ~~~
 
-It prints `Porter pier -> depot -> pier. Courier pier. Reopened: depot.` and stops with an error if any choice differs.
+The shelter check prints `Porter pier -> depot -> pier. Courier pier. Reopened: depot.` and stops with an error if any choice differs.
+
+## One CPU turn on your board
+
+See `board()` in [main.rs](src/main.rs). The game owns the two legal moves and their public values.
+ANIMUS gets only the permitted observations. Amber offers four points and denies one, jade offers
+two and denies five. Run the command above to see Blue propose amber with denial weight 0 and
+jade with weight 1000. Change the second weight to 100 and the assertion expecting jade fails.
+Each comparison starts with a fresh seat. The host still has to recheck legality and commit a move.
+
+Use a plain maximum if points alone always decide. For a whole match with persistent private learning
+see [draft](../draft/README.md). This single-turn demonstration links neither OMEN nor ORACLE.
 
 ## Try one change
 

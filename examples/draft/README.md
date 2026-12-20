@@ -37,6 +37,22 @@ scribe run blackaxiom-sdk/examples/draft
 
 `run:learns` is also saved and loaded after tick 40, between two matches: what Blue learned survives a save.
 
+## What changes the next move?
+
+In `run:recovery`, Blue plays Red a sixth time. The previous two wins reduced its estimate to 468.
+The weight in `goal:deny` reads the current opponent through `{"belief": "{agent.across}.wary", "weight": 1000}`.
+At 468 it loses to the score goal's 500. Blue takes amber again, loses and reaches 601.
+Look for `blue_scores` 4, `blue_denies` 2 and `red_wins` 4. Green has no estimate of Red.
+
+The game supplies seats. The world's settlement rule emits one result, and the two learning rules route
+it to the winner and loser. The game never has to select a move from a win count. Only feed confirmed
+outcomes into these rules. A second event ID describes new evidence.
+
+To check a repeated event ID and evidence hidden even from a named recipient, run
+`cargo test --manifest-path blackaxiom-animus/Cargo.toml --test learning`.
+These are separate provider tests. The default evidence retention is 100 ticks.
+Keep the original event identity and handle retries beyond that window in your game.
+
 ## Try one change
 
 Make a copy of the project, change one thing, and run it. The run fails where the play differs, and shows what it observed.

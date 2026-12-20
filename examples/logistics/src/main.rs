@@ -13,7 +13,7 @@
 //!
 //! Who owns what:
 //!
-//! - EDICT owns the parcels, the accounts, the priorities and the refusals. Nothing moves except by the world
+//! - EDICT owns the parcels, the accounts, the priorities and the refusals. The hub ships through the world
 //!   action `logistics:replenish`, which refuses a depot that is not short, a hub with no parcel, and a closed
 //!   window. [authored]
 //! - ANIMUS owns the choice. The dispatcher reads the public board through the project's perception rules and
@@ -49,7 +49,11 @@ fn text<'a>(v: &'a Value, key: &str) -> &'a str {
 
 /// How much of the resource one account holds, read through the contract like any host reads it.
 fn held(s: &Session, account: &str) -> Outcome<i64> {
-    let query = Value::map([("kind", "balance".into()), ("account", account.into()), ("resource", RESOURCE.into())]);
+    balance(s, account, RESOURCE)
+}
+
+fn balance(s: &Session, account: &str, resource: &str) -> Outcome<i64> {
+    let query = Value::map([("kind", "balance".into()), ("account", account.into()), ("resource", resource.into())]);
     let answer = s.query("world", &query).map_err(|e| e.message)?;
     let held = list(&answer, "items")
         .first()
@@ -95,6 +99,7 @@ fn tick(s: &mut Session) -> Outcome<Option<String>> {
         let payload = e.get("payload").unwrap_or(&Value::Null);
         println!("tick {} {} {}", s.tick(), text(e, "type"), json::encode(payload));
         if text(e, "type") == "logistics:replenish" {
+            if shipped.is_some() { return Err("two shipments in one tick".into()); }
             shipped = Some(text(payload, "target").to_string());
         }
     }
@@ -142,13 +147,23 @@ fn round(dir: &str, label: &str, priority: Option<i64>) -> Outcome<()> {
     if winner != expected {
         return Err(format!("{label}: the wrong depot won: {winner} (expected {expected})").into());
     }
+    if held(&s, &format!("account:{winner}"))? != 1 || held(&s, ACCOUNTS[0])? != 0 {
+        return Err(format!("{label}: shipment event disagrees with the hub or winner balance").into());
+    }
     let loser = if winner == NORTH { SOUTH } else { NORTH };
     // Nothing here decides for the loser. The host only knows what each reason should lead to, and checks it.
     let critical = attribute(&s, loser, "critical")? == Value::Bool(true);
     let queued = attribute(&s, loser, "queued")? == Value::Bool(true);
     let bought = held(&s, &format!("account:{loser}"))? == 1;
-    if (bought, queued) != (critical, !critical) {
+    if (bought, queued) != (critical, !critical) || held(&s, ACCOUNTS[1])? != i64::from(!critical) {
         return Err(format!("{label}: {loser} (cannot wait: {critical}) should have {}", if critical { "bought from the mill" } else { "queued" }).into());
+    }
+    let paid = if critical { 3 } else { 0 };
+    if balance(&s, ACCOUNTS[1], "logistics:coin")? != paid
+        || balance(&s, &format!("account:{loser}"), "logistics:coin")? != 3 - paid
+        || balance(&s, &format!("account:{winner}"), "logistics:coin")? != 3
+    {
+        return Err(format!("{label}: the mill and depot payments do not match the purchase").into());
     }
     println!("{label}: the parcel went to {winner}; {loser} {}", if bought { "could not wait and bought from the mill" } else { "could wait and queued for the next shipment" });
     Ok(())

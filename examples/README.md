@@ -15,7 +15,7 @@ check that fails if it does not happen.
 | How does one deed follow people for years? | [ferry](ferry/README.md): debts, a grudge, a correction, an heir, and a story that waits | all three engines, declared | the people are few and fixed |
 | Who gets the last one, and what does the other one do? | [logistics](logistics/README.md): one parcel, two depots with different reasons, no characters, and a host that runs the export without SCRIBE | EDICT and ANIMUS, declared | everybody reacts to a shortage in the same way |
 | Is this a quest, or somebody's own choice? | [market](market/README.md): witnesses, hearsay, the best of several targets, a deadline | all three engines, declared | nobody but the player acts |
-| Our game has its own world. Can we use only the actors? | [decisions](decisions/README.md) | ANIMUS alone, in Rust | you can let EDICT hold the world |
+| Our game has its own world. Can we use only the actors? | [decisions](decisions/README.md) for a CPU turn or a navigation survey | ANIMUS alone, in Rust | you can let EDICT hold the world |
 
 In the repositories, for features this SDK only names:
 
