@@ -1,0 +1,731 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {
+    "id": "logistics:dispatch",
+    "label": "One parcel, two depots",
+    "version": "0.1.0",
+    "world_id": "logistics",
+    "seed": 1,
+    "profile": "minimal"
+  },
+  "modules": {
+    "world": true,
+    "actors": true,
+    "narrative": false
+  },
+  "perceive_setup": true,
+  "units": [
+    {
+      "id": "logistics:parcels",
+      "label": "Parcels"
+    }
+  ],
+  "resources": [
+    {
+      "id": "logistics:parcel",
+      "label": "Parcel",
+      "unit": "logistics:parcels",
+      "precision": 1,
+      "allow_debt": false
+    }
+  ],
+  "predicates": [
+    {
+      "id": "priority",
+      "label": "Priority of this request",
+      "type": "int"
+    },
+    {
+      "id": "short",
+      "label": "Still needs a parcel",
+      "type": "bool"
+    },
+    {
+      "id": "queued",
+      "label": "Requested the next shipment",
+      "type": "bool"
+    },
+    {
+      "id": "sent",
+      "label": "Today's shipment has left",
+      "type": "bool"
+    },
+    {
+      "id": "window",
+      "label": "The dispatch window is open",
+      "type": "bool"
+    }
+  ],
+  "entity_types": [
+    {
+      "id": "logistics:depot",
+      "label": "Depot",
+      "holds_resources": true,
+      "attributes": [
+        {
+          "key": "short",
+          "type": "bool"
+        },
+        {
+          "key": "priority",
+          "type": "int"
+        },
+        {
+          "key": "queued",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "logistics:hub",
+      "label": "Freight hub",
+      "holds_resources": true,
+      "attributes": [
+        {
+          "key": "sent",
+          "type": "bool"
+        },
+        {
+          "key": "window",
+          "type": "bool"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "hub:dispatch",
+      "type": "logistics:hub",
+      "attrs": {
+        "sent": false,
+        "window": false
+      },
+      "balances": {
+        "logistics:parcel": 1
+      }
+    },
+    {
+      "id": "depot:north",
+      "type": "logistics:depot",
+      "attrs": {
+        "short": true,
+        "priority": 10,
+        "queued": false
+      }
+    },
+    {
+      "id": "depot:south",
+      "type": "logistics:depot",
+      "attrs": {
+        "short": true,
+        "priority": 20,
+        "queued": false
+      }
+    }
+  ],
+  "event_types": [
+    {
+      "id": "logistics:replenish",
+      "label": "One shipment dispatched",
+      "fields": [
+        {
+          "name": "target",
+          "kind": "entity"
+        }
+      ]
+    },
+    {
+      "id": "logistics:backorder",
+      "label": "A depot requests the next shipment",
+      "fields": [
+        {
+          "name": "target",
+          "kind": "entity"
+        }
+      ]
+    }
+  ],
+  "world_actions": [
+    {
+      "id": "logistics:replenish",
+      "label": "Ship the parcel to a short depot",
+      "command": "core:emit",
+      "inputs": [
+        "target"
+      ],
+      "parameter_types": {
+        "target": "string"
+      },
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": {
+                    "event_field": "target"
+                  },
+                  "key": "short"
+                }
+              },
+              true
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "balance": {
+                  "account": "account:hub:dispatch",
+                  "resource": "logistics:parcel"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": "hub:dispatch",
+                  "key": "window"
+                }
+              },
+              true
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:transfer",
+          "args": {
+            "from": "account:hub:dispatch",
+            "to": {
+              "op": "concat",
+              "args": [
+                "account:",
+                {
+                  "event_field": "target"
+                }
+              ]
+            },
+            "resource": "logistics:parcel",
+            "quantity": 1
+          }
+        },
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {
+              "event_field": "target"
+            },
+            "key": "short",
+            "value": false
+          }
+        },
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": "hub:dispatch",
+            "key": "sent",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "logistics:backorder",
+      "label": "Request the next shipment",
+      "command": "core:emit",
+      "inputs": [
+        "target"
+      ],
+      "parameter_types": {
+        "target": "string"
+      },
+      "precondition": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "args": [
+              {
+                "event_field": "actor_id"
+              },
+              {
+                "event_field": "target"
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": "hub:dispatch",
+                  "key": "sent"
+                }
+              },
+              true
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": {
+                    "event_field": "target"
+                  },
+                  "key": "short"
+                }
+              },
+              true
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "attr": {
+                  "entity": {
+                    "event_field": "target"
+                  },
+                  "key": "queued"
+                }
+              },
+              false
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "core:set_attr",
+          "args": {
+            "entity": {
+              "event_field": "target"
+            },
+            "key": "queued",
+            "value": true
+          }
+        }
+      ]
+    }
+  ],
+  "perception": [
+    {
+      "id": "perception:initial_priority",
+      "label": "Read the initial priority",
+      "event_type": "entity.created",
+      "subject": {
+        "payload": "id"
+      },
+      "predicate": {
+        "value": "priority"
+      },
+      "value": {
+        "payload": "attrs.priority"
+      }
+    },
+    {
+      "id": "perception:initial_short",
+      "label": "Read the initial requests",
+      "event_type": "entity.created",
+      "subject": {
+        "payload": "id"
+      },
+      "predicate": {
+        "value": "short"
+      },
+      "value": {
+        "payload": "attrs.short"
+      }
+    },
+    {
+      "id": "perception:initial_sent",
+      "label": "Read the hub's dispatch status",
+      "event_type": "entity.created",
+      "subject": {
+        "payload": "id"
+      },
+      "predicate": {
+        "value": "sent"
+      },
+      "value": {
+        "payload": "attrs.sent"
+      }
+    },
+    {
+      "id": "perception:my_request",
+      "label": "Read my initial request",
+      "event_type": "entity.created",
+      "recipients": {
+        "payload": "agents.id"
+      },
+      "subject": {
+        "value": "agent"
+      },
+      "predicate": {
+        "value": "short"
+      },
+      "value": {
+        "payload": "attrs.short"
+      }
+    },
+    {
+      "id": "perception:my_place",
+      "label": "Read my place in the queue",
+      "event_type": "entity.created",
+      "recipients": {
+        "payload": "agents.id"
+      },
+      "subject": {
+        "value": "agent"
+      },
+      "predicate": {
+        "value": "queued"
+      },
+      "value": {
+        "payload": "attrs.queued"
+      }
+    },
+    {
+      "id": "perception:board",
+      "label": "Public dispatch board",
+      "event_type": "entity.attribute_set",
+      "subject": {
+        "payload": "entity"
+      },
+      "predicate": {
+        "payload": "key"
+      },
+      "value": {
+        "payload": "value"
+      }
+    },
+    {
+      "id": "perception:own",
+      "label": "My own entry",
+      "event_type": "entity.attribute_set",
+      "recipients": {
+        "payload": "agents.entity"
+      },
+      "subject": {
+        "value": "agent"
+      },
+      "predicate": {
+        "payload": "key"
+      },
+      "value": {
+        "payload": "value"
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal:dispatch",
+      "label": "Send the shipment while the window is open",
+      "only_if": {
+        "hub:dispatch.sent": false,
+        "hub:dispatch.window": true
+      },
+      "wants": {
+        "hub:dispatch.sent": true
+      },
+      "urgency": 100
+    },
+    {
+      "id": "goal:queue",
+      "label": "Secure a place in the next round",
+      "only_if": {
+        "hub:dispatch.sent": true,
+        "agent.short": true,
+        "agent.queued": false
+      },
+      "wants": {
+        "agent.queued": true
+      },
+      "urgency": 100
+    }
+  ],
+  "actions": [
+    {
+      "id": "action:dispatch",
+      "label": "Send to a short depot",
+      "requires": {
+        "{target}.short": true
+      },
+      "produces": {
+        "hub:dispatch.sent": true
+      },
+      "targets": [
+        {
+          "name": "target",
+          "believed": "priority",
+          "rank_by": "priority",
+          "also": {
+            "short": true
+          }
+        }
+      ],
+      "performs": {
+        "command": "logistics:replenish",
+        "params": {
+          "target": "{target}"
+        }
+      }
+    },
+    {
+      "id": "action:queue",
+      "label": "Backorder a parcel",
+      "requires": {
+        "agent.short": true,
+        "agent.queued": false
+      },
+      "produces": {
+        "agent.queued": true
+      },
+      "performs": {
+        "command": "logistics:backorder",
+        "params": {
+          "target": "$actor"
+        }
+      }
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "archetype:dispatcher",
+      "label": "Dispatcher",
+      "goals": [
+        "goal:dispatch"
+      ],
+      "actions": [
+        "action:dispatch"
+      ]
+    },
+    {
+      "id": "archetype:depot",
+      "label": "Customer depot",
+      "goals": [
+        "goal:queue"
+      ],
+      "actions": [
+        "action:queue"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "agent:dispatch",
+      "archetype": "archetype:dispatcher",
+      "entity": "hub:dispatch"
+    },
+    {
+      "id": "agent:north",
+      "archetype": "archetype:depot",
+      "entity": "depot:north"
+    },
+    {
+      "id": "agent:south",
+      "archetype": "archetype:depot",
+      "entity": "depot:south"
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:regular",
+      "label": "South has higher priority",
+      "until": 6,
+      "steps": [
+        {
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "hub:dispatch",
+            "key": "window",
+            "value": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "id": "hub",
+          "kind": "balance",
+          "entity": "hub:dispatch",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "north",
+          "kind": "balance",
+          "entity": "depot:north",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "south",
+          "kind": "balance",
+          "entity": "depot:south",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
+          "id": "winner",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:south",
+          "max": 0
+        },
+        {
+          "id": "loser",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "run:urgent",
+      "label": "North posts an urgent request",
+      "until": 6,
+      "steps": [
+        {
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "hub:dispatch",
+            "key": "window",
+            "value": true
+          }
+        },
+        {
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "depot:north",
+            "key": "priority",
+            "value": 30
+          }
+        }
+      ],
+      "expect": [
+        {
+          "id": "hub",
+          "kind": "balance",
+          "entity": "hub:dispatch",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "north",
+          "kind": "balance",
+          "entity": "depot:north",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
+          "id": "south",
+          "kind": "balance",
+          "entity": "depot:south",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "winner",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:north",
+          "max": 0
+        },
+        {
+          "id": "loser",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:south",
+          "status": "committed",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "run:refused",
+      "label": "The hub is empty: a second shipment is refused",
+      "until": 6,
+      "steps": [
+        {
+          "tick": 2,
+          "command": "core:set_attr",
+          "params": {
+            "entity": "hub:dispatch",
+            "key": "window",
+            "value": true
+          }
+        },
+        {
+          "tick": 5,
+          "command": "logistics:replenish",
+          "params": {
+            "target": "depot:north"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "id": "hub",
+          "kind": "balance",
+          "entity": "hub:dispatch",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "north",
+          "kind": "balance",
+          "entity": "depot:north",
+          "resource": "logistics:parcel",
+          "equals": 0
+        },
+        {
+          "id": "south",
+          "kind": "balance",
+          "entity": "depot:south",
+          "resource": "logistics:parcel",
+          "equals": 1
+        },
+        {
+          "id": "one_shipment",
+          "kind": "event_count",
+          "event_type": "logistics:replenish",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "one_transfer",
+          "kind": "event_count",
+          "event_type": "resource.transferred",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "loser",
+          "kind": "intent_count",
+          "action": "action:queue",
+          "actor": "agent:north",
+          "status": "committed",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ]
+}

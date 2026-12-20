@@ -1,0 +1,11 @@
+[package]
+name = "logistics"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+blackaxiom-host = { path = "../../../blackaxiom-host", default-features = false, features = ["edict", "animus"] }
+blackaxiom-nexus = { path = "../../../blackaxiom-nexus" }
+
+[workspace]
