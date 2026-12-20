@@ -23,6 +23,8 @@ the transfer when the hub holds none.
 
 ## Run it
 
+Run from the folder that holds the repositories. Make a copy of the project before you edit it.
+
 ~~~sh
 scribe validate blackaxiom-sdk/examples/logistics
 scribe run blackaxiom-sdk/examples/logistics

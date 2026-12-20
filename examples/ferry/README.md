@@ -26,7 +26,7 @@ the line. Every row has been run in both directions.
 |---|---|---|---|
 | What does one deed do, years later? | `run:remembered` beside `run:no_deed` | Delete the `ferry:stand_aside` step at tick 4 from `run:remembered` | `thinks_well` observed 0, `repaid` 0, `sabotage` 0, `one_story` 0: the years pass, nobody is favoured and nobody is harmed |
 | What does the correction do? | `run:put_right` | Delete the `ferry:put_right` step at tick 301 | `forgiven` observed 1: the grudge acts after all |
-| What decides between a grudge and a debt? | `run:torn` beside `run:cleared` | In `run:torn`, change `goal:get_even`'s `priority_class` from 30 to 5 | `revenge` observed 0, `repay` 1: with the grudge demoted, the same world gets the debt repaid |
+| What decides between a grudge and a debt? | `run:torn` beside `run:cleared` | Change `goal:get_even`'s `priority_class` from 30 to 5. It holds for the whole project, so `run:remembered` loses its `sabotage` too | `revenge` observed 0, `repay` 1: with the grudge demoted, the same world gets the debt repaid |
 | Does the run really save and load? | `run:remembered` | Change `save_load_at` from 400 to 734 | None: the same expectations pass, from a session loaded between the asking and the choosing |
 | Does the heir inherit the debt? | `run:handover` | Delete the effect of `ferry:succeed` that sets the heir's `owes` | `inherited` observed null: the world owes nobody |
 | Can a feeling be inherited? | `run:handover` | Add a perception on `ferry:succeed` that tells the heir `regard` 60 toward the one owed | `unknown` observed 60: the run catches an invented memory |

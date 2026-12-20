@@ -17,6 +17,7 @@ journals say why; do not guess.
 | A beat about *this* thing never happens | `scope: role` and the payload field has a name OMEN does not look at | call it `target` |
 | A precondition is never true, and `validate` is content | a record field that does not exist reads as unknown | `records` in [world-records.json](../schemas/world-records.json) |
 | An actor gave up a goal and never takes it up again | the world ended that goal: completed, expired, or cancelled by a command | set it again with `core:set_goal` |
+| An actor goes for a target that is no longer the best | it had already made its plan, and a plan keeps the ranking it was made with | let the goal wait with an `only_if` until the facts are posted ([logistics](../examples/logistics/README.md)) |
 | An actor repeats one action every tick | its need is never lowered | `satisfies` on the action ([persistent agency](persistent-agency.md)) |
 | Actors do nothing at all in a host, and live their lives in `scribe run` | the project has `perceive_setup` and the host did not call it | [host integration](host-integration.md) |
 | `PRECONDITION_FAILED` for work at a place, though the precondition holds | a place offers that action, and the actor has no place there | `core:take_offer` first |
