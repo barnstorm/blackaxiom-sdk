@@ -606,6 +606,35 @@
       },
       "type": "array"
     },
+    "learning": {
+      "description": "actors: learning rules, which move what an actor estimates (ANIMUS A8)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "event_type": {},
+          "evidence_fields": {},
+          "given": {},
+          "id": {},
+          "initial": {},
+          "keep_evidence_ticks": {},
+          "label": {},
+          "max": {},
+          "min": {},
+          "note": {},
+          "otherwise": {},
+          "predicate": {},
+          "rate": {},
+          "recipients": {},
+          "subject": {},
+          "value": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "living_runs": {
       "description": "runs: a living run through the host session",
       "items": {

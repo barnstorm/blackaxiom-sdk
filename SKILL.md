@@ -59,7 +59,7 @@ Try changing one fact with the actor held fixed, then change the actor with the 
   friendship; it does not choose for anybody. See [the ferry](examples/ferry/README.md).
 - **Companies, depots, institutions.** An actor needs no body. Give a hub one shipment and two depots that want it for
   different reasons. Change one priority: another depot goes without, and it does something else about it. See [logistics](examples/logistics/README.md).
-- **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
+- **Changing play style.** Let ANIMUS (`learning`) or the game decider learn from permitted, confirmed outcomes.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
   or offer a rematch if the game calls for one. See [adaptive play](examples/draft/README.md).
 
@@ -80,6 +80,7 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 |---|---|
 | a state store, inventory, ledger or rules checker | EDICT entities, resources, world actions |
 | a needs, utility or GOAP system; an NPC memory or belief table | ANIMUS goals, actions, perception |
+| a trust score, habit or association that grows with experience | an ANIMUS learning rule (`learning`) |
 | a quest state machine, story flags, deadline timers | an OMEN graph with obligations |
 | an event bus, or direct calls from one engine to another | the session: engines meet only through NEXUS |
 | a tick loop that calls each engine in turn | `step_tick` / `step` on the session |

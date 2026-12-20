@@ -83,7 +83,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "e0b2cd6fe737ffa92d9498725bec41f49cf69d4e",
+      "commit": "6aeb89c3aa65e91d3de5a59673249be98c21ab85",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -139,7 +139,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "292477574fde0399e89932aa7e8206f4514a0a8b",
+      "commit": "7c6ae1b4923e6c6ce0e8d7d1ed73fe5c211261d7",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",

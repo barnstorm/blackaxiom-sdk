@@ -12,10 +12,10 @@ All players have the same three reasons to take a tile:
 |---|---|---|
 | `goal:win` | a tile that wins now | always first, if there is one |
 | `goal:score` | the tile worth most to me | appeal 500 |
-| `goal:deny` | the tile worth most to the player across | appeal = how wary I am of *this* player, 0 to 1000 |
+| `goal:deny` | the tile worth most to the player across | appeal = how wary I have become of *this* player, 0 to 1000 |
 
-The world keeps how wary each player is of each other player. Losing to somebody closes a quarter of the distance to 1000.
-Beating them takes a tenth off.
+Each player learns how wary to be of each other player, by two **learning rules**. Losing to somebody closes a quarter of the
+distance to 1000. Beating them takes a tenth off. The goal reads it as `{agent.across}.wary`, so it serves every opponent.
 
 | Match | Wary of Red | Blue opens with | Result |
 |---|---|---|---|
@@ -45,8 +45,9 @@ Make a copy of the project, change one thing, and run it. The run fails where th
 |---|---|---|
 | **Change who sits there:** Green instead of Red in matches 4 and 5 | `run:learns` | `blue_denies` 0, `blue_scores` 5: three losses to Red say nothing about Green |
 | **Change the world:** jade's `second` from 5 to 3 | `run:first` | `red_wins` 0: nothing wins for Red now, and the same opening wins for Blue |
-| **Change the taste:** `expected_benefit` of `goal:score` from 500 to 200 | `run:learns` | Blue denies from match 2. `red_wary` ends at 577, so Red starts to deny too |
-| Remove the rule `draft:lesson` | `run:learns` | `red_wins` 5: Blue loses the same way every time |
+| **Change the taste:** `expected_benefit` of `goal:score` from 500 to 200 | `run:learns` | `blue_denies` 5, `red_wins` 2: Blue opens with jade after one loss and wins three matches. That wears its wariness down, so it opens with amber again in match 5 and loses |
+| **Change the learner:** `rate` of `learning:lost` from 250 to 600 | `run:learns` | `blue_denies` 5, `red_wins` 2: one loss is enough to change how Blue opens. Two wins later it has eased below 500, and it loses match 4 the old way |
+| Remove the rule `learning:lost` | `run:learns` | `red_wins` 5: Blue loses the same way every time |
 | Swap `first` and `second` in every deal | `run:learns` | Red loses three times, then denies and wins. Nothing belongs to Blue |
 
 ## Who owns what
@@ -54,7 +55,7 @@ Make a copy of the project, change one thing, and run it. The run fails where th
 | What | Owner |
 |---|---|
 | Tiles, seats, scores, whose turn it is, when a match ends, and every refusal | the world, EDICT — **authored** |
-| How wary one player is of another, and what a result does to it | the world, EDICT — **authored** |
+| How wary I have become of somebody, and what a result does to it | each player, ANIMUS — **authored** learning rules |
 | Which reason matters now, and which tile serves it | each player, ANIMUS — **authored** |
 | Dealing a match: who sits where. A person at the table sends the same `draft:take`. | the host — **supplied by the game** |
 | Four tiles, their worth, five points, a quarter and a tenth | **only illustrative** |
@@ -66,15 +67,14 @@ settled once for the table (`draft:result`), not once for each move.
 **A tile is read once per turn, for any number of tiles.** `draft:show` is one rule over every free tile. To add a tile, add an
 entity and raise the table's `tiles`.
 
-**What a player may know.** Everything here is open on the table. How wary Blue is goes to Blue alone. For hidden cards, send what a
-player may see to that player only, as `perception:wary` does.
+**What a player may know.** Everything here is open on the table, and how wary Blue is stays with Blue. For hidden cards, send
+what a player may see to that player only, as `perception:mine` does.
 
 ## When you need less
 
-- The same opponent every time, or no memory: leave out `goal:deny`, the dimension and its two rules.
+- The same opponent every time, or no memory: leave out `goal:deny` and the two learning rules.
 - A search several moves deep: let your own code or ORACLE choose, and keep the world.
   See [decision providers](../../guides/decision-providers.md).
 - No computer players: leave out the actors. The world still keeps the turns and the score.
-
-ANIMUS also has a bounded learning rule of its own (addendum 01, A8). SCRIBE cannot declare it yet, so this example keeps the
-lesson as a record in the world.
+- Something the whole town should know, such as a feud or a debt: keep it in the world as a relationship, and let players
+  perceive it. A lesson is private.

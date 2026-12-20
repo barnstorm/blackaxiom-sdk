@@ -96,6 +96,32 @@ fact; no perception rule is needed for that. The teller needs one to know that i
 An **archetype** lists goals and actions. An **actor** has an archetype, its own `knows`, and an `entity`: the thing in the
 world that it is. **No two actors may share an entity.** The whole list of actors is the **roster**.
 
+## Learning
+
+A perception rule tells an actor something. A **learning rule** moves what it estimates, part of the way each time:
+
+~~~json
+"learning": [
+  {"id": "learning:lost", "label": "Losing makes a player warier of the winner", "event_type": "draft:finished",
+   "recipients": {"payload": "agents.loser"}, "subject": {"payload": "winner"}, "predicate": {"value": "wary"},
+   "value": {"value": true}, "rate": 250}
+]
+~~~
+
+- The estimate is the loser's own belief, `<winner>.wary`, from 0 to 1000. `true` moves it up, `false` down, a number toward
+  that number. `rate` is how far, per thousand of what is left. Small ranges need a high rate: a step of less than one is
+  dropped, and validation refuses a rule that could never move.
+- A goal weighs it with `{"belief": "{agent.across}.wary", "weight": 1000}`: how wary I am of whoever `agent.across` names.
+- **Things that happen together become linked** (Hebbian learning) with `"given": {"{subject}.ringing": true}`: the event counts
+  only while the actor believes that. `"otherwise": 0` makes the link weaken when the two happen apart. The first belief's
+  `expires_after` is how close together counts.
+- An actor learns only from events it may see, and once from each. A `belief_decay` rule on the same name makes it forget.
+- Let the world keep what is *true between* two people, such as a debt or an alliance. Learn what is one actor's *private
+  estimate*, such as wariness or which supplier delivers.
+
+In the studio, a learning rule has knobs for the rate and the start, and a picture of what they come to. The
+[tile table](../examples/draft/README.md) plays differently because of two such rules.
+
 ## More that already exists
 
 Do not build these: needs that grow, routines and activities, beliefs that fade (`belief_decay`), conclusions from other
