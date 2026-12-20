@@ -1,29 +1,30 @@
 # Quickstart
 
-You need a current stable Rust toolchain. For a source archive, extract the whole archive,
-open the directory containing `COMMITS.json`, and start at step 2. Cargo may need to fetch
-third-party crates. The archive contains the BlackAxiom dependencies beside each other.
+Run the commands from the directory containing `blackaxiom-sdk`. Pick your installation.
 
-This candidate uses local ANIMUS, OMEN, host and SCRIBE commits. A Git installation needs
-those exact [pins](RELEASE-MANIFEST.json). Until published, use the source archive for
-this candidate. For the public release use the matching `v0.1.0` SDK and repositories.
+- **Windows agent kit** — extract it, run `$env:Path = (Resolve-Path ./bin).Path + ";" + $env:Path` in PowerShell and go to step 3. The CLI works without Rust. Building a host requires the matching sources and Rust.
+- **Source archive** — extract it, open the directory containing `COMMITS.json` and start at step 2.
+- **Git** — start at step 1 in a new directory. These instructions use the `release-authoring` branch. For the tagged version use `v0.1.0` throughout.
+
+Source builds need stable Rust and a linker. Cargo may need to fetch third-party crates.
 
 **1. Get the repositories, side by side.** Cargo finds each by its path beside the others.
 
 ```powershell
-git clone https://github.com/barnstorm/blackaxiom-nexus
+git clone --branch release-authoring https://github.com/barnstorm/blackaxiom-sdk
+./blackaxiom-sdk/installation/get-repositories.ps1
 ```
 
-Do the same for `blackaxiom-edict`, `-animus`, `-omen`, `-oracle`, `-host` and `-scribe`, or run
-[installation/get-repositories.ps1](installation/README.md), which also checks out the commits this SDK was checked against.
+Skip the clone if this SDK is already present. The [installer](installation/README.md) checks out the exact [pins](RELEASE-MANIFEST.json). In a POSIX shell use `sh ./blackaxiom-sdk/installation/get-repositories.sh` in place of the PowerShell script.
 
 **2. Build SCRIBE.**
 
 ```powershell
 cargo build --locked --manifest-path blackaxiom-scribe/Cargo.toml --bin scribe
+$env:Path = (Resolve-Path ./blackaxiom-scribe/target/debug).Path + ";" + $env:Path
 ```
 
-The program is `blackaxiom-scribe/target/debug/scribe`. The rest of this page calls it `scribe`.
+The second line puts SCRIBE on the current PowerShell session's path. In a POSIX shell use `export PATH="$PWD/blackaxiom-scribe/target/debug:$PATH"` for that line.
 
 **3. Run the smallest whole project.** A lamp goes out, its keeper notices and lights it, and the development that was
 waiting for light closes.
@@ -43,10 +44,14 @@ PASS run:relit (The lamp goes out and its keeper lights it)
 Nobody scripted the keeper. Read [its project.json](templates/project-full/project.json): it is short, and has one of each
 thing. The word `lit` is the same word in the world, in the keeper's belief and in the test.
 
-**4. Make it yours.** Copy the folder, rename `my:` to your own namespace, and change one thing at a time:
+**4. Make it yours.** Copy the source into a fresh folder. Rename `my:` consistently to your own namespace and change one thing at a time.
 
 ```powershell
+New-Item -ItemType Directory my-project -ErrorAction Stop
+Copy-Item blackaxiom-sdk/templates/project-full/project.json my-project/
 scribe validate my-project
+scribe run my-project
+scribe export my-project
 ```
 
 **5. Look at it.** The studio has a view for each engine over the same file.

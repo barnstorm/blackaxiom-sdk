@@ -11,9 +11,13 @@ foreach ($entry in $repositories.PSObject.Properties) {
     if ($name -eq 'blackaxiom-godot' -and -not $Godot) { continue }
     $folder = Join-Path $workspace $name
     if (Test-Path $folder) {
+        $prefix = git -C $folder rev-parse --show-prefix
+        if ($LASTEXITCODE -ne 0 -or $prefix) { throw "$folder is not a Git checkout root. Left untouched. Use a fresh workspace." }
         $have = git -C $folder rev-parse HEAD
-        if ($have -eq $want) { Write-Output "$name is there, at the manifest's commit" }
-        else { Write-Output "$name is there, at $have. The manifest names $want. Left as it is." }
+        if ($LASTEXITCODE -ne 0 -or $have -ne $want) { throw "$name is at $have. Expected $want. Left untouched. Use a fresh workspace." }
+        $changes = git -C $folder status --porcelain
+        if ($LASTEXITCODE -ne 0 -or $changes) { throw "$name has local changes or could not be inspected. Left untouched. Use a fresh workspace." }
+        Write-Output "$name is there, at the manifest's commit"
         continue
     }
     git clone --quiet $entry.Value.remote $folder

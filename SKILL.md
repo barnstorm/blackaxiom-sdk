@@ -22,8 +22,15 @@ before trying to model the rest. If asked to implement, go on to a working test.
 5. Run the [verification loop](#5-work-in-this-order) on your own content. Include the changed-input run. In a disposable copy, make one expectation wrong and see it fail by name. Restore it. Give the author the ownership decisions, the editable field, both observed outcomes, the commands and any missing host code. Never report a copied template's success as proof of their idea.
 
 If only the SDK is installed, decomposition and schema lookup work immediately. In a Windows agent kit,
-use the supplied `../bin/scribe.exe` relative to this folder. Otherwise locate `scribe` on PATH
-or build it from the [matching source](QUICKSTART.md). Record anything you could not run.
+use the supplied `../bin/scribe.exe` relative to this folder. In a Git checkout look beside the SDK for
+`../blackaxiom-scribe/target/debug/scribe` or its release build. For a standalone skill, ask the host environment
+for the matching `scribe` on PATH or follow the [pinned install](QUICKSTART.md) in a fresh workspace.
+Run `scribe run --help` before authoring. Record anything you could not run.
+
+For machine-readable results request **one named run** per call, e.g. `scribe run my-project run:relit --json`.
+Running several cases with `--json` writes consecutive documents. When testing a save and reload,
+check the last tick before a change and the first tick after it. Compare the state of each affected
+component at those ticks. Reattaching a host route can change the input log while the states agree.
 
 **A deadline with no decision maker.** Combine the world and narrative sections in one project,
 with `"modules": {"world": true, "actors": false, "narrative": true}`. Keep one shared event name.

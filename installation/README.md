@@ -23,8 +23,11 @@ The archive is for building and using the libraries.
 
 ## From Git repositories
 
-The clone scripts require commits available on their remotes. An unpublished
-candidate must use the archive or the corresponding local Git checkouts.
+Start in a fresh directory. Clone the SDK once, then run the installer for your shell from the same directory.
+
+~~~sh
+git clone --branch release-authoring https://github.com/barnstorm/blackaxiom-sdk
+~~~
 
 Needed: Git, and a current stable Rust toolchain. For Godot: 4.7.
 
@@ -43,17 +46,26 @@ work/
 ```
 
 ```bash
-./blackaxiom-sdk/installation/get-repositories.sh
+sh ./blackaxiom-sdk/installation/get-repositories.sh
 ```
 
-Each clones what is missing at the commit in [RELEASE-MANIFEST.json](../RELEASE-MANIFEST.json), and **leaves a folder that
-is already there as it is**, saying so if it is at another commit. Add `-Godot` (or `--godot`) for the Godot binding.
+Each installer clones missing repositories at the exact commits in [RELEASE-MANIFEST.json](../RELEASE-MANIFEST.json).
+Existing folders are left untouched. The installer stops if a dependency is at another revision, has local changes or is not a Git checkout root. Keep that workspace and start in an empty directory. Add `-Godot` (or `--godot`) for the private Godot binding only if you have access.
 
 Then see [QUICKSTART.md](../QUICKSTART.md), step 2.
 
 ## Giving the skill to an agent
 
-The skill is this folder. Link it rather than copy it, so that it stays with the repositories it describes.
+The skill is this folder. Keep all its files together. If you already have a skill installed, inspect its path and any local changes before updating. Do not overwrite another installation.
+
+For agents using the shared user skills directory, run this from the directory containing the SDK in PowerShell.
+
+~~~powershell
+New-Item -ItemType Directory -Force "$HOME/.agents/skills" | Out-Null
+New-Item -ItemType Junction -Path "$HOME/.agents/skills/blackaxiom" -Target (Resolve-Path blackaxiom-sdk)
+~~~
+
+The skill supplies instructions and schemas. Give the agent the path to the matching SCRIBE executable as well.
 
 Claude Code, for you in every project:
 
