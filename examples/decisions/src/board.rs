@@ -29,14 +29,14 @@ impl Board {
         true
     }
 
-    fn choose(&self, cpu: &mut Player) -> String {
+    fn choose(&self, cpu: &mut Player, opponent: &str) -> String {
         let us = self.turn;
         let them = 1 - us;
         // Only the adaptive seat uses denial as a utility term.
         let pressure = cpu
             .kernel
             .adaptation
-            .estimate(cpu.who, "pressure")
+            .estimate(cpu.who, &format!("pressure/{opponent}"))
             .unwrap_or(500);
         for (i, id) in TILES.iter().enumerate() {
             cpu.see(id, "legal", self.free[i]);
@@ -55,6 +55,24 @@ impl Board {
         }
         cpu.choose()
     }
+
+    // Blue can learn only after the board commits the final move.
+    fn teach_blue(&self, blue: &mut Player, opponent: &str, result: &str) -> Option<i64> {
+        if !self.over() || self.score[0] == self.score[1] {
+            return None;
+        }
+        let loss = self.score[0] < self.score[1];
+        blue.kernel
+            .adaptation
+            .adapt(
+                &format!("respond/{opponent}"),
+                blue.who,
+                result,
+                i64::from(loss) * 1000,
+                true, // The final score is public in this game.
+            )
+            .unwrap()
+    }
 }
 
 pub fn run() {
@@ -69,11 +87,13 @@ pub fn run() {
         turn: 0,
     };
     let mut greedy = Player::new("greedy", &TILES, &[("gain", 1000)]);
-    assert_eq!(board.choose(&mut greedy), "amber");
+    let opening = board.choose(&mut greedy, "red");
+    assert_eq!(opening, "amber");
     let mut moves = Vec::new();
     while !board.over() {
         let seat = board.turn;
-        let tile = board.choose(&mut seats[seat]);
+        let opponent = seats[1 - seat].who;
+        let tile = board.choose(&mut seats[seat], opponent);
         let before = board.clone();
         assert!(!board.play(1 - seat, &tile));
         assert_eq!(board, before);
@@ -93,9 +113,9 @@ pub fn run() {
         free: [true; 4],
         turn: 0,
     };
-    assert!(replay.play(0, "amber"));
+    assert!(replay.play(0, &opening));
     let mut red = Player::new("red", &TILES, &weights);
-    let reply = replay.choose(&mut red);
+    let reply = replay.choose(&mut red, greedy.who);
     assert_eq!(reply, "jade");
     assert!(replay.play(1, &reply));
     assert!(replay.over());
@@ -112,17 +132,20 @@ pub fn adapt() {
         &TILES,
         &[("gain", 1000), ("win", 2000), ("deny", 1000)],
     );
-    blue.kernel.adaptation.register_rule(AdaptationRule {
-        rule_id: "respond".into(),
-        target_field: "pressure".into(),
-        min_value: 0,
-        max_value: 1000,
-        learning_rate: 250,
-    });
+    // Fixed roster. The opponent is a public player ID, independent of seat.
+    for opponent in ["red", "stranger"] {
+        blue.kernel.adaptation.register_rule(AdaptationRule {
+            rule_id: format!("respond/{opponent}"),
+            target_field: format!("pressure/{opponent}"),
+            min_value: 0,
+            max_value: 1000,
+            learning_rate: 250,
+        });
+    }
     assert_eq!(
         blue.kernel
             .adaptation
-            .adapt("respond", blue.who, "private", 1000, false)
+            .adapt("respond/red", blue.who, "private", 1000, false)
             .unwrap_err()
             .code,
         nexus::ErrorCode::NotAuthorised
@@ -133,30 +156,23 @@ pub fn adapt() {
         turn: 0,
     };
     let mut estimates = vec![];
+    let mut red = Player::new("red", &TILES, &[("gain", 1000), ("win", 2000)]);
     for result in ["match1", "match2", "match3"] {
         let mut game = opening.clone();
-        let tile = game.choose(&mut blue);
+        let tile = game.choose(&mut blue, red.who);
         assert_eq!(tile, "amber");
         assert!(game.play(0, &tile));
+        assert_eq!(game.teach_blue(&mut blue, red.who, result), None);
         // The opponent exploits the opening. Learn only after the board accepts it.
-        assert!(game.play(1, "jade"));
+        let reply = game.choose(&mut red, blue.who);
+        assert_eq!(reply, "jade");
+        assert!(game.play(1, &reply));
         assert!(game.over() && game.score[1] >= WIN);
-        let learning = &mut blue.kernel.adaptation;
-        estimates.push(
-            learning
-                .adapt("respond", blue.who, result, 1000, true)
-                .unwrap()
-                .unwrap(),
-        );
-        assert_eq!(
-            learning
-                .adapt("respond", blue.who, result, 1000, true)
-                .unwrap(),
-            None
-        );
+        estimates.push(game.teach_blue(&mut blue, red.who, result).unwrap());
+        assert_eq!(game.teach_blue(&mut blue, red.who, result), None);
     }
     assert_eq!(estimates, [625, 718, 788]);
-    let revised = opening.choose(&mut blue);
+    let revised = opening.choose(&mut blue, red.who);
     assert_eq!(revised, "jade");
     // Even when Red has no immediate win, Blue now competes for Red's best tile.
     let early = Board {
@@ -168,24 +184,27 @@ pub fn adapt() {
         &TILES,
         &[("gain", 1000), ("win", 2000), ("deny", 1000)],
     );
-    assert_eq!(early.choose(&mut fresh), "amber");
-    assert_eq!(early.choose(&mut blue), "jade");
+    let untrained = early.choose(&mut fresh, red.who);
+    let familiar = early.choose(&mut blue, red.who);
+    let stranger = early.choose(&mut blue, "stranger");
+    assert_eq!(untrained, "amber");
+    assert_eq!(familiar, "jade");
+    assert_eq!(stranger, "amber");
+    assert_eq!(early.choose(&mut blue, red.who), familiar);
+    println!(
+        "Early board: fresh {untrained}, against Red {familiar}, against a stranger {stranger}."
+    );
     // A successful scoring game moves the estimate back toward zero.
     let mut late = Board {
         score: [3, 2],
         ..opening.clone()
     };
-    let winning_move = late.choose(&mut blue);
+    let winning_move = late.choose(&mut blue, red.who);
     assert!(late.play(0, &winning_move));
     assert!(late.over() && late.score[0] >= WIN);
-    let eased = blue
-        .kernel
-        .adaptation
-        .adapt("respond", blue.who, "match4", 0, true)
-        .unwrap()
-        .unwrap();
+    let eased = late.teach_blue(&mut blue, red.who, "match4").unwrap();
     assert_eq!(eased, 591);
-    assert_eq!(early.choose(&mut blue), "amber");
+    assert_eq!(early.choose(&mut blue, red.who), "amber");
     println!(
         "Pressure 500 -> {estimates:?}. Blue contests {revised}. After winning: {eased}, amber."
     );

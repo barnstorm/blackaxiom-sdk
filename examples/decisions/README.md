@@ -4,7 +4,7 @@ Run from the blackaxiom-sdk repository beside blackaxiom-animus and blackaxiom-n
 If you are reading an installed copy of the skill, use the repository for this command.
 
 ~~~sh
-cargo run --locked --manifest-path examples/decisions/Cargo.toml
+cargo run --release --locked --manifest-path examples/decisions/Cargo.toml
 ~~~
 
 The executable checks the examples and prints the decisions. [main.rs](src/main.rs) creates an ANIMUS
@@ -12,6 +12,31 @@ kernel per player once. It declares a small fixed set of possible goals and one 
 Each player receives observations, then ANIMUS ranks eligible goals and plans a step.
 The example reads the first step as a proposal. The game owns the world and the clock.
 For execution with receipts, see the [session example](../warehouse/README.md).
+
+**Try one change.** Each row below already runs both sides of an experiment with the command above.
+Find the listed input in the linked Rust file and predict the second result. To test your own variant,
+change that input and rerun. The matching assertion will report a different decision if your change
+crossed the threshold: it stops the run at the changed decision, so each row also names the assertion
+that stops it, what it reports, and what the unedited run prints. The assertions are ordinary
+`assert!`s and fire in the release run too.
+
+| Question | Input to vary | What you see |
+|---|---|---|
+| [Which approach is open?](src/shelter.rs) | Set the depot's approach A from `(true, 800)` to `(false, 800)` in its declaration | The run stops at `assert_eq!(near, "depot")` reporting `pier`: with only approach B, the depot scores −200 against the pier's −50. The unedited run prints the row's both sides: block A and the porter changes to the pier; reopen A and the depot wins again. |
+| [What matters to this actor?](src/shelter.rs) | Change the porter's cover weight from `1000` to `100` (A open) | The run stops at the same `assert_eq!(near, "depot")` reporting `pier`: the porter now scores the depot at −220 against the pier's −95, the courier's arithmetic. In the unedited run the same readings give depot for the porter and pier for the courier. |
+| [What can the operator see?](src/senses.rs) | Change `sense(&mut nearby, 3, false, true)` to use `true` for clear view | The run stops at `assert_eq!(nearby.choose(), "inspect")` reporting `stop`: visible damage of 1,000 outranks the sound's 600. The unedited run prints the row's other half: with no further signals, both operators propose work (`Both quiet: work.`). |
+| [What can the bidder see?](src/senses.rs) | Change `red_hand` from `"ace"` to `"two"`, then `bid` from 300 to 600 | The hand change stops the run at `assert_ne!(control.red_hand, auction.red_hand)`: the two hands must differ for the either-hand check. The bid change stops it at `assert_eq!(first.0, "raise")` reporting `pass`. The unedited run prints the row: `Bid 300 with either hand: raise. Bid 600: pass.` — the hidden hand changes nothing, the public bid does. |
+| [Is a threat worth a point?](src/board.rs) | Replace `&[("gain", 1000)]` with `&weights` on the opening board | The run stops at `assert_eq!(opening, "amber")` reporting `jade`: taking away Red's win is worth more than four amber points. The unedited run, with full weights on both seats, prints `Draft ["jade", "amber", "opal", "ruby"], score [6, 4]`: Jade for one and a 6–4 win, where score only gave Amber and a 6–7 loss. |
+| [Whose results matter?](src/board.rs) | Replace `red.who` in `early.choose(&mut blue, red.who)` with `"stranger"` | The run stops at `assert_eq!(familiar, "jade")` reporting `amber`: Blue treats Red like a stranger, whose estimate is the default 500. The unedited run prints `Early board: fresh amber, against Red jade, against a stranger amber.` |
+
+What is **authored** here is the Rust side: the declarations of goals, action preconditions,
+utility weights and learning rules. What is **supplied by the game** in a real use is the rest: the
+legal options, the observations, the timing, the confirmed results, and every applied move — only
+the draft applies moves in this example. What is **only illustrative** is the scenery and its
+numbers: the storm, the presses, the four tiles, the cards. ANIMUS holds each actor's beliefs and
+private estimates in memory for this run. These examples use no SCRIBE export, EDICT, OMEN or
+ORACLE. For a fixed response with no competing priorities or memory, a game function can answer
+directly.
 
 ## Shelter
 
@@ -37,8 +62,10 @@ The approach samples stand in for results from a game navigation query. No navig
    The pier wins with −95 against −220. Neither place names a preferred visitor.
 4. Block approach A at the depot. Approach B still works, so the depot remains legal.
    Its score falls to −200. The porter changes course to the pier.
+5. Block B too. The example checks that the depot becomes ineligible. Reopening A brings the
+   porter back to the depot.
 
-### Connecting actual navigation
+### Connecting actual navigation (design sketch)
 
 | Design question | Where it belongs |
 |---|---|
@@ -72,6 +99,10 @@ reading with the source, evidence ID, confidence and expiry. Its goals decide ho
 | Clear view of a working press | Loudness 600, no damage signal | Inspect, then resume work when the sound expires |
 | Eight units away | Below hearing threshold and outside visual range | Continue work |
 
+The two operators behind the wall have identical belief records, down to the evidence and
+confidence. At tick 2 they can see the presses. At tick 3 the last sound and sight readings
+expire. Both operators propose work, and the damaged press's diagnosis returns to unknown.
+
 The wall blocks sight. Sound loses 100 per unit from 900 and must reach 300 to register.
 Sight requires a clear view within four units. These are example game rules. Work has a standing
 value of 200. The goals read loudness and visible damage directly. Confidence is recorded separately
@@ -80,8 +111,15 @@ actions only. A real shutdown still requires authorization and confirmation from
 
 For a larger world, start with the game's nearby listeners, filter by range, then pay for occlusion
 checks on the remaining candidates. A smell could persist in a ventilation zone after the source
-leaves. A board player could observe a bid without seeing the cards that motivated it. In each case
-test what remains unknown and when the evidence stops being useful.
+leaves. Test what remains unknown and when the evidence stops being useful.
+
+### Public bid, private hand
+
+In [`bids`](src/senses.rs) the game owns Red's cards and publishes `red.bid`. Blue compares
+that bid with its own limit of 400. Raising gets the limit as utility and passing gets the bid.
+The check compares the entire belief records and proposed actions for two different hands
+at bid 300. Blue's belief about `red.hand` must remain unknown. Raising the public bid to 600
+makes passing more attractive. The example stops at the proposal. It implements no settlement.
 
 ## Draft
 
@@ -149,8 +187,18 @@ point plus the opponent's points times pressure divided by ten, rounded down. Th
 Red's score to zero. On that identical early board a fresh CPU chooses Amber and experienced Blue
 chooses Jade. After a scoring win Blue returns to Amber. No turn number or forced move drives the switch.
 
-**If the player keeps intervening**, decide what the actor can attribute to that player. A public
-block can support an opponent-specific estimate. A private sabotage may reveal only a missed delivery.
-The sample learns a general style across opponents. For a personal rivalry, track the responsible
-opponent separately and test that a stranger receives different treatment. A campaign could use OMEN
-to offer a rematch after public defeats. Accepting it and deciding how to play remain separate choices.
+**Where learning changes play.** In [board.rs](src/board.rs), `teach_blue` ignores unfinished
+games and draws. It takes the winner from the final score and passes a unique match ID to
+`adapt`. The game registers one rule and one field per public opponent in this small roster.
+Blue owns both estimates. `Board::choose` reads the appropriate field and supplies this term
+to the same utility evaluator for every tile.
+
+~~~rust
+cpu.see(id, "deny", POINTS[i][them] * pressure / 10);
+~~~
+
+On the early board, Red's estimate is 788 while a stranger's defaults to 500. The run checks
+`Early board: fresh amber, against Red jade, against a stranger amber.` Returning to Red still
+gives Jade. The result IDs and estimates last only for this run. A longer campaign would need
+stable player and match IDs and a retention policy for duplicate protection. OMEN could offer
+a rematch after public defeats. Accepting it and deciding how to play remain separate choices.

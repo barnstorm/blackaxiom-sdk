@@ -54,5 +54,23 @@ pub fn run() {
     sites[1].approaches[0].0 = false;
     let revised = decide(&mut porter, &sites, true);
     assert_eq!(revised, "pier");
-    println!("Porter {distant} -> {near} -> {revised}. Courier {urgent}.");
+    // A blocked approach changes the best sample, not necessarily eligibility.
+    assert_eq!(
+        porter.kernel.beliefs[porter.who].get("depot", "legal"),
+        true.into()
+    );
+    assert_eq!(
+        porter.kernel.beliefs[porter.who].get("depot", "cover"),
+        100_i64.into()
+    );
+    sites[1].approaches[1].0 = false;
+    assert_eq!(decide(&mut porter, &sites, true), "pier");
+    assert_eq!(
+        porter.kernel.beliefs[porter.who].get("depot", "legal"),
+        false.into()
+    );
+    sites[1].approaches[0].0 = true;
+    let reopened = decide(&mut porter, &sites, true);
+    assert_eq!(reopened, "depot");
+    println!("Porter {distant} -> {near} -> {revised}. Courier {urgent}. Reopened: {reopened}.");
 }
