@@ -183,6 +183,7 @@
           "archetype": {},
           "forget_at": {},
           "id": {},
+          "interval_ticks": {},
           "label": {},
           "note": {},
           "per_tick": {},

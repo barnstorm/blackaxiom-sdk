@@ -816,6 +816,7 @@
         "predicate",
         "archetype",
         "per_tick",
+        "interval_ticks",
         "forget_at"
       ],
       "read_by": "actors: how beliefs fade",
