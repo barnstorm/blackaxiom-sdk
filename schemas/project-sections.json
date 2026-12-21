@@ -446,6 +446,34 @@
       "section": "transitions"
     },
     {
+      "read_by": "catalog: the plain marks the project declares (SIGIL)",
+      "section": "marks"
+    },
+    {
+      "entry_keys": [
+        "instance_id",
+        "namespace",
+        "local_id",
+        "scope",
+        "retired"
+      ],
+      "read_by": "catalog: the reference identities the project registers (SIGIL)",
+      "section": "references"
+    },
+    {
+      "entry_keys": [
+        "reference",
+        "scope",
+        "symbol"
+      ],
+      "read_by": "catalog: the symbols attached to references (SIGIL)",
+      "section": "associations"
+    },
+    {
+      "read_by": "catalog: scopes withheld from public views (SIGIL)",
+      "section": "private_scopes"
+    },
+    {
       "entry_keys": [
         "type",
         "attrs",
@@ -782,6 +810,7 @@
         "predicate",
         "archetype",
         "per_tick",
+        "interval_ticks",
         "forget_at"
       ],
       "read_by": "actors: how beliefs fade",

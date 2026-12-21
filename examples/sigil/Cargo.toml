@@ -1,0 +1,12 @@
+[package]
+name = "blackaxiom-sigil-examples"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "S09: scene, political and factory fixtures, an independent reader, and a composed host proving replacement, eligibility, replay and pinning"
+
+[dependencies]
+blackaxiom-nexus = { path = "../../../blackaxiom-nexus" }
+blackaxiom-sigil = { path = "../../../blackaxiom-sigil" }
+
+[workspace]

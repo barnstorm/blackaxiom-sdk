@@ -1,5 +1,7 @@
 # Examples
 
+- [SIGIL](sigil/README.md) discovers workbenches, political material and factory resources. Run the independent NEXUS reader alone or compare both providers and replay a session.
+
 - [decompositions.md](decompositions.md): requirements taken apart, with the tempting wrong answer for each. Read this
   before your first design.
 - [warehouse](warehouse/README.md): one requirement followed all the way to a running host. Start here.

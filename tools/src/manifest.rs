@@ -41,6 +41,7 @@ pub fn build(workspace: &Path, held: Option<&Value>) -> Value {
         format(scribe::living::RECORD_FORMAT, scribe::living::RECORD_FORMAT_VERSION),
         format(scribe::imports::LOCK_FORMAT, scribe::imports::LOCK_FORMAT_VERSION),
         format(nexus::vocabulary::SYMBOLS_FORMAT, nexus::vocabulary::SYMBOLS_FORMAT_VERSION),
+        format(nexus::vocabulary::SYMBOLS_FORMAT, nexus::vocabulary::MARKS_FORMAT_VERSION),
         format(nexus::ownership::OWNERSHIP_FORMAT, nexus::ownership::OWNERSHIP_FORMAT_VERSION),
         format(nexus::record::RUN_RECORD_FORMAT, nexus::record::RUN_RECORD_VERSION),
         format(edict::package::PACKAGE_FORMAT, edict::package::PACKAGE_FORMAT_VERSION),

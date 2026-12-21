@@ -1,0 +1,110 @@
+{
+  "format": "blackaxiom.sigil",
+  "format_version": 1,
+  "package_id": "politics:pack",
+  "version": "1",
+  "marks": [
+    "politics:reform",
+    "politics:2026"
+  ],
+  "references": [
+    {
+      "instance_id": "gov",
+      "namespace": "party",
+      "local_id": "harbour",
+      "scope": "politics:gov"
+    },
+    {
+      "instance_id": "gov",
+      "namespace": "document",
+      "local_id": "manifesto-1",
+      "scope": "politics:gov"
+    },
+    {
+      "instance_id": "archive",
+      "namespace": "recording",
+      "local_id": "speech-77",
+      "scope": "politics:archive"
+    },
+    {
+      "instance_id": "gov",
+      "namespace": "activity",
+      "local_id": "rally",
+      "scope": "politics:gov"
+    }
+  ],
+  "associations": [
+    {
+      "reference": {
+        "instance_id": "gov",
+        "namespace": "party",
+        "local_id": "harbour"
+      },
+      "scope": "politics:gov",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:reform"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "gov",
+        "namespace": "document",
+        "local_id": "manifesto-1"
+      },
+      "scope": "politics:gov",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:reform"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "gov",
+        "namespace": "document",
+        "local_id": "manifesto-1"
+      },
+      "scope": "politics:gov",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:2026"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "archive",
+        "namespace": "recording",
+        "local_id": "speech-77"
+      },
+      "scope": "politics:archive",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:reform"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "gov",
+        "namespace": "activity",
+        "local_id": "rally"
+      },
+      "scope": "politics:gov",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:reform"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "gov",
+        "namespace": "activity",
+        "local_id": "rally"
+      },
+      "scope": "politics:gov",
+      "symbol": {
+        "kind": "mark",
+        "id": "politics:2026"
+      }
+    }
+  ]
+}

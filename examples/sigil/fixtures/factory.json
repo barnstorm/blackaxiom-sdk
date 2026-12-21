@@ -1,0 +1,119 @@
+{
+  "format": "blackaxiom.sigil",
+  "format_version": 1,
+  "package_id": "factory:pack",
+  "version": "1",
+  "marks": [
+    "factory:needs_service"
+  ],
+  "imports": [
+    {
+      "format": "blackaxiom.symbols",
+      "format_version": 2,
+      "hash": "ae906d7fabee88ff85cfad252e5e250711e3036a2dd7c0cf0547d154c8bb3849",
+      "package_id": "factory:world",
+      "symbols": [
+        {
+          "definition": {},
+          "hash": "598dd031cc22f45752c11f96ec2fd143ecaa5b5e704501d6c28f32c41e50dd5c",
+          "id": "factory:line",
+          "kind": "entity_type",
+          "owner": "factory:world",
+          "version": "1"
+        },
+        {
+          "definition": {},
+          "hash": "0a9b2781cfc688bdc4c97f69e73737a792e5ffa3d9ea1fcc004691111c689f95",
+          "id": "factory:steel",
+          "kind": "resource",
+          "owner": "factory:world",
+          "version": "1"
+        },
+        {
+          "definition": {
+            "actor": "factory:line",
+            "authority": "any",
+            "capabilities": [],
+            "result": "any"
+          },
+          "hash": "d5bf295e4cc720f4af33b9a146ac6b6dae2918761e10f849bf448a6c42094352",
+          "id": "factory:service",
+          "kind": "action",
+          "owner": "factory:world",
+          "version": "1"
+        }
+      ],
+      "version": "1"
+    }
+  ],
+  "references": [
+    {
+      "instance_id": "plant",
+      "namespace": "site",
+      "local_id": "north-mill",
+      "scope": "factory:plant"
+    },
+    {
+      "instance_id": "plant",
+      "namespace": "manual",
+      "local_id": "press-4",
+      "scope": "factory:plant"
+    },
+    {
+      "instance_id": "plant",
+      "namespace": "tool",
+      "local_id": "crane-2",
+      "scope": "factory:plant"
+    }
+  ],
+  "associations": [
+    {
+      "reference": {
+        "instance_id": "plant",
+        "namespace": "site",
+        "local_id": "north-mill"
+      },
+      "scope": "factory:plant",
+      "symbol": {
+        "kind": "resource",
+        "id": "factory:steel"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "plant",
+        "namespace": "manual",
+        "local_id": "press-4"
+      },
+      "scope": "factory:plant",
+      "symbol": {
+        "kind": "resource",
+        "id": "factory:steel"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "plant",
+        "namespace": "site",
+        "local_id": "north-mill"
+      },
+      "scope": "factory:plant",
+      "symbol": {
+        "kind": "mark",
+        "id": "factory:needs_service"
+      }
+    },
+    {
+      "reference": {
+        "instance_id": "plant",
+        "namespace": "tool",
+        "local_id": "crane-2"
+      },
+      "scope": "factory:plant",
+      "symbol": {
+        "kind": "action",
+        "id": "factory:service"
+      }
+    }
+  ]
+}

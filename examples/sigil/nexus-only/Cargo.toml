@@ -1,0 +1,11 @@
+[package]
+name = "blackaxiom-sigil-examples-nexus-only"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "T15: the same read-only client code compiles and runs over a hand-written Discovery with NEXUS alone; SIGIL is not in this dependency tree"
+
+[dependencies]
+blackaxiom-nexus = { path = "../../../../blackaxiom-nexus" }
+
+[workspace]

@@ -1,10 +1,11 @@
 {
-  "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0", "date": "2026-12-19"},
-  "status": "Version 0.1.0 at the commits listed here. The public repositories are under the MIT licence.",
+  "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0-sigil.1", "date": "2026-12-21"},
+  "status": "Local SIGIL integration candidate. Use matching checkouts of the pinned commits. The candidate has not been published.",
   "verified": [
-    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
-    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
-    "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
+    "The SIGIL candidate passed 13 SDK integration tests with both providers and four tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
+    "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
+    "Earlier 0.1.0 test counts on 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
+    "On the earlier 0.1.0 baseline the release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
     "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ],
   "open": [
@@ -20,6 +21,7 @@
     "blackaxiom-omen": {"part": "OMEN", "needed_by": "SCRIBE; a host that uses it", "access": "public"},
     "blackaxiom-oracle": {"part": "ORACLE", "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency", "access": "public"},
     "blackaxiom-host": {"part": "the host session library", "needed_by": "SCRIBE; every host", "access": "public"},
+    "blackaxiom-sigil": {"part": "SIGIL", "needed_by": "optional association catalog and comparative examples", "access": "local"},
     "blackaxiom-scribe": {"part": "SCRIBE", "needed_by": "authoring and testing", "access": "public"},
     "blackaxiom-godot": {"part": "the Godot 4.7 binding", "needed_by": "Godot hosts", "access": "private"}
   },

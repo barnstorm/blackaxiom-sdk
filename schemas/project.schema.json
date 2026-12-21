@@ -133,6 +133,25 @@
       },
       "type": "array"
     },
+    "associations": {
+      "description": "catalog: the symbols attached to references (SIGIL)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "label": {},
+          "note": {},
+          "reference": {},
+          "scope": {},
+          "symbol": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "attributes": {
       "description": "shared: attributes of entity types",
       "items": {
@@ -183,6 +202,7 @@
           "archetype": {},
           "forget_at": {},
           "id": {},
+          "interval_ticks": {},
           "label": {},
           "note": {},
           "per_tick": {},
@@ -591,6 +611,9 @@
       },
       "type": "array"
     },
+    "marks": {
+      "description": "catalog: the plain marks the project declares (SIGIL)"
+    },
     "modules": {
       "additionalProperties": false,
       "description": "which views the project uses: world, narrative, actors",
@@ -700,6 +723,9 @@
       },
       "type": "array"
     },
+    "private_scopes": {
+      "description": "catalog: scopes withheld from public views (SIGIL)"
+    },
     "procedures": {
       "description": "world: procedures (EDICT Addendum 01)",
       "items": {
@@ -776,6 +802,27 @@
           "note": {},
           "policies": {},
           "when_full": {}
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "references": {
+      "description": "catalog: the reference identities the project registers (SIGIL)",
+      "items": {
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x_": {}
+        },
+        "properties": {
+          "id": {},
+          "instance_id": {},
+          "label": {},
+          "local_id": {},
+          "namespace": {},
+          "note": {},
+          "retired": {},
+          "scope": {}
         },
         "type": "object"
       },

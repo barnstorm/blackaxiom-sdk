@@ -76,6 +76,17 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/decisions"));
     r.check(ok, "examples/decisions checks shelter, senses, drafting and adaptation", &out);
+    let sigil = sdk.join("examples/sigil");
+    let (ok, out) = run(Path::new("cargo"), &["test", "--locked", "--quiet"], &sigil.join("nexus-only"));
+    r.check(ok, "independent association reader with NEXUS alone", &out);
+    if workspace.join("blackaxiom-sigil/Cargo.toml").is_file() {
+        for action in ["test", "run"] {
+            let (ok, out) = run(Path::new("cargo"), &[action, "--locked", "--quiet"], &sigil);
+            r.check(ok, &format!("examples/sigil {action} with both providers"), &out);
+        }
+    } else {
+        println!("skip optional SIGIL comparison (blackaxiom-sigil absent)");
+    }
 
     let (built, out) = run(Path::new("cargo"), &["build", "--quiet", "--bin", "scribe"], &workspace.join("blackaxiom-scribe"));
     let scribe = workspace.join("blackaxiom-scribe/target/debug").join(format!("scribe{}", std::env::consts::EXE_SUFFIX));

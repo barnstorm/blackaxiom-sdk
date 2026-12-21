@@ -31,6 +31,10 @@
       "version": 2
     },
     {
+      "format": "blackaxiom.symbols",
+      "version": 3
+    },
+    {
       "format": "blackaxiom.ownership",
       "version": 1
     },
@@ -82,7 +86,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "e0b2cd6fe737ffa92d9498725bec41f49cf69d4e",
+      "commit": "f6690b5955484ff8a6ed6006ab4d2197f8d260dd",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -114,7 +118,7 @@
     },
     "blackaxiom-nexus": {
       "access": "public",
-      "commit": "cf7d5407b4b7d2d7b58556e63001eadd990b6a3b",
+      "commit": "7a1c2a7f497503046372438849bea39ec2aa41ac",
       "needed_by": "everything",
       "part": "NEXUS",
       "remote": "https://github.com/barnstorm/blackaxiom-nexus",
@@ -138,23 +142,32 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "530a0993b75899fe2beca86dd2ed0cb1b7f6ccac",
+      "commit": "a3ac448ddde1f5e9db888800d27881baa3f46b7a",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
       "version": "0.1.0"
+    },
+    "blackaxiom-sigil": {
+      "access": "local",
+      "commit": "c4691069ccacde6ab9cf2b1aed11551216ae03ed",
+      "needed_by": "optional association catalog and comparative examples",
+      "part": "SIGIL",
+      "remote": "",
+      "version": "0.1.0"
     }
   },
   "sdk": {
-    "date": "2026-12-19",
+    "date": "2026-12-21",
     "name": "blackaxiom-sdk",
-    "version": "0.1.0"
+    "version": "0.1.0-sigil.1"
   },
-  "status": "Version 0.1.0 at the commits listed here. The public repositories are under the MIT licence.",
+  "status": "Local SIGIL integration candidate. Use matching checkouts of the pinned commits. The candidate has not been published.",
   "verified": [
-    "At these commits `sdk check` passes: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
-    "The repositories' own test suites pass at these commits, 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
-    "The release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
+    "The SIGIL candidate passed 13 SDK integration tests with both providers and four tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
+    "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
+    "Earlier 0.1.0 test counts on 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
+    "On the earlier 0.1.0 baseline the release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",
     "Measured 2026-12-17 and not again since: the session timings in guides/host-integration.md, \"How fast it is\"."
   ]
 }
