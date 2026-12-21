@@ -1,0 +1,110 @@
+{
+  "format": "blackaxiom.sigil",
+  "format_version": 1,
+  "package_id": "draft:pack",
+  "version": "1",
+  "marks": [
+    "draft:river",
+    "draft:wheel"
+  ],
+  "references": [
+    {
+      "instance_id": "draft",
+      "namespace": "tile",
+      "local_id": "mill",
+      "scope": "draft:inventory"
+    },
+    {
+      "instance_id": "draft",
+      "namespace": "tile",
+      "local_id": "ford",
+      "scope": "draft:inventory"
+    },
+    {
+      "instance_id": "draft",
+      "namespace": "tile",
+      "local_id": "bridge",
+      "scope": "draft:inventory"
+    },
+    {
+      "instance_id": "draft",
+      "namespace": "card",
+      "local_id": "waterworks",
+      "scope": "draft:inventory"
+    }
+  ],
+  "associations": [
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "tile",
+        "local_id": "mill"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:river"
+      },
+      "scope": "draft:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "tile",
+        "local_id": "mill"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:wheel"
+      },
+      "scope": "draft:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "tile",
+        "local_id": "ford"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:river"
+      },
+      "scope": "draft:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "tile",
+        "local_id": "bridge"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:river"
+      },
+      "scope": "draft:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "tile",
+        "local_id": "bridge"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:wheel"
+      },
+      "scope": "draft:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "draft",
+        "namespace": "card",
+        "local_id": "waterworks"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "draft:wheel"
+      },
+      "scope": "draft:labels"
+    }
+  ]
+}

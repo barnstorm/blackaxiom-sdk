@@ -1,0 +1,70 @@
+{
+  "format": "blackaxiom.sigil",
+  "format_version": 1,
+  "package_id": "archive:pack",
+  "version": "1",
+  "marks": [
+    "archive:appeal"
+  ],
+  "private_scopes": [
+    "archive:curator"
+  ],
+  "references": [
+    {
+      "instance_id": "archive",
+      "namespace": "letter",
+      "local_id": "hearing",
+      "scope": "archive:inventory"
+    },
+    {
+      "instance_id": "archive",
+      "namespace": "portrait",
+      "local_id": "founder",
+      "scope": "archive:inventory"
+    },
+    {
+      "instance_id": "archive",
+      "namespace": "letter",
+      "local_id": "sealed",
+      "scope": "archive:inventory"
+    }
+  ],
+  "associations": [
+    {
+      "reference": {
+        "instance_id": "archive",
+        "namespace": "letter",
+        "local_id": "hearing"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "archive:appeal"
+      },
+      "scope": "archive:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "archive",
+        "namespace": "portrait",
+        "local_id": "founder"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "archive:appeal"
+      },
+      "scope": "archive:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "archive",
+        "namespace": "letter",
+        "local_id": "sealed"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "archive:appeal"
+      },
+      "scope": "archive:curator"
+    }
+  ]
+}

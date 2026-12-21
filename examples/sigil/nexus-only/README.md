@@ -14,3 +14,7 @@ alone, and no engine under either.
 `activation_and_unknown_endpoints` also fixes the optional-slot rule: `nexus::association::activate(None, false)` is
 `None` and `activate(None, true)` is `Unsupported`, so a missing optional provider is never mistaken for a correct
 empty answer.
+
+## Run the contrasts
+
+From this directory, use `cargo run --locked` for the watch, tile draft, archive, party and factory. See the [fixtures and expected answers](../../../guides/association-discovery.md).

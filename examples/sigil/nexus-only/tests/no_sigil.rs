@@ -53,3 +53,8 @@ fn two_instances_of_the_slot_answer_alike() {
         b.find(SymbolKind::Mark, "coast:net_repair").unwrap()
     );
 }
+
+#[test]
+fn contrasts_work_without_sigil() {
+    blackaxiom_sigil_examples_nexus_only::contrasts::independent_cases().unwrap();
+}

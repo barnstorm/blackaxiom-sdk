@@ -1,6 +1,6 @@
 # Examples
 
-- [SIGIL](sigil/README.md) discovers workbenches, political material and factory resources. Run the independent NEXUS reader alone or compare both providers and replay a session.
+- [SIGIL](sigil/README.md) offers [six different cases](../guides/association-discovery.md). Compare a noisy lookout, a tile draft, private archive notes, a closed quay, a political pledge and a factory waiting for equipment. Run the independent NEXUS reader alone or compare both providers and replay a session.
 
 - [decompositions.md](decompositions.md): requirements taken apart, with the tempting wrong answer for each. Read this
   before your first design.

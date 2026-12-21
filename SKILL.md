@@ -1,6 +1,6 @@
 ---
 name: blackaxiom
-description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, sensory perception, adaptive play styles, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
+description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, asset and symbol discovery, association catalogs, sensory perception, adaptive play styles, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
 ---
 
 # BlackAxiom
@@ -20,6 +20,7 @@ Do this before you open an editor. Break the requirement into sentences and give
 | must be chosen between alternatives | **the actor's own engine, ANIMUS**, unless you replace it. See below. | usually nothing |
 | develops over time, depending on what happened | **OMEN**, conditional developments | graphs, obligations, deadlines |
 | is named by, or passes between, two parts | **NEXUS**, the shared vocabulary and contract | one symbol, used by every part |
+| can be discovered by a shared symbol, across assets, placements or abstract records | **SIGIL**, optional discovery | stable references, typed symbols or marks, scoped associations |
 | is authored, checked or tested | **SCRIBE** | `project.json`, living runs |
 | runs: ticks, saves, loads, takes commands | **the host session** (`blackaxiom-host`, or `BlackAxiomSession` in Godot) | a small host |
 | is shown, heard, animated, moved on screen, or input | **your game engine** or other host | ordinary engine code |
@@ -57,6 +58,14 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 - **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
   or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).
+
+### Find candidates with SIGIL
+
+Use the optional SIGIL catalog when a tool or host needs to find existing things by meaning across inventories. Give each thing a stable instance, namespace and local ID. Reuse typed NEXUS symbols first. Declare a mark for a new association that carries no behavior.
+
+Start with [one example that changes a single input](guides/association-discovery.md). A ring can leave two possible sources. A board can remove a claimed tile from play. A visitor can see a letter while its connection to an appeal stays private. A party can decline to pledge and a mill can wait for a crane. Keep those observations, rules and decisions with their owners. Run the example with the independent NEXUS reader when SIGIL is absent.
+
+Use SCRIBE's Catalog panel or `scribe sigil` for authoring. Export a public view and check the reverse lookup as well as the forward lookup. Before connecting a host, prove one allowed result, one refusal and what changes when the provider is omitted.
 
 ## 2. Three rules that decide arguments
 
@@ -113,6 +122,7 @@ scribe generate <dir> <design.json>   scribe studio <dir>            (http://127
 
 | Task | Read |
 |---|---|
+| Discover related assets, placements, documents or actors | [SIGIL examples and authoring](guides/association-discovery.md) |
 | Install, or first run | [QUICKSTART.md](QUICKSTART.md), [installation/](installation/README.md) |
 | What exists, limits, actions, refusals, rules | [guides/world-modeling.md](guides/world-modeling.md) |
 | Actors, beliefs, goals, plans | [guides/persistent-agency.md](guides/persistent-agency.md) |

@@ -11,6 +11,8 @@ git clone https://github.com/barnstorm/blackaxiom-nexus
 Do the same for `blackaxiom-edict`, `-animus`, `-omen`, `-oracle`, `-host` and `-scribe`, or run
 [installation/get-repositories.ps1](installation/README.md), which also checks out the commits this SDK was checked against.
 
+For discovery over existing content, follow the [six SIGIL cases](guides/association-discovery.md). Use the installer to obtain matching commits. The comparison with SIGIL requires the optional private checkout.
+
 **2. Build SCRIBE.**
 
 ```powershell

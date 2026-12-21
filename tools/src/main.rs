@@ -79,6 +79,8 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     let sigil = sdk.join("examples/sigil");
     let (ok, out) = run(Path::new("cargo"), &["test", "--locked", "--quiet"], &sigil.join("nexus-only"));
     r.check(ok, "independent association reader with NEXUS alone", &out);
+    let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sigil.join("nexus-only"));
+    r.check(ok && ["Watch:", "Draft:", "Archive:", "Institutions:"].iter().all(|label| out.contains(label)), "SIGIL examples run with the independent reader", &out);
     if workspace.join("blackaxiom-sigil/Cargo.toml").is_file() {
         for action in ["test", "run"] {
             let (ok, out) = run(Path::new("cargo"), &[action, "--locked", "--quiet"], &sigil);

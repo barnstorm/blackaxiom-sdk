@@ -11,6 +11,7 @@ work/
   blackaxiom-sdk/
   blackaxiom-nexus/   blackaxiom-edict/   blackaxiom-animus/   blackaxiom-omen/
   blackaxiom-oracle/  blackaxiom-host/    blackaxiom-scribe/
+  blackaxiom-sigil/                                            optional private catalog provider
   blackaxiom-godot/                                            only for Godot; private, ask for access
 ```
 
@@ -24,6 +25,8 @@ work/
 
 Each clones what is missing at the commit in [RELEASE-MANIFEST.json](../RELEASE-MANIFEST.json), and **leaves a folder that
 is already there as it is**, saying so if it is at another commit. Add `-Godot` (or `--godot`) for the Godot binding.
+
+SIGIL is optional and private. Use `-Sigil` in PowerShell or `--sigil` in the shell installer for access to the full catalog. The [independent reader and examples](../guides/association-discovery.md) work with NEXUS alone. Both optional flags may be combined.
 
 Then see [QUICKSTART.md](../QUICKSTART.md), step 2.
 

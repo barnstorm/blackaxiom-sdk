@@ -19,3 +19,19 @@ pub fn fixture(name: &str) -> std::io::Result<String> {
         .join(name);
     std::fs::read_to_string(path)
 }
+
+pub mod contrasts;
+
+/// Run the same host decisions through the optional catalog implementation.
+pub fn sigil_cases() -> nexus::Result<()> {
+    use contrasts::*;
+    use sigil::Catalog;
+    watch_case(&Catalog::parse(WATCH)?)?;
+    draft_case(&Catalog::parse(DRAFT)?)?;
+    let archive = Catalog::parse(ARCHIVE)?;
+    archive_case(&archive, &archive.public()?)?;
+    institutions(
+        &Catalog::parse(include_str!("../fixtures/politics.json"))?,
+        &Catalog::parse(include_str!("../fixtures/factory.json"))?,
+    )
+}

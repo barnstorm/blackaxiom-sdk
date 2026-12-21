@@ -75,3 +75,6 @@ impl Discovery for OwnDiscovery {
         })
     }
 }
+
+#[path = "../../src/contrasts.rs"]
+pub mod contrasts;

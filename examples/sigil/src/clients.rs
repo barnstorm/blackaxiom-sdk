@@ -155,7 +155,7 @@ pub fn factory_assertions(d: &dyn Discovery) -> Result<()> {
         d.find(SymbolKind::Mark, "factory:steel").unwrap_err().code,
         nexus::ErrorCode::UnknownReference
     );
-    // Same text as a mark exists for the manual only.
+    // The service mark belongs to the site alone.
     assert_eq!(
         find(d, SymbolKind::Mark, "factory:needs_service")?,
         vec![RecordRef::new("plant", "site", "north-mill")?]

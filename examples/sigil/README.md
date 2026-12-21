@@ -1,10 +1,13 @@
 # SIGIL examples (S09)
 
-Three fixtures, two readers and one composed host. Everything here is a host: it asks the catalog what carries a
-name, asks its own world whether work is permitted, and never lets a mark authorize anything.
+Choose from [six runnable situations and authoring commands](../../guides/association-discovery.md). Two interchangeable readers supply the same candidates. The host determines what can be seen or used.
 
 | Part | What it shows |
 |---|---|
+| [watch](fixtures/watch.json) | Two plausible sounds and a lamp hidden by a shutter. |
+| [draft](fixtures/draft.json) | Two marks must coincide on a tile that is still on the board. |
+| [archive](fixtures/archive.json) | Hide an association on a letter without hiding the letter itself. |
+| [contrasts](src/contrasts.rs) | Run the watch, draft and archive, then change a political pledge and the availability of a service crane. |
 | `fixtures/coast.json` | The §1 scene: a model, a composition, a sound clip, a region and three placements, two in `port` and one in `inland`. |
 | `fixtures/politics.json` | A party, a campaign document, a speech recording and an abstract activity. No space, art, engine or world. |
 | `fixtures/factory.json` | A factory, a maintenance manual and a production resource associated to an **existing typed symbol** (`resource` `factory:steel`) imported from a pinned v2 symbols file. No second symbol is made for it. |
@@ -28,7 +31,7 @@ Each command exits nonzero on any failed assertion, so a release run is the thre
 
 1. **Replacement.** Every client in `src/clients.rs` is generic over `Discovery`. The same assertions pass over
    `sigil::Catalog` and over the independent reader, and `t15_readers_agree_answer_for_answer` compares the two
-   answer for answer over every declared symbol and every registered reference of all three fixtures, including
+   answer for answer over every declared symbol and every registered reference of the original three fixtures, including
    the refusals.
 2. **Omission.** `src/clients.rs` and `src/independent.rs` have no catalog in them. `nexus-only/` compiles both by
    path and runs them over a hand-written `Discovery`, with SIGIL absent from the dependency tree. A project that

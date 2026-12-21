@@ -1,6 +1,6 @@
 # Clones the BlackAxiom repositories beside this SDK, at the commits in RELEASE-MANIFEST.json.
 # A folder that is already there is never changed.
-param([switch]$Godot)
+param([switch]$Godot, [switch]$Sigil)
 $ErrorActionPreference = 'Stop'
 $sdk = Split-Path $PSScriptRoot -Parent
 $workspace = Split-Path $sdk -Parent
@@ -9,6 +9,7 @@ foreach ($entry in $repositories.PSObject.Properties) {
     $name = $entry.Name
     $want = $entry.Value.commit
     if ($name -eq 'blackaxiom-godot' -and -not $Godot) { continue }
+    if ($name -eq 'blackaxiom-sigil' -and -not $Sigil) { continue }
     $folder = Join-Path $workspace $name
     if (Test-Path $folder) {
         $have = git -C $folder rev-parse HEAD

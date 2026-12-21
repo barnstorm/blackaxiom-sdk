@@ -2,6 +2,15 @@
 # Clones the BlackAxiom repositories beside this SDK, at the commits in RELEASE-MANIFEST.json.
 # A folder that is already there is never changed.
 set -eu
+godot=no
+sigil=no
+for option in "$@"; do
+  case "$option" in
+    --godot) godot=yes ;;
+    --sigil) sigil=yes ;;
+    *) echo "unknown option: $option" >&2; exit 2 ;;
+  esac
+done
 sdk=$(cd "$(dirname "$0")/.." && pwd)
 workspace=$(dirname "$sdk")
 # The manifest is generated with one key to a line, the keys of each repository in order: commit, ..., remote.
@@ -10,7 +19,8 @@ sed -n '/"repositories"/,$p' "$sdk/RELEASE-MANIFEST.json" | awk -F'"' '
   /"commit":/ { commit = $4 }
   /"remote":/ { print name, commit, $4 }' |
 while read -r name want remote; do
-  if [ "$name" = blackaxiom-godot ] && [ "${1:-}" != --godot ]; then continue; fi
+  if [ "$name" = blackaxiom-godot ] && [ "$godot" != yes ]; then continue; fi
+  if [ "$name" = blackaxiom-sigil ] && [ "$sigil" != yes ]; then continue; fi
   folder="$workspace/$name"
   if [ -e "$folder" ]; then
     have=$(git -C "$folder" rev-parse HEAD)

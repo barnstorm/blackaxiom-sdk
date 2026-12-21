@@ -215,6 +215,8 @@ fn main() {
     }
     println!("five visible, the hidden p1 unknown: identical through both readers");
 
+    hr("7. Change evidence, a board, a grant, a pledge and a machine");
+    blackaxiom_sigil_examples::sigil_cases().unwrap();
     println!("\nS09 demonstration complete.");
 }
 

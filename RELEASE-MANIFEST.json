@@ -149,22 +149,22 @@
       "version": "0.1.0"
     },
     "blackaxiom-sigil": {
-      "access": "local",
+      "access": "private",
       "commit": "3568477668e4a9dff47eda01e033f3c8add65d30",
       "needed_by": "optional association catalog and comparative examples",
       "part": "SIGIL",
-      "remote": "",
+      "remote": "https://github.com/barnstorm/blackaxiom-sigil",
       "version": "0.1.0"
     }
   },
   "sdk": {
     "date": "2026-12-21",
     "name": "blackaxiom-sdk",
-    "version": "0.1.0-sigil.1"
+    "version": "0.1.0-sigil.2"
   },
-  "status": "Local SIGIL integration candidate. Use matching checkouts of the pinned commits. The candidate has not been published.",
+  "status": "SIGIL integration branch. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
   "verified": [
-    "The SIGIL candidate passed 13 SDK integration tests with both providers and four tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
+    "The SIGIL candidate passed 16 SDK integration tests with both providers and five tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
     "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",
     "Earlier 0.1.0 test counts on 2026-12-19: NEXUS 190, EDICT 278, ANIMUS 345, OMEN 302, the host 131 with its `oracle` feature, SCRIBE 143, and the settlement composition 27.",
     "On the earlier 0.1.0 baseline the release budgets of EDICT, ANIMUS, OMEN and the host are met. With 10,000 relationships waiting, EDICT and OMEN in the composition take about 0.2 ms for a tick in which nothing happens, and took 2 and 6 ms in two runs for one in which one of them changes (blackaxiom-host/tests/dormant_relationships.rs).",

@@ -1,0 +1,86 @@
+{
+  "format": "blackaxiom.sigil",
+  "format_version": 1,
+  "package_id": "watch:pack",
+  "version": "1",
+  "marks": [
+    "watch:ring",
+    "watch:flash"
+  ],
+  "references": [
+    {
+      "instance_id": "watch",
+      "namespace": "sound",
+      "local_id": "bell",
+      "scope": "watch:inventory"
+    },
+    {
+      "instance_id": "watch",
+      "namespace": "sound",
+      "local_id": "klaxon",
+      "scope": "watch:inventory"
+    },
+    {
+      "instance_id": "watch",
+      "namespace": "lamp",
+      "local_id": "east",
+      "scope": "watch:inventory"
+    },
+    {
+      "instance_id": "watch",
+      "namespace": "sign",
+      "local_id": "evacuation",
+      "scope": "watch:inventory"
+    }
+  ],
+  "associations": [
+    {
+      "reference": {
+        "instance_id": "watch",
+        "namespace": "sound",
+        "local_id": "bell"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "watch:ring"
+      },
+      "scope": "watch:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "watch",
+        "namespace": "sound",
+        "local_id": "klaxon"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "watch:ring"
+      },
+      "scope": "watch:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "watch",
+        "namespace": "lamp",
+        "local_id": "east"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "watch:flash"
+      },
+      "scope": "watch:labels"
+    },
+    {
+      "reference": {
+        "instance_id": "watch",
+        "namespace": "sign",
+        "local_id": "evacuation"
+      },
+      "symbol": {
+        "kind": "mark",
+        "id": "watch:flash"
+      },
+      "scope": "watch:labels"
+    }
+  ]
+}
