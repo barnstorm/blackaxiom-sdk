@@ -150,7 +150,7 @@
     },
     "blackaxiom-sigil": {
       "access": "local",
-      "commit": "c4691069ccacde6ab9cf2b1aed11551216ae03ed",
+      "commit": "3568477668e4a9dff47eda01e033f3c8add65d30",
       "needed_by": "optional association catalog and comparative examples",
       "part": "SIGIL",
       "remote": "",
