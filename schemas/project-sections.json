@@ -807,6 +807,25 @@
     },
     {
       "entry_keys": [
+        "event_type",
+        "recipients",
+        "subject",
+        "predicate",
+        "value",
+        "given",
+        "otherwise",
+        "rate",
+        "min",
+        "max",
+        "initial",
+        "keep_evidence_ticks",
+        "evidence_fields"
+      ],
+      "read_by": "actors: learning rules, which move what an actor estimates (ANIMUS A8)",
+      "section": "learning"
+    },
+    {
+      "entry_keys": [
         "predicate",
         "archetype",
         "per_tick",

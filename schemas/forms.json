@@ -1470,6 +1470,142 @@
     },
     {
       "bare_ids": true,
+      "base": "learning:rule",
+      "color": "rule",
+      "empty": "An event that moves what an actor estimates, instead of telling it.",
+      "fields": [
+        {
+          "help": "A world event type, or one a host publishes.",
+          "key": "event_type",
+          "label": "It learns from events of type",
+          "opts": "events",
+          "type": "pick"
+        },
+        {
+          "help": "Everyone the event may reach, or only those its payload names (still bounded by what each may see).",
+          "key": "recipients",
+          "label": "Who learns",
+          "type": "recipients"
+        },
+        {
+          "help": "The event's subject, a field of its payload, or a name written here. agent is the learner itself.",
+          "key": "subject",
+          "label": "The estimate is about",
+          "type": "source"
+        },
+        {
+          "help": "Goals read it as subject.name. A goal can weigh what it has learned of somebody another belief names: {agent.across}.name.",
+          "key": "predicate.value",
+          "label": "Its name",
+          "type": "mono"
+        },
+        {
+          "help": "A whole number to move toward; true is the highest the estimate goes, false the lowest.",
+          "key": "value",
+          "label": "The evidence",
+          "type": "source"
+        },
+        {
+          "group": "Association (Hebbian)",
+          "help": "Things that happen together become linked: leave this empty to learn from the event alone. {subject}.name is a fact about whatever the estimate is about. A belief that is forgotten after some ticks sets how close together counts.",
+          "key": "given",
+          "label": "Only while it believes",
+          "type": "facts"
+        },
+        {
+          "blank": true,
+          "group": "Association (Hebbian)",
+          "help": "Empty: the event then teaches nothing. The lowest bound lets a link weaken when the two happen apart.",
+          "key": "otherwise",
+          "label": "When it does not believe that, move toward",
+          "type": "int"
+        },
+        {
+          "group": "How it learns",
+          "key": "curve",
+          "label": "What that comes to",
+          "type": "learning_curve"
+        },
+        {
+          "def": 250,
+          "group": "How it learns",
+          "help": "How far each lesson goes, per thousand of what is left.",
+          "key": "rate",
+          "knob": {
+            "max": 1000,
+            "min": 1
+          },
+          "label": "Rate",
+          "type": "int"
+        },
+        {
+          "group": "How it learns",
+          "help": "The estimate before the first lesson. Until then the actor holds no belief of it.",
+          "key": "initial",
+          "knob": {
+            "max": "max",
+            "min": "min",
+            "start": "min"
+          },
+          "label": "Starts at",
+          "type": "int"
+        },
+        {
+          "def": 0,
+          "group": "How it learns",
+          "key": "min",
+          "label": "Lowest",
+          "type": "int"
+        },
+        {
+          "def": 1000,
+          "group": "How it learns",
+          "key": "max",
+          "label": "Highest",
+          "type": "int"
+        },
+        {
+          "blank": true,
+          "group": "Evidence",
+          "help": "An event teaches an actor once. Empty: 100.",
+          "key": "keep_evidence_ticks",
+          "label": "Remembers which events it learned from for (ticks)",
+          "min": 1,
+          "type": "int"
+        },
+        {
+          "group": "Evidence",
+          "help": "Comma-separated payload fields recorded with the estimate.",
+          "key": "evidence_fields",
+          "label": "Kept as evidence",
+          "type": "list"
+        }
+      ],
+      "kind": "learning_rule",
+      "make": {
+        "event_type": "",
+        "label": "New learning rule",
+        "predicate": {
+          "value": "trust"
+        },
+        "rate": 250,
+        "recipients": "visible",
+        "subject": {
+          "event_subject": true
+        },
+        "value": {
+          "value": true
+        }
+      },
+      "module": "actors",
+      "plural": "Learning rules",
+      "section": "learning",
+      "sub": "An event that moves what an actor estimates, instead of telling it. Each time, the estimate goes part of the way toward the evidence and stays within its bounds. It is the actor's own belief: goals, targets and conditions read it like any other. An actor learns only from events it may see, and from each one once.",
+      "title": "Learning rule",
+      "view": "actors"
+    },
+    {
+      "bare_ids": true,
       "base": "inference:rule",
       "color": "rule",
       "empty": "What an actor concludes from what it believes.",

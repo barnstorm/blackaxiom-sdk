@@ -132,6 +132,10 @@ of play. The heuristic sees immediate threats and makes no claim to optimal play
 
 ## Adaptation
 
+For an authored alternative, [the tile table](../draft/README.md) learns a separate
+estimate for each opponent from confirmed outcomes. This Rust example learns a
+general style. Switch opponents to see why the distinction matters.
+
 [Play several matches with the same Blue seat](src/board.rs). Here aggressive play means spending
 a move to take something valuable away from Red, even when Red has no immediate winning move.
 

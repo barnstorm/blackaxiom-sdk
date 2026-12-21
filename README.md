@@ -11,6 +11,7 @@ a deadline, even as the simulation changes detail.
 
 | What do you want to build? | Start with a working example |
 |---|---|
+| An opponent that learns your tactics and eases off after winning | [Adaptive tile drafting](examples/draft/README.md) |
 | A busy town with limited work and a watch that can be wrong | [Offers, promotions, collectives and handoff](examples/alife/README.md) |
 | Travellers who choose shelter and change plans when a bay fills | [Travel costs and local approaches](examples/shelter/README.md) |
 | A factory where hearing a fault and seeing it lead to different actions | [Occlusion and hidden causes](examples/senses/README.md) |

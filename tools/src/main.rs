@@ -97,8 +97,7 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
         return r.failed;
     }
     for dir in ["templates", "examples", "examples/senses", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
-        // SCRIBE says this of a scenario step that names an authored action, and then runs it (troubleshooting.md).
-        project(&mut r, &scribe, &dir, &name(&dir), &["the runtime will reject this as written: unknown command type"]);
+        project(&mut r, &scribe, &dir, &name(&dir), &[]);
     }
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/logistics"));

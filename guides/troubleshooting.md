@@ -10,6 +10,7 @@ journals say why; do not guess.
 | The actor never acts | it does not believe its goal's condition or the action's `requires`. Not known is not false. | `inspect ... state --belief <actor>=<fact>`; give it `knows` or a perception rule |
 | It acts once, then repeats or stops | it never learns that the action worked | a perception rule for `entity.attribute_set`, or for the action's event |
 | `validate`: *nothing makes ... and no agent starts out believing it* | the same, found early | the same |
+| `ENGINE_REFUSED ... unknown command type` | A scenario step names an unrecognized command | Match `command` to a built-in or a compiled `world_actions` id. Check the action definition for errors first. |
 | It is refused again and again | it goes on believing what is not so | let it perceive why, or give the goal an `only_if` |
 | Actors bound to a decision profile stand still; `PROVIDER_UNKNOWN` | nobody registered that provider. `scribe run` never does. | [decision providers](decision-providers.md) |
 | The development never starts | it has no `activation_triggers` and the run or host did not name it, or no such event was ever emitted | `graphs`; `inspect ... history --type <event>` |
@@ -49,8 +50,6 @@ These are the tools', not yours:
 
 - `scribe new` uses the `stock` template by default, and that one cannot be exported as it stands. Use `--template blank`.
 - `validate` warns `UNKNOWN_FIELD` on every key under `generated` and `imports`. Ignore those.
-- `validate` warns `ENGINE_REFUSED ... unknown command type` for a scenario step that names one of your own world actions.
-  The run accepts it.
 - Content from `scribe generate` warns `NOTHING_DECLARED` for each obligation. This one is worth acting on: the design
   format cannot say what the deadline does, so add it afterwards.
 - Two things learned in the same tick about the same fact of the same thing: an actor was seen to keep the first.

@@ -35,8 +35,7 @@ chooses for nobody.
 The living runs go two years: the deed, with a save and load in the middle; the same years without it; the wrong put right;
 and the heir, who owes what the ferry owes and feels none of what its skipper felt.
 
-`validate` gives eleven `ENGINE_REFUSED ... unknown command type` warnings, for scenario steps that name the project's own
-actions. They are a known fault of the tool; the run carries the steps out.
+Run `scribe validate` to check the action names and declared parameter types. Run the scenario to see which actions the world permits at each tick.
 
 ```powershell
 scribe run blackaxiom-sdk/examples/ferry

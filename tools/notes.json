@@ -1,6 +1,6 @@
 {
   "sdk": {"name": "blackaxiom-sdk", "version": "0.1.0-sigil.2", "date": "2026-12-21"},
-  "status": "SIGIL integration branch. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
+  "status": "SDK with authored actor learning and optional discovery. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
   "verified": [
     "The SIGIL candidate passed 16 SDK integration tests with both providers and five tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
     "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",

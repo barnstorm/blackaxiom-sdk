@@ -15,6 +15,7 @@ For example, run `scribe run examples/shelter run:last_bay` to see a refused act
 
 | Question | Compare | What to watch |
 |---|---|---|
+| Can an opponent learn about me without assuming everyone plays like me? | [Draft](draft/README.md) · `run:learns`, `run:stranger`, `run:recovery` | Compare the opening move after three losses, a new opponent and two wins. |
 | What can happen offscreen? | [A-Life](alife/README.md) · `run:market`, `run:watch`, `run:embodied` | Jobs have capacity. A captain can issue a bad order. A host can take and release an actor. |
 | What changes when the player walks away? | [Market](market/README.md) · `run:watched` and `run:back_on_rounds` | A guard completes the same duty at different levels of detail across a save. |
 | Can a plan fail without ending the story? | [Market](market/README.md) · `run:caught` and `run:fled` | A refusal leaves the merchant with a decision when time runs out. |

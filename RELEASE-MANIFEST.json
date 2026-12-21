@@ -86,7 +86,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "f6690b5955484ff8a6ed6006ab4d2197f8d260dd",
+      "commit": "e6fc3fec54ab22edefbac687d66cda25afb24ab6",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -142,7 +142,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "a3ac448ddde1f5e9db888800d27881baa3f46b7a",
+      "commit": "eaeb988fbdabc8a89e0835d8717777233612e9a8",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
@@ -162,7 +162,7 @@
     "name": "blackaxiom-sdk",
     "version": "0.1.0-sigil.2"
   },
-  "status": "SIGIL integration branch. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
+  "status": "SDK with authored actor learning and optional discovery. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
   "verified": [
     "The SIGIL candidate passed 16 SDK integration tests with both providers and five tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
     "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",

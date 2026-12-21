@@ -82,7 +82,9 @@ Try changing one fact with the actor held fixed, then change the actor with the 
 - **Senses.** Start with the signal, the observer and what can block it. A sound can justify inspection
   while its source remains hidden. Test two worlds with the same sound and different hidden causes.
   See [hearing and sight](examples/decisions/README.md#senses).
-- **Changing play style.** Let ANIMUS or the game decider learn from permitted, confirmed outcomes.
+- **Changing play style.** Use [authored learning rules](examples/draft/README.md) for private estimates
+  from permitted, confirmed outcomes. Compare a familiar opponent with a stranger after a reload.
+  Check the spectator learns nothing. Keep official results with the world.
   Replay an identical position with a fresh and an experienced actor. OMEN can recognize a rivalry
   or offer a rematch if the game calls for one. See [adaptive play](examples/decisions/README.md#adaptation).
 
@@ -111,6 +113,7 @@ Use SCRIBE's Catalog panel or `scribe sigil` for authoring. Export a public view
 |---|---|
 | a state store, inventory, ledger or rules checker | EDICT entities, resources, world actions |
 | a needs, utility or GOAP system; an NPC memory or belief table | ANIMUS goals, actions, perception |
+| an estimate of a particular opponent that changes with experience | ANIMUS learning rules in `learning` |
 | a quest state machine, story flags, deadline timers | an OMEN graph with obligations |
 | an event bus, or direct calls from one engine to another | the session: engines meet only through NEXUS |
 | a tick loop that calls each engine in turn | `step_tick` / `step` on the session |

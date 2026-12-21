@@ -1,5 +1,13 @@
 # Persistent agency (ANIMUS)
 
+**When should experience change the next decision?** In [the tile table](../examples/draft/README.md),
+a committed result teaches the loser about the winner. Open `learning:lost` in
+[the project](../examples/draft/project.json). The recipient owns the estimate,
+the subject identifies the opponent and the rate determines how much one outcome matters.
+A goal reads the estimate when deciding whether to deny that opponent a tile.
+Compare `run:learns` with `run:stranger` before adjusting the rate.
+Then run `run:recovery` to see the effect of contrary evidence.
+
 For a living population, compare [a place offering work and a captain issuing orders](../examples/alife/README.md)
 with [a guard changing simulation detail](../examples/market/README.md). Follow one identity
 across a save. Track its evidence, plan, executor and committed result separately.
