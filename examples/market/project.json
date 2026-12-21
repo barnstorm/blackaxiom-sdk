@@ -190,7 +190,58 @@
       {"id": "step:closes", "tick": 5, "label": "The merchant closes", "command": "market:close_stall", "params": {"stall": "stall:fruit", "merchant": "individual:osk"}, "expect": "completed"},
       {"id": "step:closed", "tick": 6, "label": "Stealing from a closed stall", "command": "market:steal", "params": {"thief": "individual:magpie", "stall": "stall:fruit", "worth": 1}, "expect": "failed", "expect_code": "PRECONDITION_FAILED"}]}
   ],
+  "fidelity": {
+    "default": "individual", "hysteresis": 100, "min_residence_ticks": 1,
+    "profiles": {"embodied": {"max_agents": 1}, "event_based": {"decision_interval": 4}},
+    "rules": [
+      {"id": "detail:watched", "label": "Watch one guard closely", "profile": "embodied", "min_demand": 700, "archetypes": ["archetype:guard"]},
+      {"id": "detail:rounds", "label": "Guards on distant rounds", "profile": "event_based", "archetypes": ["archetype:guard"]}
+    ]
+  },
   "living_runs": [
+    {"id": "run:back_on_rounds", "label": "Bram returns to distant rounds after the checkpoint", "until": 180, "graphs": [], "save_load_at": 5,
+     "steps": [
+       {"tick": 2, "kind": "demand", "actor": "agent:bram", "demand": 900},
+       {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}},
+       {"tick": 6, "kind": "demand", "actor": "agent:bram", "demand": 0}],
+     "expect": [
+       {"id": "detail", "label": "Bram ends at the expected simulation profile", "kind": "fidelity", "actor": "agent:bram", "profile": "event_based"},
+       {"id": "nell_saw", "label": "Nell was there, and a week later still knows who did it", "kind": "belief", "actor": "agent:nell", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "told", "label": "Word reached Bram: two facts, from each of two witnesses", "kind": "event_count", "event_type": "information.delivered", "min": 4, "max": 4},
+       {"id": "bram_told", "label": "Bram was not there and knows, because he was told", "kind": "belief", "actor": "agent:bram", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "gar_not_told", "label": "Gar was not there, nobody told him, and he does not know", "kind": "belief", "actor": "agent:gar", "fact": "individual:rook.stole", "absent": true},
+       {"id": "gar_still", "label": "so Gar goes nowhere", "kind": "intent_count", "action": "action:go", "actor": "agent:gar", "max": 0},
+       {"id": "gar_no_arrest", "label": "and arrests nobody", "kind": "intent_count", "action": "action:arrest", "actor": "agent:gar", "max": 0},
+       {"id": "bram_goes", "label": "Bram goes once", "kind": "intent_count", "action": "action:go", "actor": "agent:bram", "status": "committed", "min": 1, "max": 1},
+       {"id": "bram_arrests", "label": "and arrests once", "kind": "intent_count", "action": "action:arrest", "status": "committed", "min": 1, "max": 1},
+       {"id": "from_belief", "label": "on what he believes of the thief", "kind": "basis_cites", "action": "action:arrest", "predicate": "stole"},
+       {"id": "arrested", "label": "Rook is under arrest", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "duty_fulfilled", "label": "The arrest that was due: fulfilled", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "fulfilled", "min": 1, "max": 1},
+       {"id": "one_week", "label": "One theft started one week, and it ended", "kind": "development", "graph": "market:theft_followup", "status": "resolved", "min": 1, "max": 1},
+       {"id": "one_development", "label": "and there is no other", "kind": "development", "graph": "market:theft_followup", "min": 1, "max": 1},
+       {"id": "osk_stays", "label": "Osk never tries to close", "kind": "intent_count", "action": "action:close_stall", "max": 0},
+       {"id": "trading", "label": "The stall still trades after the week", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": true}]},
+    {"id": "run:watched", "label": "Bram handles the same theft with profile embodied", "until": 180, "graphs": [], "save_load_at": 5,
+     "steps": [
+       {"tick": 2, "kind": "demand", "actor": "agent:bram", "demand": 900},
+       {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],
+     "expect": [
+       {"id": "detail", "label": "Bram ends at the expected simulation profile", "kind": "fidelity", "actor": "agent:bram", "profile": "embodied"},
+       {"id": "nell_saw", "label": "Nell was there, and a week later still knows who did it", "kind": "belief", "actor": "agent:nell", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "told", "label": "Word reached Bram: two facts, from each of two witnesses", "kind": "event_count", "event_type": "information.delivered", "min": 4, "max": 4},
+       {"id": "bram_told", "label": "Bram was not there and knows, because he was told", "kind": "belief", "actor": "agent:bram", "fact": "individual:rook.stole", "equals": 5},
+       {"id": "gar_not_told", "label": "Gar was not there, nobody told him, and he does not know", "kind": "belief", "actor": "agent:gar", "fact": "individual:rook.stole", "absent": true},
+       {"id": "gar_still", "label": "so Gar goes nowhere", "kind": "intent_count", "action": "action:go", "actor": "agent:gar", "max": 0},
+       {"id": "gar_no_arrest", "label": "and arrests nobody", "kind": "intent_count", "action": "action:arrest", "actor": "agent:gar", "max": 0},
+       {"id": "bram_goes", "label": "Bram goes once", "kind": "intent_count", "action": "action:go", "actor": "agent:bram", "status": "committed", "min": 1, "max": 1},
+       {"id": "bram_arrests", "label": "and arrests once", "kind": "intent_count", "action": "action:arrest", "status": "committed", "min": 1, "max": 1},
+       {"id": "from_belief", "label": "on what he believes of the thief", "kind": "basis_cites", "action": "action:arrest", "predicate": "stole"},
+       {"id": "arrested", "label": "Rook is under arrest", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "equals": true},
+       {"id": "duty_fulfilled", "label": "The arrest that was due: fulfilled", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "fulfilled", "min": 1, "max": 1},
+       {"id": "one_week", "label": "One theft started one week, and it ended", "kind": "development", "graph": "market:theft_followup", "status": "resolved", "min": 1, "max": 1},
+       {"id": "one_development", "label": "and there is no other", "kind": "development", "graph": "market:theft_followup", "min": 1, "max": 1},
+       {"id": "osk_stays", "label": "Osk never tries to close", "kind": "intent_count", "action": "action:close_stall", "max": 0},
+       {"id": "trading", "label": "The stall still trades after the week", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": true}]},
     {"id": "run:caught", "label": "Seen, told, arrested within the week", "until": 180, "graphs": [], "save_load_at": 5,
      "steps": [
        {"tick": 2, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}}],

@@ -1,13 +1,40 @@
 ---
 name: blackaxiom
-description: How to build with the BlackAxiom suite (EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL, SCRIBE and the host session). Use when a project depends on BlackAxiom or has a SCRIBE project.json, and when a task needs a simulated world with rules and refusals, actors that want and believe things, choosing between alternatives, obligations or story developments that depend on what happened, asset and symbol discovery, association catalogs, sensory perception, adaptive play styles, board game CPU players, navigation and materialized actors, or connecting any of these to a game engine or another host. Read it before designing or writing any of those, because the suite probably already supplies them.
+description: Build living simulations with BlackAxiom. Use for persistent NPCs and factions, worlds that change offscreen, A-Life, smart terrains and jobs, variable fidelity, GOAP planning and replanning, travel, rumours, witness knowledge, political or economic systems, adaptive opponents and stories that emerge from play. Also use for SCRIBE projects, EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL discovery and host integration. Recognise the need even when the user names no engine.
 ---
 
 # BlackAxiom
 
+## Recognise a living world in the request
+
+When someone says “the town carries on without me”, “somebody else should take the job”,
+“a faction might hear about it” or “let the story depend on who survives”, start with
+one consequence they could notice on returning. Ask what would happen if the player
+never arrived. Follow one actor or institution from an opportunity to a lasting result.
+Use only the parts needed for that result.
+
+| Listen for | Investigate first | Prove it by changing one cause |
+|---|---|---|
+| Offscreen life, crowds, streaming or a persistent rival | [A-Life](examples/alife/README.md) and [Market](examples/market/README.md). Separate identity, simulation frequency, observation demand and who executes an action. | Change demand across a checkpoint. Check the same actor, one receipt per action and the same outstanding duty. |
+| Smart terrains, shifts or places that attract people | [Work offers](examples/alife/README.md), [shelter](examples/shelter/README.md) and optional [SIGIL](examples/sigil/README.md). Separate possible targets, perceived opportunities and legal execution. | Fill the last slot after planning. Observe refusal and the next choice. The game supplies paths and movement. |
+| Agents working towards a goal | [Guard travel and arrest](examples/market/README.md). Look for multiple means, missing prerequisites and evidence that invalidates a plan. | Remove a means mid-plan. Show what the actor learned and whether it replans, waits or abandons the goal. |
+| Factions, councils, companies or factories | [Watch assignments](examples/alife/README.md) and [freight](examples/logistics/README.md). Distinguish the organisation's decision, a member's order and actual execution. | Change a leader's information or one allocation priority. Trace who bears the cost. |
+| Rumours, secrets or disputed blame | [Witnesses](examples/alife/README.md), [occlusion](examples/senses/README.md) and [Ferry](examples/ferry/README.md). Separate event, account, private belief, interpretation and disclosure. | Hold the signal fixed and change the hidden cause. Then change who can observe it. Check both knowledge and action. |
+| Emergent quests or consequences | [Shortage](examples/warehouse/README.md) and [theft](examples/market/README.md). Let OMEN follow committed outcomes, including failure. | Leave the player out. Compare success, refusal and expiry. Keep the actor's decision open. |
+
+Before promising scale, measure active population, decision intervals, backlog and frame cost
+on the target host. Show which results came from a living run, a simulated host response or
+the game itself. The witness example transmits a recorded fact. Check unsupported claims,
+contradictory testimony and unresolved history separately before promising them.
+
 BlackAxiom is a set of separate engines for simulated worlds, with one authoring tool and one host session over them.
 Most of what you write for it is **data** in a SCRIBE project, not code. The usual mistake is to write code for
 something an engine already does.
+
+Start with the [worksheet](templates/decomposition.md). Pick a [contrasting pair](examples/README.md)
+and predict both outcomes before implementing. Check beliefs, intent, receipt and lasting
+effect wherever relevant. Make one expectation wrong in a disposable copy and verify
+the named failure. Keep the SDK as reference material and author game content separately.
 
 ## 1. Decompose the requirement first
 
@@ -27,7 +54,7 @@ Do this before you open an editor. Break the requirement into sentences and give
 
 **Choosing.** If two sensible people could not choose differently, it is not a choice but a rule (EDICT), even if the
 request calls it a decision. ANIMUS already scores goals and plans actions. Change who chooses only for a reason:
-the game has its own idea of the choice → a *chooser* in the host; you need a particular reusable algorithm → **ORACLE**.
+the game has its own idea of the choice â†’ a *chooser* in the host; you need a particular reusable algorithm â†’ **ORACLE**.
 Nothing requires ORACLE. See [decision providers](guides/decision-providers.md).
 
 **One sentence often has several owners.** "A worker notices the shelf is low and restocks it before the manager

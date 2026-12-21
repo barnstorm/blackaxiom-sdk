@@ -1,5 +1,13 @@
 # Sensing a world and changing a decision
 
+## How much of the world does your game already own?
+
+Keep the game's own movement, observations or board if it already supplies them.
+Compare [shelter](../shelter/README.md) for a world that can refuse a plan,
+[senses](../senses/README.md) for a hidden cause and [Market](../market/README.md)
+for an actor that persists across a save. Compare the proposed move here with
+the receipt in those simulations before treating a decision as a success.
+
 Run from the blackaxiom-sdk repository beside blackaxiom-animus and blackaxiom-nexus.
 If you are reading an installed copy of the skill, use the repository for this command.
 

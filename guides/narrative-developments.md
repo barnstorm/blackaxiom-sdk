@@ -1,5 +1,10 @@
 # Conditional developments (OMEN)
 
+To let the story follow the simulation, compare [a failed delivery](../examples/warehouse/README.md)
+with [a missed arrest](../examples/market/README.md). First inspect what people tried and what
+the world accepted. Then inspect the obligation that remained open. For private interpretations
+of a shared event see [Ferry](../examples/ferry/README.md).
+
 OMEN follows what happens, recognises when it means something, and keeps track of what is then owed. A development is a
 **graph**: beats that wait for conditions, and obligations that fall due. It is for story, and just as well for a service
 agreement or an audit.

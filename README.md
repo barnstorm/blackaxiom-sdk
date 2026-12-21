@@ -1,6 +1,33 @@
 # BlackAxiom SDK
 
-Start with the [quickstart](QUICKSTART.md), [agent skill](SKILL.md) or [example index](examples/README.md). This branch includes SIGIL, the optional association catalog. Check out sibling repositories at the [recorded pins](RELEASE-MANIFEST.json) with the [installer](installation/README.md).
+Build a world that keeps moving when the player leaves. Give places work to offer,
+people reasons to compete for it, and institutions decisions of their own. Let a witness
+carry news across town. What happens next can depend on who heard it in time.
+
+**Try one change.** In [A-Life at a crossroads](examples/alife/README.md), Dee walks
+away a tick before a fight. The fight still happens. The captain never hears about it.
+Then [follow a guard](examples/market/README.md) through travel, arrest, refusal and
+a deadline, even as the simulation changes detail.
+
+| What do you want to build? | Start with a working example |
+|---|---|
+| A busy town with limited work and a watch that can be wrong | [Offers, promotions, collectives and handoff](examples/alife/README.md) |
+| Travellers who choose shelter and change plans when a bay fills | [Travel costs and local approaches](examples/shelter/README.md) |
+| A factory where hearing a fault and seeing it lead to different actions | [Occlusion and hidden causes](examples/senses/README.md) |
+| A supply network that responds to scarcity without a player | [A hub, two depots and a mill](examples/logistics/README.md) |
+| A feud that ends differently when the truth comes out | [Private memories, succession and debt](examples/ferry/README.md) |
+| A story that develops when a worker fails | [A shortage with a deadline](examples/warehouse/README.md) |
+
+[Choose an experiment](examples/README.md) · [Run the SDK](QUICKSTART.md) · [Guide a coding agent](SKILL.md)
+
+Start with the [quickstart](QUICKSTART.md), [agent skill](SKILL.md) or [example index](examples/README.md). Check out sibling repositories at the [recorded pins](RELEASE-MANIFEST.json) with the [installer](installation/README.md).
+
+## Already have a world?
+
+Keep the parts your game handles. [The standalone decision examples](examples/decisions/README.md)
+let a courier compare approaches and a board opponent adapt across matches.
+[The host guide](guides/host-integration.md) shows where to supply observations,
+execute actions and return outcomes.
 
 ## What can the host discover?
 

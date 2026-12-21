@@ -1,5 +1,16 @@
 # The ferry
 
+## What belongs to the office, and what belongs to the person?
+
+Use `run:no_deed` as a control for `run:remembered`. Then compare `run:put_right`
+with `run:inherited`. In one case an explanation changes personal blame.
+In the other a successor pays a debt without sharing the previous skipper's warmth.
+Inspect the heir's action, regard and remaining debt separately in [the project](project.json).
+
+For a council, try replacing its representative while a bargain is outstanding.
+Test whether private motives stay with the outgoing person. Compare the [watch](../alife/README.md),
+where a leader acts from uncertain information and hears what happened to an order.
+
 > Somebody gives up their berth so that another's medicine can cross. A third person's cargo is left on the quay because of
 > it. Years later the one who was helped should still favour them, the one who lost by it should still hold it against them,
 > and whoever inherits the ferry should inherit what it owes. This should happen between any people, with or without the

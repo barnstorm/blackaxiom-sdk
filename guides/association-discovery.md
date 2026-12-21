@@ -19,10 +19,10 @@ The examples use small host inputs to show where decisions live. A real game sup
 
 ## Run the examples
 
-Use a fresh workspace with the SDK's `sigil-integration` branch. Its manifest pins NEXUS with the discovery contract and SCRIBE with catalog authoring. An older release-authoring checkout uses different pins. Run these commands from the directory containing the SDK.
+Use a fresh workspace with the SDK's `main` branch. Its manifest pins NEXUS with the discovery contract and SCRIBE with catalog authoring. An older release-authoring checkout uses different pins. Run these commands from the directory containing the SDK.
 
 ```powershell
-git clone --branch sigil-integration https://github.com/barnstorm/blackaxiom-sdk
+git clone --branch main https://github.com/barnstorm/blackaxiom-sdk
 ./blackaxiom-sdk/installation/get-repositories.ps1
 cargo run --locked --manifest-path blackaxiom-sdk/examples/sigil/nexus-only/Cargo.toml
 cargo test --locked --manifest-path blackaxiom-sdk/examples/sigil/nexus-only/Cargo.toml

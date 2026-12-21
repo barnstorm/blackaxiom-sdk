@@ -1,5 +1,16 @@
 # The warehouse
 
+## Who notices when the player walks away?
+
+Compare `run:restock` with `run:dock_empty` in [the project](project.json).
+Wren tries to help even with an empty dock. Follow `refused`, `unmoved`,
+`missed` and `told` in that order. A failed intention leaves the shortage
+open long enough for the manager to hear about it. In `run:host_carries`,
+check the host outcome and the shelf balance separately.
+
+Next let two organisations compete for that last crate in [Freight](../logistics/README.md).
+For a deadline involving witnesses and travel, open [Market](../market/README.md).
+
 > When a customer order leaves a shelf nearly empty, a worker should notice and restock it. If nobody does in time, the
 > floor manager has to be told.
 

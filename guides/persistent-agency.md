@@ -1,5 +1,9 @@
 # Persistent agency (ANIMUS)
 
+For a living population, compare [a place offering work and a captain issuing orders](../examples/alife/README.md)
+with [a guard changing simulation detail](../examples/market/README.md). Follow one identity
+across a save. Track its evidence, plan, executor and committed result separately.
+
 ANIMUS holds what each actor believes, wants and intends, and keeps it over time. It decides what an actor *tries*. The
 world decides what *happens*.
 

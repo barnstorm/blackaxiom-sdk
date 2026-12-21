@@ -96,14 +96,21 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     if !scribe.exists() {
         return r.failed;
     }
-    for dir in ["templates", "examples", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
+    for dir in ["templates", "examples", "examples/senses", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
         // SCRIBE says this of a scenario step that names an authored action, and then runs it (troubleshooting.md).
         project(&mut r, &scribe, &dir, &name(&dir), &["the runtime will reject this as written: unknown command type"]);
     }
 
+    let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/logistics"));
+    r.check(ok, "examples/logistics conserves stock in the standalone host", &out);
+
     // A design is proved as its reader uses it: proposed against a blank project, accepted, and its run added.
-    let work = sdk.join(".work");
-    let _ = std::fs::remove_dir_all(&work);
+    // Keep logs and other projects in .work intact, including open files on Windows.
+    let scratch = sdk.join(".work");
+    std::fs::create_dir_all(&scratch).expect("create SDK scratch directory");
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let work = scratch.join(format!("designs-{}-{stamp}", std::process::id()));
+    std::fs::create_dir(&work).expect("create fresh SDK design directory");
     for pack in holding(&sdk.join("domain-packs"), "design.json") {
         let label = name(&pack);
         let dir = work.join(pack.file_name().unwrap());
@@ -132,6 +139,13 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
         project(&mut r, &scribe, &dir, &label, &["generated/#", "NOTHING_DECLARED"]);
     }
 
+    if r.failed == 0 {
+        if let Err(e) = std::fs::remove_dir_all(&work) {
+            eprintln!("retained {}: {e}", work.display());
+        }
+    } else {
+        eprintln!("design checks retained in {}", work.display());
+    }
     let export = sdk.join("examples/warehouse/dist");
     let e = export.to_string_lossy().to_string();
     let (ok, out) = run(Path::new("cargo"), &["run", "--quiet", "--", &e], &sdk.join("templates/host-rust"));

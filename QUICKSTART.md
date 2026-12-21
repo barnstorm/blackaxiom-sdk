@@ -1,5 +1,10 @@
 # Quickstart
 
+**Want to see a living simulation first?** Once SCRIBE runs, try the
+[missing witness comparison](examples/alife/README.md). One move prevents a report
+without preventing the fight. The [example index](examples/README.md) pairs inputs
+with observable consequences for games, institutions and supply networks.
+
 From nothing to a running host. You need Git and a current stable Rust toolchain.
 
 **1. Get the repositories, side by side.** Cargo finds each by its path beside the others.

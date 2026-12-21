@@ -1,0 +1,171 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "shelter:storm", "version": "0.1.0", "label": "Two carriers in a storm: one wants cover, one wants speed", "world_id": "shelter", "seed": 1, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": false},
+  "perceive_setup": true,
+
+  "predicates": [
+    {"id": "cover", "label": "How well covered the best reachable approach is", "type": "int"},
+    {"id": "nearness", "label": "How near a place is; the higher the nearer", "type": "int"},
+    {"id": "receiving", "label": "The place is taking people in", "type": "bool"},
+    {"id": "reachable", "label": "An approach of the place has been surveyed and is reachable", "type": "bool"},
+    {"id": "full", "label": "Every bay of the place is taken", "type": "bool"},
+    {"id": "sheltered", "label": "Has taken a bay somewhere", "type": "bool"},
+    {"id": "surveyed", "label": "The survey board has been posted", "type": "bool"},
+    {"id": "dry", "label": "Has kept the load dry, as a plan sees it", "type": "bool"},
+    {"id": "quick", "label": "Has arrived quickly, as a plan sees it", "type": "bool"},
+    {"id": "on_duty", "label": "Is out in the storm, working", "type": "bool"}
+  ],
+  "entity_types": [
+    {"id": "shelter:place", "label": "A place one can shelter in", "holds_resources": false, "attributes": [
+      {"key": "place", "type": "string"}, {"key": "receiving", "type": "bool"}, {"key": "nearness", "type": "int"},
+      {"key": "cover", "type": "int"}, {"key": "reachable", "type": "bool"}, {"key": "full", "type": "bool"}]},
+    {"id": "shelter:board", "label": "The survey board", "holds_resources": false, "attributes": [
+      {"key": "surveyed", "type": "bool"}]}
+  ],
+  "entities": [
+    {"id": "shelter:board", "type": "shelter:board", "attrs": {"surveyed": false}},
+    {"id": "shelter:pier", "type": "shelter:place", "attrs": {"place": "place:pier", "receiving": true, "nearness": 900, "cover": 0, "reachable": false, "full": false}},
+    {"id": "shelter:depot", "type": "shelter:place", "attrs": {"place": "place:depot", "receiving": true, "nearness": 100, "cover": 0, "reachable": false, "full": false}}
+  ],
+  "society": [
+    {"id": "setup:road", "command": "core:create_place", "params": {"id": "place:road", "name": "The road"}},
+    {"id": "setup:pier", "command": "core:create_place", "params": {"id": "place:pier", "name": "The pier", "capacity": 2}},
+    {"id": "setup:depot", "command": "core:create_place", "params": {"id": "place:depot", "name": "The depot", "capacity": 1}},
+    {"id": "setup:road_pier", "command": "core:link_places", "params": {"from": "place:road", "to": "place:pier", "bidirectional": true}},
+    {"id": "setup:road_depot", "command": "core:link_places", "params": {"from": "place:road", "to": "place:depot", "bidirectional": true}},
+    {"id": "setup:pier_depot", "command": "core:link_places", "params": {"from": "place:pier", "to": "place:depot", "bidirectional": true}},
+    {"id": "setup:porter", "command": "core:create_individual", "params": {"id": "individual:porter", "display_name": "The porter", "place": "place:road"}},
+    {"id": "setup:courier", "command": "core:create_individual", "params": {"id": "individual:courier", "display_name": "The courier", "place": "place:road"}},
+    {"id": "setup:porter_two", "command": "core:create_individual", "params": {"id": "individual:porter_two", "display_name": "The second porter", "place": "place:road"}}
+  ],
+  "event_types": [
+    {"id": "shelter:survey", "label": "An approach was surveyed", "fields": [
+      {"name": "place", "kind": "entity"}, {"name": "reachable", "kind": "boolean"}, {"name": "cover", "kind": "integer"}]},
+    {"id": "shelter:enter", "label": "Someone took a bay at a place", "fields": [
+      {"name": "who", "kind": "entity"}, {"name": "place", "kind": "entity"}]},
+    {"id": "shelter:called", "label": "The storm calls a carrier out", "fields": [
+      {"name": "who", "kind": "entity"}]}
+  ],
+  "world_actions": [
+    {"id": "shelter:survey", "label": "Report the best reachable approach to a place", "command": "core:emit",
+     "inputs": ["place", "reachable", "cover"], "parameter_types": {"place": "string", "reachable": "bool", "cover": "integer"},
+     "precondition": {"op": "ge", "args": [
+       {"record": {"collection": "places", "id": {"attr": {"entity": {"event_field": "place"}, "key": "place"}}, "field": "capacity"}}, 1]},
+     "effects": [
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "place"}, "key": "cover", "value": {"op": "if", "args": [{"event_field": "reachable"}, {"event_field": "cover"}, 0]}}},
+       {"type": "core:set_attr", "args": {"entity": {"event_field": "place"}, "key": "reachable", "value": {"event_field": "reachable"}}},
+       {"type": "core:set_attr", "args": {"entity": "shelter:board", "key": "surveyed", "value": true}}]},
+    {"id": "shelter:enter", "label": "Take a bay at a place", "command": "core:emit",
+     "inputs": ["who", "place"], "parameter_types": {"who": "string", "place": "string"},
+     "precondition": {"op": "and", "args": [
+       {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]},
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "place"}, "key": "receiving"}}, true]},
+       {"op": "eq", "args": [{"attr": {"entity": {"event_field": "place"}, "key": "reachable"}}, true]}]},
+     "effects": [
+       {"type": "core:relocate_individual", "args": {"individual": {"event_field": "who"}, "place": {"attr": {"entity": {"event_field": "place"}, "key": "place"}}}}]}
+  ],
+  "rules": [
+    {"id": "shelter:last_bay", "label": "When the last bay of a place goes, the board says so",
+     "trigger": "shelter:enter", "priority": 100,
+     "condition": {"op": "ge", "args": [
+       {"count": {"collection": "individuals", "where": {"place_id": {"attr": {"entity": {"event_field": "place"}, "key": "place"}}}, "limit": 20}},
+       {"record": {"collection": "places", "id": {"attr": {"entity": {"event_field": "place"}, "key": "place"}}, "field": "capacity"}}]},
+     "effects": [{"type": "core:set_attr", "args": {"entity": {"event_field": "place"}, "key": "full", "value": true}}]}
+  ],
+  "perception": [
+    {"id": "perception:board", "label": "The public board: every change to a place", "event_type": "entity.attribute_set",
+     "subject": {"payload": "entity"}, "predicate": {"payload": "key"}, "value": {"payload": "value"}},
+    {"id": "perception:initial_nearness", "label": "How near each place is", "event_type": "entity.created",
+     "subject": {"payload": "id"}, "predicate": {"value": "nearness"}, "value": {"payload": "attrs.nearness"}},
+    {"id": "perception:initial_full", "label": "Which places start full", "event_type": "entity.created",
+     "subject": {"payload": "id"}, "predicate": {"value": "full"}, "value": {"payload": "attrs.full"}},
+    {"id": "perception:sheltered", "label": "Knowing you have taken a bay", "event_type": "shelter:enter",
+     "subject": {"value": "agent"}, "predicate": {"value": "sheltered"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}},
+    {"id": "perception:on_duty", "label": "Knowing the storm has called you out", "event_type": "shelter:called",
+     "subject": {"value": "agent"}, "predicate": {"value": "on_duty"}, "value": {"value": true}, "recipients": {"payload": "agents.who"}}
+  ],
+  "goals": [
+    {"id": "goal:stay_dry", "label": "Take a bay where the cover is best. The more the carrier cares, the stronger.",
+     "only_if": {"agent.sheltered": false, "agent.on_duty": true, "shelter:board.surveyed": true}, "wants": {"agent.dry": true},
+     "priority_class": 10, "weights": [{"preference": "care", "weight": 1000}]},
+    {"id": "goal:be_quick", "label": "Take a bay at the nearest place. The more haste, the stronger.",
+     "only_if": {"agent.sheltered": false, "agent.on_duty": true, "shelter:board.surveyed": true}, "wants": {"agent.quick": true},
+     "priority_class": 10, "weights": [{"preference": "haste", "weight": 1000}]}
+  ],
+  "actions": [
+    {"id": "action:shelter_dry", "label": "Take a bay where the cover is best",
+     "produces": {"agent.dry": true},
+     "targets": [{"name": "place", "believed": "cover", "rank_by": "cover", "also": {"full": false}}],
+     "performs": {"command": "shelter:enter", "params": {"who": "$actor", "place": "{place}"}}},
+    {"id": "action:shelter_quick", "label": "Take a bay at the nearest place",
+     "produces": {"agent.quick": true},
+     "targets": [{"name": "place", "believed": "nearness", "rank_by": "nearness", "also": {"full": false}}],
+     "performs": {"command": "shelter:enter", "params": {"who": "$actor", "place": "{place}"}}}
+  ],
+  "archetypes": [
+    {"id": "archetype:carrier", "label": "Carrier", "preferences": {"care": 800, "haste": 100},
+     "goals": ["goal:stay_dry", "goal:be_quick"], "actions": ["action:shelter_dry", "action:shelter_quick"]}
+  ],
+  "actors": [
+    {"id": "agent:porter", "archetype": "archetype:carrier", "entity": "individual:porter",
+     "knows": {"agent.sheltered": false, "agent.on_duty": true}},
+    {"id": "agent:courier", "archetype": "archetype:carrier", "entity": "individual:courier", "preferences": {"care": 100, "haste": 800},
+     "knows": {"agent.sheltered": false, "agent.on_duty": true}},
+    {"id": "agent:porter_two", "archetype": "archetype:carrier", "entity": "individual:porter_two",
+     "knows": {"agent.sheltered": false, "agent.on_duty": false}}
+  ],
+  "living_runs": [
+    {"id": "run:unsurveyed", "label": "The depot is not yet surveyed: the porter heads for the near pier", "until": 6, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:pier", "reachable": true, "cover": 50}}],
+     "expect": [
+       {"id": "porter_at_pier", "label": "The porter heads for the near one", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:porter", "field": "place_id"}}, "place:pier"]}},
+       {"id": "courier_at_pier", "label": "and so does the courier", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:courier", "field": "place_id"}}, "place:pier"]}},
+       {"id": "depot_untouched", "label": "Nobody enters a place whose approach was never surveyed", "kind": "check",
+        "expr": {"op": "eq", "args": [{"count": {"collection": "individuals", "where": {"place_id": "place:depot"}, "limit": 20}}, 0]}},
+       {"id": "depot_unsurveyed", "label": "The depot still has no surveyed approach", "kind": "attribute", "entity": "shelter:depot", "key": "reachable", "equals": false}]},
+    {"id": "run:surveyed", "label": "Surveyed: the porter chooses the depot and the courier the pier", "until": 6, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:pier", "reachable": true, "cover": 50}},
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:depot", "reachable": true, "cover": 800}}],
+     "expect": [
+       {"id": "porter_at_depot", "label": "The porter takes the far, well-covered bay", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:porter", "field": "place_id"}}, "place:depot"]}},
+       {"id": "courier_at_pier", "label": "The courier takes the near one", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:courier", "field": "place_id"}}, "place:pier"]}}]},
+    {"id": "run:blocked", "label": "The good approach is blocked before the porter decides: it chooses the pier", "until": 6, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:pier", "reachable": true, "cover": 50}},
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:depot", "reachable": true, "cover": 800}},
+       {"tick": 2, "command": "shelter:survey", "params": {"place": "shelter:depot", "reachable": false, "cover": 800}}],
+     "expect": [
+       {"id": "porter_at_pier", "label": "A blocked approach is worth no cover: the porter chooses the pier", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:porter", "field": "place_id"}}, "place:pier"]}},
+       {"id": "courier_at_pier", "label": "The courier still takes the near one", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:courier", "field": "place_id"}}, "place:pier"]}},
+       {"id": "depot_blocked", "label": "The world records the block", "kind": "attribute", "entity": "shelter:depot", "key": "reachable", "equals": false},
+       {"id": "depot_cover_zero", "label": "and the cover it does not have", "kind": "attribute", "entity": "shelter:depot", "key": "cover", "equals": 0},
+       {"id": "never_refused", "label": "The block came before the decision, so the porter is never refused: it chose the pier", "kind": "intent_count", "action": "action:shelter_dry", "status": "failed", "max": 0}]},
+    {"id": "run:last_bay", "label": "One bay left, two porters: one gets it, the other is refused and takes the pier", "until": 8, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:emit", "params": {"event_type": "shelter:called", "payload": {"who": "individual:porter_two"}}},
+       {"tick": 3, "command": "shelter:survey", "params": {"place": "shelter:pier", "reachable": true, "cover": 50}},
+       {"tick": 3, "command": "shelter:survey", "params": {"place": "shelter:depot", "reachable": true, "cover": 800}}],
+     "expect": [
+       {"id": "one_bay", "label": "Exactly one bay of the depot is used", "kind": "check",
+        "expr": {"op": "eq", "args": [{"count": {"collection": "individuals", "where": {"place_id": "place:depot"}, "limit": 20}}, 1]}},
+       {"id": "pier_holds_two", "label": "The refused porter and the courier both take the pier", "kind": "check",
+        "expr": {"op": "eq", "args": [{"count": {"collection": "individuals", "where": {"place_id": "place:pier"}, "limit": 20}}, 2]}},
+       {"id": "courier_at_pier", "label": "The courier takes the near one", "kind": "check",
+        "expr": {"op": "eq", "args": [{"record": {"collection": "individuals", "id": "individual:courier", "field": "place_id"}}, "place:pier"]}},
+       {"id": "one_refused", "label": "The world refuses the second porter once, and it does not ask again", "kind": "intent_count", "action": "action:shelter_dry", "status": "failed", "min": 1, "max": 1},
+       {"id": "porters_learn_full", "label": "Both porters learn from the public board that the depot is full", "kind": "belief", "actor": "agent:porter", "fact": "shelter:depot.full", "equals": true},
+       {"id": "called_porter_learns_full", "label": "the called-in porter too", "kind": "belief", "actor": "agent:porter_two", "fact": "shelter:depot.full", "equals": true},
+       {"id": "all_sheltered", "label": "Nobody is left out in the storm", "kind": "check",
+        "expr": {"op": "eq", "args": [{"count": {"collection": "individuals", "where": {"place_id": "place:road"}, "limit": 20}}, 0]}}]}
+  ]
+}

@@ -1,5 +1,17 @@
 # SIGIL examples (S09)
 
+## Which of these candidates could an actor actually use?
+
+Start with the coastal workshop. Close the quay while keeping the catalogue fixed.
+The sites remain discoverable. A host must still resolve them and check access.
+Compare the political example where an association with reform supplies no vote.
+
+For the next step, [A-Life](../alife/README.md) shows how a place offers a job and
+[Shelter](../shelter/README.md) shows two actors competing for one bay.
+These projects run independently. To join them, resolve the placement, expose only
+permitted observations, then check the actor's attempt against current availability.
+A search must never reveal a secret entrance to an actor who has not learned about it.
+
 Choose from [six runnable situations and authoring commands](../../guides/association-discovery.md). Two interchangeable readers supply the same candidates. The host determines what can be seen or used.
 
 | Part | What it shows |
