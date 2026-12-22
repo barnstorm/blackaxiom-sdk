@@ -88,11 +88,12 @@ Checked for every entity of the type, which is `{"event_field": "entity"}`. A ch
 - **Emit an event for what matters.** Actors perceive events and developments wait for them. A change with no event that
   anyone can read is invisible to both.
 - **Keep derived facts derived in one place.** If `short` follows from a balance, one rule sets it. Nobody else does.
-- **Who can see it?** Events are public unless the type has `"witnessed": true`; then only
-  individuals at the event's place see it. The place is the payload's `place`; failing that, where the acting or named
-  individual is. The engine's own events can be made so too: list them in `witnessed_events`
-  (`["individual.arrived", "individual.departed"]`). Ordinary attribute changes are public. If an actor must *not* learn something by magic, use a witnessed
-  event, or have it told (see [persistent agency](persistent-agency.md), "Telling").
+- **Who can see it?** For a `witnessed` event EDICT includes the acting individual and individual subjects,
+  even if they are elsewhere, plus active individuals at the event's place. It looks first for a valid payload
+  `place`, then a place among the subjects, then a location for an involved individual. Arbitrary payload
+  fields naming people do not by themselves make those people subjects. Inspect the recorded witnesses and
+  the beliefs actually projected. Public events and ordinary attribute changes can still expose information.
+  List engine events such as `individual.arrived` in `witnessed_events` to use this policy.
 - **Names.** Things the world shares are `namespace:name` (`wh:carry`). Instances are `kind:name` (`bay:shelf`).
   `core:` belongs to the suite. The names of facts are bare words (`short`). Every other `id` has a prefix,
   also those of society entries (`setup:market`).

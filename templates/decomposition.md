@@ -21,7 +21,9 @@ Use only the checks relevant to this consequence.
 
 - Separate an authoritative rule, an actor's means of acting and the eligibility of a development. Which existing record answers each question?
 - If histories overlap, what remains open when a different goal wins? Can one branch change without rewriting the actor's planner?
-- If summarizing experience, which consequences must survive? Compare a full episode with direct evidence.
+- If history matters, hold the later opportunity fixed. Compare a full development, its verified outcome and direct evidence. What can still be inferred, and what evidence has been lost? Remove confirmation.
+- If interpretation matters, give two actors the same event. Swap their histories, keeping position and capabilities fixed. Test access to hidden facts separately.
+- If identity matters, try two cases for the same person. Does one resolution close the right cases?
 - If retrying, compare one event delivered twice with two distinct events carrying equal data. Check the owner and local projection after reload.
 
 ## The names (one for each thing, used everywhere)
@@ -44,6 +46,10 @@ Use only the checks relevant to this consequence.
 | finding associated references when needed | optional SIGIL | |
 
 ## Capability evidence
+
+| [Contract](../specs/README.md) and clause | Required, proposed or deferred? | Permitted input and observed output | First unsupported handoff and remaining uncertainty |
+|---|---|---|---|
+| | | | |
 
 Which existing combination worked? Locate the first unsupported step in the specification, implementation, delivery contract, authoring tool or host. Record the control run and anything still untested.
 

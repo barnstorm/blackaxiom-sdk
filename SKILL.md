@@ -7,9 +7,29 @@ description: Assess what BlackAxiom can express across the suite, trace headless
 
 ## 1. Find the machinery for the consequence
 
-Start with an observable difference in the author's terms. Which record changes, who is
-allowed to change it, who can observe it, and what can happen next? Follow that path across
-the suite. A single requirement may use several rows. The game may already fill any of them.
+**For a capability assessment, prove a connected example in the requested domain.** Choose
+one consequence that depends on an earlier decision, event or relationship. Work backwards
+from the result to the evidence that could change it, then run forwards. Who owns each
+record? Which committed result can the next participant actually see? What does that participant
+do differently, and what downstream history or world state changes? Break one handoff and
+predict what should remain true. A set of isolated demos can suggest a route but cannot prove it.
+
+Choose comparisons that test the user's claim. A simple action may need only one provider.
+
+| If the result depends on… | A useful experiment |
+|---|---|
+| Experience | Keep the later opportunity identical. Compare playing out a development, supplying its verified outcome, and delivering only the resulting evidence. Withhold confirmation. Which choices survive and which records disappear? |
+| Interpretation | Deliver the **same event** to two equally situated actors. Swap only their earlier histories. Separately, vary a hidden cause while holding their evidence fixed. |
+| Concurrent concerns | Let one entity have several conditional histories. Resolve one, interrupt or refuse another, then see which still matter on the next opportunity. Distinguish a pending development from work in progress. |
+| Identity | Compare two occurrences involving one participant with an occurrence involving two participants. Distinguish a retry under the same ID from fresh evidence with equal data. |
+
+Use [the worked comparison](examples/experience/README.md) for mechanics and
+[the worksheet](templates/decomposition.md) for your own case. Consult the
+[installed specifications and addenda](specs/README.md) at the relevant handoffs.
+Identify the clause and its status before calling something a gap. Separate the contract,
+the implementation you exercised, what SCRIBE exposes and what the host supplied.
+
+Follow the rows the consequence needs. Any slot may already be supplied by the game.
 
 | What must the system do? | Machinery to inspect first | Where to look |
 |---|---|---|
@@ -41,16 +61,10 @@ for one actor. These are examples. Pick the closest mechanism, change one cause 
 the evidence, decision, execution and lasting result that apply. Sharing a symbol alone
 does not deliver an observation.
 
-For experience, compare the full sequence, a verified earlier outcome and direct evidence.
-Which later decisions still follow? Keep the evidence fixed and change the observer.
-Use the [boundary checks](guides/system-boundaries.md) to test retries, role changes and refusals.
-
-**Before reporting a gap**, show the shortest tested path and the first unsupported step.
-Check the governing specifications and addenda, engine or provider, NEXUS delivery, SCRIBE authoring and host exposure separately.
-Distinguish a working combination, a specified capability without implementation, an implementation defect,
-a missing authoring or host path, and a genuinely absent capability. Mark untested claims explicitly.
-An isolated example or a missing field in one package cannot settle a suite question.
-For ANIMUS and EDICT check both the base specification and the package addendum.
+**Before reporting a gap**, show the first unsupported step and the contrasting run.
+Use [boundary checks](guides/system-boundaries.md) to isolate a missing delivery, refusal,
+unsupported declaration or implementation defect. Say what is untested. A missing authoring
+field alone cannot establish engine-wide absence.
 
 **One sentence often has several owners.** "A worker notices the shelf is low and restocks it before the manager
 complains" is: the shelf, its stock and what *low* means (EDICT); noticing, wanting and deciding to carry (ANIMUS);
@@ -198,11 +212,9 @@ For exact fields use [schemas](schemas/README.md). Check what the installed vers
 
 ## 7. What governs
 
-This SDK explains; it decides nothing. Where it disagrees with a repository's `SPECIFICATION.md`, the specification is
-right. Report a disagreement; do not pick
-a side silently. If you are changing an engine rather than using it, read `blackaxiom-nexus/ARCHITECTURE.md` and that
-engine's specification first: this SDK is not enough for that.
-
-[RELEASE-MANIFEST.json](RELEASE-MANIFEST.json) names the commits this text was checked against and what is not approved or
-not built. The repositories are expected beside this folder (`../blackaxiom-nexus` and so on). If you reached this file
-through a link, resolve the link first.
+The [offline contract index](specs/README.md) links the specifications, addenda, architecture
+and supporting evidence. The [manifest](RELEASE-MANIFEST.json) identifies the revisions.
+Check the base text and any addendum together. Distinguish mandatory behavior, proposed
+extensions, implementation notes and owner deferrals. Cite the clause and show a control.
+A specification states what should work. A successful run establishes only the path tested.
+For an engine change, read its governing documents in full and verify the checkout matches.

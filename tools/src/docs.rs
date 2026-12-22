@@ -31,6 +31,7 @@ pub fn check(r: &mut Report, sdk: &Path, workspace: &Path) {
     let mut files = Vec::new();
     markdown(sdk, &mut files);
     files.sort();
+    let mut checked = 0;
     let names: BTreeSet<String> = [nexus::vocabulary::builtin_vocabulary(), edict::builtin_vocabulary(), animus::builtin_vocabulary(), omen::builtin_vocabulary()]
         .iter()
         .flat_map(|v| v.symbols().map(|s| s.id.as_str().to_string()).collect::<Vec<_>>())
@@ -38,6 +39,12 @@ pub fn check(r: &mut Report, sdk: &Path, workspace: &Path) {
     let session = std::fs::read_to_string(workspace.join("blackaxiom-host/src/session.rs")).unwrap_or_default();
     let mut wrong = Vec::new();
     for f in &files {
+        // A pinned specification can require names absent from the implementation.
+        // specs::check verifies those originals. Continue checking our own index.
+        if f.starts_with(sdk.join("specs")) && f.parent() != Some(sdk.join("specs").as_path()) {
+            continue;
+        }
+        checked += 1;
         let text = std::fs::read_to_string(f).unwrap_or_default().replace("\r\n", "\n");
         let at = f.strip_prefix(sdk).unwrap_or(f).display().to_string();
         for link in after(&text, "](", |c| c != ')' && c != '\n') {
@@ -66,5 +73,5 @@ pub fn check(r: &mut Report, sdk: &Path, workspace: &Path) {
             }
         }
     }
-    r.check(wrong.is_empty(), &format!("{} documents name only what exists", files.len()), &wrong.join("\n"));
+    r.check(wrong.is_empty(), &format!("{checked} SDK documents name only what exists"), &wrong.join("\n"));
 }

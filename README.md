@@ -4,6 +4,9 @@ Build a world that keeps moving when the player leaves. Give places work to offe
 people reasons to compete for it, and institutions decisions of their own. Let a witness
 carry news across town. What happens next can depend on who heard it in time.
 
+**How can the parts work together?** Follow [one complaint through two reviews and a decision](examples/experience/README.md).
+See the [offline specifications and addenda](specs/README.md) for the requirements at each handoff.
+
 **Try one change.** In [A-Life at a crossroads](examples/alife/README.md), Dee walks
 away a tick before a fight. The fight still happens. The captain never hears about it.
 Then [follow a guard](examples/market/README.md) through travel, arrest, refusal and

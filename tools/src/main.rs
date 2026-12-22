@@ -1,10 +1,11 @@
-//! `sdk generate` writes what is read from the repositories: `schemas/` and `RELEASE-MANIFEST.json`.
+//! `sdk generate` writes what is read from the repositories: `specs/`, `schemas/` and `RELEASE-MANIFEST.json`.
 //! `sdk check` proves the SDK against the repositories beside it: the generated files are current, every project, pack
 //! and host runs, and the documents name nothing that does not exist.
 
 mod docs;
 mod manifest;
 mod schemas;
+mod specs;
 
 use nexus::{json, Value};
 use scribe::workspace::pretty;
@@ -72,6 +73,7 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
     let held = std::fs::read_to_string(sdk.join("RELEASE-MANIFEST.json")).unwrap_or_default().replace("\r\n", "\n");
     r.check(held == pretty(&manifest::build(workspace, json::parse(&held).ok().as_ref())), "RELEASE-MANIFEST.json names the commits and versions beside it", "the repositories have moved: check everything below, then run `sdk generate`");
 
+    specs::check(&mut r, sdk, workspace, &read(&sdk.join("RELEASE-MANIFEST.json")));
     docs::check(&mut r, sdk, workspace);
 
     let (ok, out) = run(Path::new("cargo"), &["run", "--locked", "--quiet"], &sdk.join("examples/decisions"));
@@ -175,8 +177,10 @@ fn main() {
             }
             let file = sdk.join("RELEASE-MANIFEST.json");
             let held = std::fs::read_to_string(&file).ok().and_then(|t| json::parse(&t).ok());
-            std::fs::write(&file, pretty(&manifest::build(&workspace, held.as_ref()))).unwrap();
-            println!("wrote schemas/ and RELEASE-MANIFEST.json");
+            let pins = manifest::build(&workspace, held.as_ref());
+            specs::generate(&sdk, &workspace, &pins);
+            std::fs::write(&file, pretty(&pins)).unwrap();
+            println!("wrote specifications, schemas and release manifest");
         }
         Some("check") => {
             let failed = check(&sdk, &workspace);

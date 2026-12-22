@@ -1,6 +1,8 @@
 # Look up a declaration
 
-From the SDK directory, use Python 3 to look up just the names you need.
+For contract clauses start with the [offline index](../specs/README.md).
+Search its package folders with a text editor or `rg -n -i "observer" specs`.
+For supported authoring fields use Python 3 from the SDK directory.
 
 ~~~sh
 python tools/lookup.py world_actions core:emit

@@ -7,7 +7,7 @@ the block at its top is only for tools that load skills. Decompose the requireme
 
 - It is a layer of knowledge over the repositories, not an engine. It holds no runtime code, and no rule that a
   specification does not already hold. Point to a specification instead of restating it.
-- `schemas/` and `RELEASE-MANIFEST.json` are generated. Never edit them. Hand-written parts of the manifest are in
+- The package directories under `specs/`, `schemas/` and `RELEASE-MANIFEST.json` are generated. Never edit them. Hand-written parts of the manifest are in
   `tools/notes.json`.
 - Every project, pack and host here must run. When the repositories move, or after any edit:
 

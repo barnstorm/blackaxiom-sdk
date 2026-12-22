@@ -1,1 +1,2 @@
 *.sh text eol=lf
+specs/*/* text eol=lf -whitespace
