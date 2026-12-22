@@ -59,6 +59,11 @@ class AgentLookup(unittest.TestCase):
         self.assertTrue(rows["learning"]["schema"])
         self.assertFalse(rows["learning"]["uses"])
 
+    def test_contract_and_host_names_lead_to_the_same_route(self):
+        rows = self.query("request_motivation", "request_world_action", "NO_DECISION_HANDLER", code=1)
+        locations = [{(hit["file"], hit["section"]) for hit in row["guides"]} for row in rows.values()]
+        self.assertTrue(set.intersection(*locations))
+
 
 if __name__ == "__main__":
     unittest.main()

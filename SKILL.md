@@ -23,6 +23,10 @@ at each handoff, who may read it and what changes next. Break one link and predi
    root, `python tools/lookup.py --together learning request_world_action` finds projects using both.
    Substitute your own terms. Also look them up separately and follow the `guides` locations.
    Two separate examples can supply the two halves of a new composition.
+   **Trace names across layers.** A contract operation may be selected by the arguments,
+   authority or provider behind a more general declaration. Follow the actual request class,
+   handler and receipt. A refusal can prove routing even when the requested effect never occurs.
+   See [one declaration with three routes](guides/decision-providers.md#which-route-did-the-request-take).
 3. **Try to disprove the gap.** If a plausible alternative exists, run it against the same
    failing input and control before reporting a limitation. Try changing the declaration,
    connecting through a committed result, or using an existing session hook where appropriate.

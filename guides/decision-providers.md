@@ -32,6 +32,27 @@ answers with an index, or declines. Answering 0 is what ANIMUS would have done.
 **With no chooser, every `narrative` request to an actor is refused.** That is deliberate: a story may ask an actor, and
 only the actor's side decides. See [narrative developments](narrative-developments.md).
 
+## Which route did the request take?
+
+The contract names what the session does. SCRIBE names what the author declares.
+For example, [NEXUS §14](../specs/nexus/SPECIFICATION.md#14-narrative-interventions)
+distinguishes three routes for OMEN's `request_world_action`. Check the resolved actor
+and the graph's authority over that actor and operation.
+
+| At dispatch | Route | Evidence |
+|---|---|---|
+| No actor | Establish opportunity | The world can commit or refuse. A notice can become evidence for competing [actor goals](../examples/roles/README.md). |
+| Actor, no matching execution grant | Request motivation | The actor's decision authority can decline. A missing handler gives `NO_DECISION_HANDLER`. |
+| Actor, matching execution grant | Direct execution | The world checks the action without asking the actor to choose it. A world veto still holds. |
+
+To find the motivation request, look for `DecisionRequest::Narrative` in the
+[Rust host](../templates/host-rust/src/main.rs) or `kind == "narrative"` in the
+[Godot chooser](../templates/host-godot/chooser.gd). In Godot inspect `request.request.class`
+on that callback for `request_motivation`. Keep the export fixed and compare answers
+`-1` and `0` against the committed world events. A SCRIBE run without a chooser can
+demonstrate refusal. It cannot show which choice a configured handler would make.
+An accepted request alone establishes neither a durable goal nor a successful action.
+
 ## ORACLE
 
 ORACLE is a library of decision algorithms with a contract. It holds no state of the world and nothing needs it. Use it when you want

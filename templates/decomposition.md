@@ -55,6 +55,8 @@ Use one comparison for each suspected limitation. What must both routes preserve
 | Strongest existing alternative | Which declaration, message or hook connects the two sides? | |
 
 Read the guides on both sides. [Search for shared uses](../tools/README.md), then trace the actual delivery.
+If a contract term has no matching field, which arguments or registered authority select that route?
+What can the handler or refusal confirm?
 If a candidate remains untested, give the blocker and the observation that would settle it.
 
 **Finding.** Which route worked and what did the host supply? What precise behavior remains unsupported

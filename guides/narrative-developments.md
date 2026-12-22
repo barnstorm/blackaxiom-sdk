@@ -120,6 +120,9 @@ another node) or `collective`. More: `blackaxiom-omen/README.md`, "A role in dat
 
 OMEN never changes the world and never makes an actor do something.
 
+Trace the [intervention and decision handler](decision-providers.md#which-route-did-the-request-take)
+when comparing the declaration with the contract.
+
 - `request_world_action` without an actor goes to the world, which applies its own rules.
 - With an actor (`actor` names a *role* of the graph; `actor_id` in the parameters names an actor), it goes to **that actor's decision**, which may decline. If no
   chooser is set it is refused, `NO_DECISION_HANDLER`, and `validate` warns `NO_EXECUTION_AUTHORITY` in advance.
