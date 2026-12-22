@@ -1,5 +1,32 @@
 # Conditional developments (OMEN)
 
+## Narrative as a development in an entity's life
+
+Start with the history that gives an observation meaning. A parent remembers a promise.
+A spouse has an unresolved agreement. An engineer is responsible for a gate until relieved.
+Those histories can overlap for the same actor. The same reasoning applies to a firm's
+outstanding contract or a council's disputed mandate. A scene, dialogue or mission is optional.
+
+| Question | Where to look |
+|---|---|
+| What is actually true about a relationship or assignment? | The authoritative provider, often EDICT. |
+| What began, is still live, can change direction or would count as resolved? | OMEN graph instances, roles, conditions, outcomes and obligations. A graph can group nodes into arcs. An instance carries the particular history. |
+| What did this actor notice, remember or infer? What matters most right now? | ANIMUS observations, beliefs, learning, goals and decision policy. |
+| How does one side learn of a change on the other? | Trace the permitted observation, request or committed event through NEXUS. Specify which journal, audience and subject it uses. |
+| Does anything need to be shown or performed? | Only the host needs to present the result. A headless run can test consequences independently. |
+
+Try [Rowan's three roles](../examples/roles/README.md). One warning makes three developments
+relevant. Change one actor-visible reading, then check which action wins and which concerns
+remain open. A role binding identifies a participant. It grants neither knowledge nor control.
+For a development that changes a later estimate, see [Quality control](../examples/experience/README.md).
+
+A director may observe a storm without knowing what an actor privately inferred about it.
+Conversely, an actor can remember a promise without receiving an omniscient story flag.
+Use a private belief directly when that suffices. Give a development a separate instance when
+it needs its own history, scope, deadline or closure. Test a withheld signal and an unfinished
+concern across a save. Keep the actor free to choose.
+
+
 To let the story follow the simulation, compare [a failed delivery](../examples/warehouse/README.md)
 with [a missed arrest](../examples/market/README.md). First inspect what people tried and what
 the world accepted. Then inspect the obligation that remained open. For private interpretations

@@ -1,61 +1,56 @@
 ---
 name: blackaxiom
-description: Build living simulations with BlackAxiom. Use for persistent NPCs and factions, worlds that change offscreen, A-Life, smart terrains and jobs, variable fidelity, GOAP planning and replanning, travel, rumours, witness knowledge, political or economic systems, adaptive opponents and stories that emerge from play. Also use for SCRIBE projects, EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL discovery and host integration. Recognise the need even when the user names no engine.
+description: Assess what BlackAxiom can express across the suite, trace headless behavior and concurrent personal or institutional narratives, and diagnose gaps between engines. Build living simulations with BlackAxiom. Use for persistent NPCs and factions, worlds that change offscreen, A-Life, smart terrains and jobs, variable fidelity, GOAP planning and replanning, travel, rumours, witness knowledge, political or economic systems, adaptive opponents and stories that emerge from play. Also use for SCRIBE projects, EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL discovery and host integration. Recognise the need even when the user names no engine.
 ---
 
 # BlackAxiom
 
-## Recognise a living world in the request
+## 1. Find the machinery for the consequence
 
-When someone says “the town carries on without me”, “somebody else should take the job”,
-“a faction might hear about it” or “let the story depend on who survives”, start with
-one consequence they could notice on returning. Ask what would happen if the player
-never arrived. Follow one actor or institution from an opportunity to a lasting result.
-Use only the parts needed for that result.
+Start with an observable difference in the author's terms. Which record changes, who is
+allowed to change it, who can observe it, and what can happen next? Follow that path across
+the suite. A single requirement may use several rows. The game may already fill any of them.
 
-| Listen for | Investigate first | Prove it by changing one cause |
+| What must the system do? | Machinery to inspect first | Where to look |
 |---|---|---|
-| Offscreen life, crowds, streaming or a persistent rival | [A-Life](examples/alife/README.md) and [Market](examples/market/README.md). Separate identity, simulation frequency, observation demand and who executes an action. | Change demand across a checkpoint. Check the same actor, one receipt per action and the same outstanding duty. |
-| Smart terrains, shifts or places that attract people | [Work offers](examples/alife/README.md), [shelter](examples/shelter/README.md) and optional [SIGIL](examples/sigil/README.md). Separate possible targets, perceived opportunities and legal execution. | Fill the last slot after planning. Observe refusal and the next choice. The game supplies paths and movement. |
-| Agents working towards a goal | [Guard travel and arrest](examples/market/README.md). Look for multiple means, missing prerequisites and evidence that invalidates a plan. | Remove a means mid-plan. Show what the actor learned and whether it replans, waits or abandons the goal. |
-| Factions, councils, companies or factories | [Watch assignments](examples/alife/README.md) and [freight](examples/logistics/README.md). Distinguish the organisation's decision, a member's order and actual execution. | Change a leader's information or one allocation priority. Trace who bears the cost. |
-| Rumours, secrets or disputed blame | [Witnesses](examples/alife/README.md), [occlusion](examples/senses/README.md) and [Ferry](examples/ferry/README.md). Separate event, account, private belief, interpretation and disclosure. | Hold the signal fixed and change the hidden cause. Then change who can observe it. Check both knowledge and action. |
-| Emergent quests or consequences | [Shortage](examples/warehouse/README.md) and [theft](examples/market/README.md). Let OMEN follow committed outcomes, including failure. | Leave the player out. Compare success, refusal and expiry. Keep the actor's decision open. |
+| Establish facts, relationships, authority or valid transitions | **EDICT** or the game's world provider. Check preconditions, rules, effects, commitments and the committed event journal. | [World](guides/world-modeling.md) |
+| Notice, infer, learn, choose, plan or continue work | **ANIMUS**. Check beliefs, motivation, goals and actions, plus persistent activities, routines, assignments, interruption and resumption. | [Agency](guides/persistent-agency.md) |
+| Determine which developments are eligible, what they depend on and how they resolve | **OMEN**. Check graph instances, role bindings, occurrences, conditions, typed edges, obligations, outcomes, requests and disclosures. | [Developments](guides/narrative-developments.md) |
+| Coordinate independent providers | **NEXUS**. Check the shared symbols, messages, hooks, handles, registered authority, observer, journal and tick boundary. | [Integration](guides/host-integration.md) |
+| Find associated assets, places or records | Optional **SIGIL**. Check forward and reverse associations. The host resolves references and asks the authority for permission. | [Discovery](guides/association-discovery.md) |
+| Supply a decision algorithm | Check the existing ANIMUS decision stages first. A game chooser or optional **ORACLE** can supply a decision. | [Decision providers](guides/decision-providers.md) |
+| Provide inputs or execute and confirm actions | **Host** or abstract provider. The author chooses signal detail. Test the same permitted evidence headlessly. Physical simulation and presentation can stay with the game. | [Host](guides/host-integration.md) |
+| Author, validate and prove content | **SCRIBE**. Check the schema, contrasting living runs, export and a host consuming the result. | [Testing](guides/simulation-testing.md) |
 
-Before promising scale, measure active population, decision intervals, backlog and frame cost
-on the target host. Show which results came from a living run, a simulated host response or
-the game itself. The witness example transmits a recorded fact. Check unsupported claims,
-contradictory testimony and unresolved history separately before promising them.
+**Distinguish records that sound alike.** An enforceable resource commitment, an actor's
+activity with confirmed progress, and an unresolved narrative obligation have different
+lifecycles. All three can persist. Use the record that answers the question. Reference the
+owner's result wherever else it matters. In the integrated profile the world owns persistent
+beliefs and goals and ANIMUS proposes updates. Standalone ANIMUS can own them itself.
 
-BlackAxiom is a set of separate engines for simulated worlds, with one authoring tool and one host session over them.
-Most of what you write for it is **data** in a SCRIBE project, not code. The usual mistake is to write code for
-something an engine already does.
+**Narrative includes developments in an entity's life.** A personal, institutional or world
+history can have conditional branches without a scene or quest. If actor rules recount prior
+occurrences and their exceptions to decide which development is eligible, look at OMEN.
+If the alternatives are ways to achieve a goal, look at ANIMUS. If the question is whether a
+change is allowed, check the world. A role, a timer or an if-statement alone decides none of this.
 
-Start with the [worksheet](templates/decomposition.md). Pick a [contrasting pair](examples/README.md)
-and predict both outcomes before implementing. Check beliefs, intent, receipt and lasting
-effect wherever relevant. Make one expectation wrong in a disposable copy and verify
-the named failure. Keep the SDK as reference material and author game content separately.
+**Check both directions.** [Market](examples/market/README.md) follows action into a
+development. [Quality control](examples/experience/README.md) follows a development into a
+later decision. [Three roles](examples/roles/README.md) shows concurrent concerns competing
+for one actor. These are examples. Pick the closest mechanism, change one cause and check
+the evidence, decision, execution and lasting result that apply. Sharing a symbol alone
+does not deliver an observation.
 
-## 1. Decompose the requirement first
+For experience, compare the full sequence, a verified earlier outcome and direct evidence.
+Which later decisions still follow? Keep the evidence fixed and change the observer.
+Use the [boundary checks](guides/system-boundaries.md) to test retries, role changes and refusals.
 
-Do this before you open an editor. Break the requirement into sentences and give each one an owner:
-
-| The requirement says that something... | It belongs to | You write |
-|---|---|---|
-| exists, is true, has a limit, or may change | **EDICT**, the world | entity types, resources, facts, world actions, rules |
-| wants, believes, notices, remembers or plans | **ANIMUS**, persistent agency | perception, goals, actions, archetypes, actors |
-| must be chosen between alternatives | **the actor's own engine, ANIMUS**, unless you replace it. See below. | usually nothing |
-| develops over time, depending on what happened | **OMEN**, conditional developments | graphs, obligations, deadlines |
-| is named by, or passes between, two parts | **NEXUS**, the shared vocabulary and contract | one symbol, used by every part |
-| can be discovered by a shared symbol, across assets, placements or abstract records | **SIGIL**, optional discovery | stable references, typed symbols or marks, scoped associations |
-| is authored, checked or tested | **SCRIBE** | `project.json`, living runs |
-| runs: ticks, saves, loads, takes commands | **the host session** (`blackaxiom-host`, or `BlackAxiomSession` in Godot) | a small host |
-| is shown, heard, animated, moved on screen, or input | **your game engine** or other host | ordinary engine code |
-
-**Choosing.** If two sensible people could not choose differently, it is not a choice but a rule (EDICT), even if the
-request calls it a decision. ANIMUS already scores goals and plans actions. Change who chooses only for a reason:
-the game has its own idea of the choice â†’ a *chooser* in the host; you need a particular reusable algorithm â†’ **ORACLE**.
-Nothing requires ORACLE. See [decision providers](guides/decision-providers.md).
+**Before reporting a gap**, show the shortest tested path and the first unsupported step.
+Check the governing specifications and addenda, engine or provider, NEXUS delivery, SCRIBE authoring and host exposure separately.
+Distinguish a working combination, a specified capability without implementation, an implementation defect,
+a missing authoring or host path, and a genuinely absent capability. Mark untested claims explicitly.
+An isolated example or a missing field in one package cannot settle a suite question.
+For ANIMUS and EDICT check both the base specification and the package addendum.
 
 **One sentence often has several owners.** "A worker notices the shelf is low and restocks it before the manager
 complains" is: the shelf, its stock and what *low* means (EDICT); noticing, wanting and deciding to carry (ANIMUS);
@@ -112,9 +107,9 @@ Use SCRIBE's Catalog panel or `scribe sigil` for authoring. Export a public view
 | You are about to write | Use instead |
 |---|---|
 | a state store, inventory, ledger or rules checker | EDICT entities, resources, world actions |
-| a needs, utility or GOAP system; an NPC memory or belief table | ANIMUS goals, actions, perception |
+| a needs, utility or GOAP system; an independent NPC memory or belief table | ANIMUS goals, actions, perception |
 | an estimate of a particular opponent that changes with experience | ANIMUS learning rules in `learning` |
-| a quest state machine, story flags, deadline timers | an OMEN graph with obligations |
+| nested story exceptions in actor goals, unresolved role histories, quest flags or deadline timers | check OMEN graph instances, conditions and obligations |
 | an event bus, or direct calls from one engine to another | the session: engines meet only through NEXUS |
 | a tick loop that calls each engine in turn | `step_tick` / `step` on the session |
 | a save format for simulation state | `save` and `load` on the session |
@@ -122,16 +117,42 @@ Use SCRIBE's Catalog panel or `scribe sigil` for authoring. Export a public view
 | a fact copied into a game variable that then changes by itself | a query; change it only by submitting a command |
 | anything that uses `blackaxiom-link` | the session. `link` is retired. |
 
-## 4. Before you say "it can't do that"
+## 4. Find a comparable case
 
-Ask in this order, and say which one the gap is in: Is it **specified**? Does the **engine** do it? Can **SCRIBE** author
-it? Does a **host** show it? Look in [schemas/](schemas/README.md), then the engine's `SPECIFICATION.md`. Much that looks
-missing is there under another name. If it is missing, report it. Do not write a substitute inside the game, and never put
-a game's content into an engine.
+### Recognise a living world in the request
+
+When someone says “the town carries on without me”, “somebody else should take the job”,
+“a faction might hear about it” or “let the story depend on who survives”, start with
+one consequence they could notice on returning. Ask what would happen if the player
+never arrived. Follow one actor or institution from an opportunity to a lasting result.
+Use only the parts needed for that result.
+
+| Listen for | Investigate first | Prove it by changing one cause |
+|---|---|---|
+| Offscreen life, crowds, streaming or a persistent rival | [A-Life](examples/alife/README.md) and [Market](examples/market/README.md). Separate identity, simulation frequency, observation demand and who executes an action. | Change demand across a checkpoint. Check the same actor, one receipt per action and the same outstanding duty. |
+| Smart terrains, shifts or places that attract people | [Work offers](examples/alife/README.md), [shelter](examples/shelter/README.md) and optional [SIGIL](examples/sigil/README.md). Separate possible targets, perceived opportunities and legal execution. | Fill the last slot after planning. Observe refusal and the next choice. The game supplies paths and movement. |
+| Agents working towards a goal | [Guard travel and arrest](examples/market/README.md). Look for multiple means, missing prerequisites and evidence that invalidates a plan. | Remove a means mid-plan. Show what the actor learned and whether it replans, waits or abandons the goal. |
+| Factions, councils, companies or factories | [Watch assignments](examples/alife/README.md) and [freight](examples/logistics/README.md). Distinguish the organisation's decision, a member's order and actual execution. | Change a leader's information or one allocation priority. Trace who bears the cost. |
+| Rumours, secrets or disputed blame | [Witnesses](examples/alife/README.md), [occlusion](examples/senses/README.md) and [Ferry](examples/ferry/README.md). Separate event, account, private belief, interpretation and disclosure. | Hold the signal fixed and change the hidden cause. Then change who can observe it. Check both knowledge and action. |
+| Emergent quests or consequences | [Shortage](examples/warehouse/README.md) and [theft](examples/market/README.md). Let OMEN follow committed outcomes, including failure. | Leave the player out. Compare success, refusal and expiry. Keep the actor's decision open. |
+
+Before promising scale, measure active population, decision intervals, backlog and frame cost
+on the target host. Show which results came from a living run, a simulated host response or
+the game itself. The witness example transmits a recorded fact. Check unsupported claims,
+contradictory testimony and unresolved history separately before promising them.
+
+BlackAxiom is a set of separate engines for simulated worlds, with one authoring tool and one host session over them.
+Most of what you write for it is **data** in a SCRIBE project, not code. The usual mistake is to write code for
+something an engine already does.
+
+Start with the [worksheet](templates/decomposition.md). Pick a [contrasting pair](examples/README.md)
+and predict both outcomes before implementing. Check beliefs, intent, receipt and lasting
+effect wherever relevant. Make one expectation wrong in a disposable copy and verify
+the named failure. Keep the SDK as reference material and author game content separately.
 
 ## 5. Work in this order
 
-1. Decompose (section 1). Name the nouns, facts, actions and events once.
+1. Trace the consequence and assign ownership (section 1). Name the nouns, facts, actions and events once.
 2. For a game-owned world using ANIMUS directly, follow the [Rust examples](examples/decisions/README.md).
    For a SCRIBE project, start from a [template](templates/README.md). For ideas, look at the [domain sketches](domain-packs/README.md): economy,
    society, civilization, survival, narrative, artificial life. **They are examples, not the way to do it.** Most
@@ -148,16 +169,29 @@ scribe validate <dir>                 scribe export <dir>            (writes <di
 scribe generate <dir> <design.json>   scribe studio <dir>            (http://127.0.0.1:7879)
 ```
 
+From the SDK directory, use the [lookup tool](tools/README.md) to find declarations and examples
+with `python tools/lookup.py world_actions perception living_runs`. It needs only Python 3.
+
+Use the kit's `../bin/scribe` (`scribe.exe` on Windows), a matching sibling build in
+`../blackaxiom-scribe/target/release/`, or the matching SCRIBE on PATH. Check `scribe --help`.
+For a fresh install follow the [quick start](QUICKSTART.md). Record anything you could not run.
+
+Request one named run per JSON document, for example
+`scribe run templates/project-full run:relit --json`. Several runs produce consecutive documents.
+For restore tests compare each affected component immediately before and after the change.
+
 ## 6. Read what the task needs
+
+For exact fields use [schemas](schemas/README.md). Check what the installed version supports. Keep game content outside the engines.
 
 | Task | Read |
 |---|---|
 | Discover related assets, placements, documents or actors | [SIGIL examples and authoring](guides/association-discovery.md) |
 | Install, or first run | [QUICKSTART.md](QUICKSTART.md), [installation/](installation/README.md) |
 | What exists, limits, actions, refusals, rules | [guides/world-modeling.md](guides/world-modeling.md) |
-| Actors, beliefs, goals, plans | [guides/persistent-agency.md](guides/persistent-agency.md) |
+| Actors, beliefs, goals, plans and their boundary with conditional developments | [guides/persistent-agency.md](guides/persistent-agency.md) |
 | Who chooses, and how to replace it | [guides/decision-providers.md](guides/decision-providers.md) |
-| Story, obligations, deadlines, consequences | [guides/narrative-developments.md](guides/narrative-developments.md) |
+| Entity histories, concurrent roles, commitments, deadlines, story | [guides/narrative-developments.md](guides/narrative-developments.md) |
 | Rust or Godot host, own world, saves | [guides/host-integration.md](guides/host-integration.md) |
 | Proving behaviour, recording, comparing | [guides/simulation-testing.md](guides/simulation-testing.md) |
 | An error, or nothing happens | [guides/troubleshooting.md](guides/troubleshooting.md) |

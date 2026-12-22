@@ -15,6 +15,8 @@ For example, run `scribe run examples/shelter run:last_bay` to see a refused act
 
 | Question | Compare | What to watch |
 |---|---|---|
+| Can several histories compete for one person’s attention? | [Three roles](roles/README.md) · `run:ordinary`, `run:surge`, `run:resume` | Check what stays open after each choice. |
+| Can an episode teach an actor and change its next decision? | [Quality control](experience/README.md) · `run:two`, `run:refused`, `run:direct` | Compare the review outcome, notice, estimate, choice and committed action. |
 | Can an opponent learn about me without assuming everyone plays like me? | [Draft](draft/README.md) · `run:learns`, `run:stranger`, `run:recovery` | Compare the opening move after three losses, a new opponent and two wins. |
 | What can happen offscreen? | [A-Life](alife/README.md) · `run:market`, `run:watch`, `run:embodied` | Jobs have capacity. A captain can issue a bad order. A host can take and release an actor. |
 | What changes when the player walks away? | [Market](market/README.md) · `run:watched` and `run:back_on_rounds` | A guard completes the same duty at different levels of detail across a save. |

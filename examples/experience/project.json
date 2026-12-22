@@ -1,0 +1,265 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "quality:plant", "label": "Quality control", "version": "0.1.0", "world_id": "quality", "seed": 7, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+  "perceive_setup": true,
+  "predicates": [
+    {"id": "risk", "label": "risk", "type": "int"},
+    {"id": "ready", "label": "ready", "type": "bool"},
+    {"id": "tested", "label": "tested", "type": "bool"},
+    {"id": "released", "label": "released", "type": "bool"},
+    {"id": "cleared", "label": "cleared", "type": "bool"}
+  ],
+  "entity_types": [{"id": "quality:office", "label": "office", "attributes": [{"key": "cleared", "type": "bool"}]}],
+  "entities": [{"id": "office:quality", "type": "quality:office", "attrs": {"cleared": true}}],
+  "society": [{"id": "setup:controller", "command": "core:create_individual", "params": {"id": "individual:controller", "display_name": "controller"}}],
+  "event_types": [
+    {"id": "quality:notice", "label": "Issue defect notice", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "quality:lot_ready", "label": "New lot ready", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "quality:test", "label": "Test lot", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "quality:release", "label": "Release lot", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "quality:suspend", "label": "Suspend notices", "fields": [{"name": "who", "kind": "entity"}]},
+    {"id": "quality:return", "label": "Verified return", "fields": [{"name": "who", "kind": "entity"}]}
+  ],
+  "world_actions": [
+    {
+      "id": "quality:notice",
+      "label": "Issue defect notice",
+      "command": "core:emit",
+      "inputs": ["who"],
+      "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"attr": {"entity": "office:quality", "key": "cleared"}}, true]}
+    },
+    {
+      "id": "quality:lot_ready", "label": "New lot ready",
+      "command": "core:emit", "inputs": ["who"], "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "who"}, "individual:controller"]}
+    },
+    {
+      "id": "quality:test",
+      "label": "Test lot",
+      "command": "core:emit",
+      "inputs": ["who"],
+      "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}
+    },
+    {
+      "id": "quality:release",
+      "label": "Release lot",
+      "command": "core:emit",
+      "inputs": ["who"],
+      "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "actor_id"}, {"event_field": "who"}]}
+    },
+    {
+      "id": "quality:suspend",
+      "label": "Suspend notices",
+      "command": "core:emit",
+      "inputs": ["who"],
+      "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"attr": {"entity": "office:quality", "key": "cleared"}}, true]},
+      "effects": [{"type": "core:set_attr", "args": {"entity": "office:quality", "key": "cleared", "value": false}}]
+    },
+    {
+      "id": "quality:return", "label": "Verified return",
+      "command": "core:emit", "inputs": ["who"], "parameter_types": {"who": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "who"}, "individual:controller"]}
+    }
+  ],
+  "perception": [
+    {
+      "id": "quality:start",
+      "label": "start",
+      "event_type": "quality:lot_ready",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "ready"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.who"}
+    },
+    {
+      "id": "quality:end_test",
+      "label": "end_test",
+      "event_type": "quality:test",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "ready"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.who"}
+    },
+    {
+      "id": "quality:end_release",
+      "label": "end_release",
+      "event_type": "quality:release",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "ready"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.who"}
+    }
+  ],
+  "learning": [
+    {
+      "id": "quality:lesson",
+      "label": "lesson",
+      "event_type": "quality:notice",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "risk"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.who"},
+      "rate": 500
+    }
+  ],
+  "actor_settings": {"goal_hysteresis": 0},
+  "goals": [
+    {
+      "id": "goal:test",
+      "label": "test",
+      "only_if": {"agent.ready": true},
+      "wants": {"agent.tested": true},
+      "urgency": 0,
+      "weights": [{"belief": "agent.risk", "weight": 1000}]
+    },
+    {"id": "goal:release", "label": "release", "only_if": {"agent.ready": true}, "wants": {"agent.released": true}, "urgency": 600}
+  ],
+  "actions": [
+    {
+      "id": "action:test",
+      "label": "test",
+      "requires": {"agent.ready": true},
+      "produces": {"agent.tested": true},
+      "performs": {"command": "quality:test", "params": {"who": "$actor"}}
+    },
+    {
+      "id": "action:release",
+      "label": "release",
+      "requires": {"agent.ready": true},
+      "produces": {"agent.released": true},
+      "performs": {"command": "quality:release", "params": {"who": "$actor"}}
+    }
+  ],
+  "archetypes": [{"id": "archetype:controller", "label": "Quality controller", "goals": ["goal:test", "goal:release"], "actions": ["action:test", "action:release"]}],
+  "actors": [{"id": "agent:controller", "archetype": "archetype:controller", "entity": "individual:controller"}],
+  "graphs": [
+    {
+      "id": "quality:review",
+      "label": "Review a verified return",
+      "version": 1,
+      "arcs": ["main"],
+      "roles": [],
+      "activation_triggers": [{"id": "quality:on_return", "event_type": "quality:return"}],
+      "nodes": [
+        {
+          "id": "quality:issue",
+          "label": "Request a defect notice",
+          "arc_id": "main",
+          "kind": "world_action",
+          "eligibility": {"op": "event_occurred", "event_type": "quality:return"},
+          "start_effects": [{"type": "request_world_action", "action": "quality:notice", "parameters": {"who": "individual:controller"}}],
+          "outcomes": [
+            {"id": "completed", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
+            {"id": "failed", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}
+          ]
+        }
+      ],
+      "edges": [],
+      "obligations": [],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "quality:issue", "outcome": "completed"}, {"op": "outcome_is", "node": "quality:issue", "outcome": "failed"}]
+      }
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:one",
+      "label": "One return leaves release ahead",
+      "graphs": [],
+      "until": 20,
+      "save_load_at": 7,
+      "steps": [
+        {"tick": 2, "command": "quality:return", "params": {"who": "individual:controller"}},
+        {"tick": 16, "command": "quality:lot_ready", "params": {"who": "individual:controller"}}
+      ],
+      "expect": [
+        {"id": "returns", "kind": "event_count", "event_type": "quality:return", "min": 1, "max": 1},
+        {"id": "issued", "kind": "occurrence_count", "node": "quality:issue", "outcome": "completed", "min": 1, "max": 1},
+        {"id": "refused", "kind": "occurrence_count", "node": "quality:issue", "outcome": "failed", "min": 0, "max": 0},
+        {"id": "notices", "kind": "event_count", "event_type": "quality:notice", "min": 1, "max": 1},
+        {"id": "estimate", "kind": "belief", "actor": "agent:controller", "fact": "agent.risk", "equals": 500},
+        {"id": "test", "kind": "intent_count", "actor": "agent:controller", "action": "action:test", "status": "committed", "min": 0, "max": 0},
+        {"id": "test_committed", "kind": "event_count", "event_type": "quality:test", "min": 0, "max": 0},
+        {"id": "release", "kind": "intent_count", "actor": "agent:controller", "action": "action:release", "status": "committed", "min": 1, "max": 1},
+        {"id": "release_committed", "kind": "event_count", "event_type": "quality:release", "min": 1, "max": 1}
+      ]
+    },
+    {
+      "id": "run:two",
+      "label": "Two returns justify testing after reload",
+      "graphs": [],
+      "until": 20,
+      "save_load_at": 7,
+      "steps": [
+        {"tick": 2, "command": "quality:return", "params": {"who": "individual:controller"}},
+        {"tick": 9, "command": "quality:return", "params": {"who": "individual:controller"}},
+        {"tick": 16, "command": "quality:lot_ready", "params": {"who": "individual:controller"}}
+      ],
+      "expect": [
+        {"id": "returns", "kind": "event_count", "event_type": "quality:return", "min": 2, "max": 2},
+        {"id": "issued", "kind": "occurrence_count", "node": "quality:issue", "outcome": "completed", "min": 2, "max": 2},
+        {"id": "refused", "kind": "occurrence_count", "node": "quality:issue", "outcome": "failed", "min": 0, "max": 0},
+        {"id": "notices", "kind": "event_count", "event_type": "quality:notice", "min": 2, "max": 2},
+        {"id": "estimate", "kind": "belief", "actor": "agent:controller", "fact": "agent.risk", "equals": 750},
+        {"id": "test", "kind": "intent_count", "actor": "agent:controller", "action": "action:test", "status": "committed", "min": 1, "max": 1},
+        {"id": "test_committed", "kind": "event_count", "event_type": "quality:test", "min": 1, "max": 1},
+        {"id": "release", "kind": "intent_count", "actor": "agent:controller", "action": "action:release", "status": "committed", "min": 0, "max": 0},
+        {"id": "release_committed", "kind": "event_count", "event_type": "quality:release", "min": 0, "max": 0}
+      ]
+    },
+    {
+      "id": "run:refused",
+      "label": "A suspended office cannot issue the second notice",
+      "graphs": [],
+      "until": 20,
+      "save_load_at": 7,
+      "steps": [
+        {"tick": 2, "command": "quality:return", "params": {"who": "individual:controller"}},
+        {"tick": 8, "command": "quality:suspend", "params": {"who": "individual:controller"}},
+        {"tick": 9, "command": "quality:return", "params": {"who": "individual:controller"}},
+        {"tick": 16, "command": "quality:lot_ready", "params": {"who": "individual:controller"}}
+      ],
+      "expect": [
+        {"id": "returns", "kind": "event_count", "event_type": "quality:return", "min": 2, "max": 2},
+        {"id": "issued", "kind": "occurrence_count", "node": "quality:issue", "outcome": "completed", "min": 1, "max": 1},
+        {"id": "refused", "kind": "occurrence_count", "node": "quality:issue", "outcome": "failed", "min": 1, "max": 1},
+        {"id": "notices", "kind": "event_count", "event_type": "quality:notice", "min": 1, "max": 1},
+        {"id": "estimate", "kind": "belief", "actor": "agent:controller", "fact": "agent.risk", "equals": 500},
+        {"id": "test", "kind": "intent_count", "actor": "agent:controller", "action": "action:test", "status": "committed", "min": 0, "max": 0},
+        {"id": "test_committed", "kind": "event_count", "event_type": "quality:test", "min": 0, "max": 0},
+        {"id": "release", "kind": "intent_count", "actor": "agent:controller", "action": "action:release", "status": "committed", "min": 1, "max": 1},
+        {"id": "release_committed", "kind": "event_count", "event_type": "quality:release", "min": 1, "max": 1}
+      ]
+    },
+    {
+      "id": "run:direct",
+      "label": "Two notices supplied without a review",
+      "graphs": [],
+      "until": 20,
+      "save_load_at": 7,
+      "steps": [
+        {"tick": 2, "command": "quality:notice", "params": {"who": "individual:controller"}},
+        {"tick": 9, "command": "quality:notice", "params": {"who": "individual:controller"}},
+        {"tick": 16, "command": "quality:lot_ready", "params": {"who": "individual:controller"}}
+      ],
+      "expect": [
+        {"id": "returns", "kind": "event_count", "event_type": "quality:return", "min": 0, "max": 0},
+        {"id": "issued", "kind": "occurrence_count", "node": "quality:issue", "outcome": "completed", "min": 0, "max": 0},
+        {"id": "refused", "kind": "occurrence_count", "node": "quality:issue", "outcome": "failed", "min": 0, "max": 0},
+        {"id": "notices", "kind": "event_count", "event_type": "quality:notice", "min": 2, "max": 2},
+        {"id": "estimate", "kind": "belief", "actor": "agent:controller", "fact": "agent.risk", "equals": 750},
+        {"id": "test", "kind": "intent_count", "actor": "agent:controller", "action": "action:test", "status": "committed", "min": 1, "max": 1},
+        {"id": "test_committed", "kind": "event_count", "event_type": "quality:test", "min": 1, "max": 1},
+        {"id": "release", "kind": "intent_count", "actor": "agent:controller", "action": "action:release", "status": "committed", "min": 0, "max": 0},
+        {"id": "release_committed", "kind": "event_count", "event_type": "quality:release", "min": 0, "max": 0}
+      ]
+    }
+  ]
+}

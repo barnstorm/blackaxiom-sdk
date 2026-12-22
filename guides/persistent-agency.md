@@ -1,8 +1,27 @@
 # Persistent agency (ANIMUS)
 
+## Agency and conditional developments
+
+ANIMUS can keep a routine or an activity in progress across changes of plan.
+Use confirmed progress, interruption and resumption for work already underway.
+When a design accumulates exceptions, identify what the exceptions change.
+
+| A change to the design | First place to investigate |
+|---|---|
+| The actor learns to distrust an unreliable report. | ANIMUS evidence, learning and goal weights. |
+| The actor tries another means when the first becomes unavailable. | ANIMUS action preconditions, alternatives and replanning. |
+| A prior agreement is superseded only after a particular promise and a later exception. | OMEN instance bindings, conditions, outcomes and closure. |
+| Only an authorized person may release the obligation in the world. | World authority, regardless of the plan or development. |
+
+Test the boundary in [one actor with overlapping concerns](../examples/roles/README.md).
+Follow one reminder into the decision basis, then follow an actual outcome back to the
+instance that can use it. Check that ignoring one concern leaves its history intact.
+The actor can also respond to a private observation that no development is entitled to see.
+
+
 **When should experience change the next decision?** In [the tile table](../examples/draft/README.md),
 a committed result teaches the loser about the winner. Open `learning:lost` in
-[the project](../examples/draft/project.json). The recipient owns the estimate,
+[the project](../examples/draft/project.json). The estimate concerns this recipient,
 the subject identifies the opponent and the rate determines how much one outcome matters.
 A goal reads the estimate when deciding whether to deny that opponent a tile.
 Compare `run:learns` with `run:stranger` before adjusting the rate.

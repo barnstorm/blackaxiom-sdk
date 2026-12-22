@@ -1,0 +1,620 @@
+{
+  "format": "scribe.project",
+  "format_version": 1,
+  "project": {"id": "river:roles", "label": "One person, three commitments", "version": "0.1.0", "world_id": "river", "seed": 7, "profile": "persistent_society"},
+  "modules": {"world": true, "actors": true, "narrative": true},
+  "perceive_setup": true,
+  "predicates": [
+    {"id": "free_now", "label": "free now", "type": "bool"},
+    {"id": "danger", "label": "danger", "type": "int"},
+    {"id": "pickup_due", "label": "pickup due", "type": "bool"},
+    {"id": "collect_done", "label": "collect done", "type": "bool"},
+    {"id": "meeting_due", "label": "meeting due", "type": "bool"},
+    {"id": "call_done", "label": "call done", "type": "bool"},
+    {"id": "gate_due", "label": "gate due", "type": "bool"},
+    {"id": "check_done", "label": "check done", "type": "bool"}
+  ],
+  "society": [{"id": "setup:rowan", "command": "core:create_individual", "params": {"id": "individual:rowan", "display_name": "Rowan"}}],
+  "event_types": [
+    {"id": "river:warning", "label": "Rowan receives the flood warning", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:free", "label": "Rowan has time for another action", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:surge", "label": "The upstream gauge signals a dangerous surge", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:pickup", "label": "Promised to collect his child", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:pickup_due", "label": "Recall the pickup promise", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:collect", "label": "Collect his child", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:meeting", "label": "Agreed to meet his spouse at the ferry", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:meeting_due", "label": "Recall the ferry agreement", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:call", "label": "Call his spouse", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:shift", "label": "Accepted responsibility for the floodgate", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:gate_due", "label": "Recall the duty to check the gate", "fields": [{"name": "target", "kind": "entity"}]},
+    {"id": "river:check", "label": "Check the floodgate", "fields": [{"name": "target", "kind": "entity"}]}
+  ],
+  "world_actions": [
+    {
+      "id": "river:warning",
+      "label": "Rowan receives the flood warning",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:free",
+      "label": "Rowan has time for another action",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:surge",
+      "label": "The upstream gauge signals a dangerous surge",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:pickup",
+      "label": "Promised to collect his child",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:pickup_due",
+      "label": "Recall the pickup promise",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:collect",
+      "label": "Collect his child",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, {"event_field": "actor_id"}]}
+    },
+    {
+      "id": "river:meeting",
+      "label": "Agreed to meet his spouse at the ferry",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:meeting_due",
+      "label": "Recall the ferry agreement",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:call",
+      "label": "Call his spouse",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, {"event_field": "actor_id"}]}
+    },
+    {
+      "id": "river:shift",
+      "label": "Accepted responsibility for the floodgate",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:gate_due",
+      "label": "Recall the duty to check the gate",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, "individual:rowan"]}
+    },
+    {
+      "id": "river:check",
+      "label": "Check the floodgate",
+      "command": "core:emit",
+      "inputs": ["target"],
+      "parameter_types": {"target": "string"},
+      "precondition": {"op": "eq", "args": [{"event_field": "target"}, {"event_field": "actor_id"}]}
+    }
+  ],
+  "perception": [
+    {
+      "id": "river:free_free_now",
+      "label": "free now",
+      "event_type": "river:free",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "free_now"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:surge_danger",
+      "label": "danger",
+      "event_type": "river:surge",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "danger"},
+      "value": {"value": 600},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:pickup_due_pickup_due",
+      "label": "pickup due",
+      "event_type": "river:pickup_due",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "pickup_due"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:collect_free_now",
+      "label": "free now",
+      "event_type": "river:collect",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "free_now"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:collect_pickup_due",
+      "label": "pickup due",
+      "event_type": "river:collect",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "pickup_due"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:meeting_due_meeting_due",
+      "label": "meeting due",
+      "event_type": "river:meeting_due",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "meeting_due"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:call_free_now",
+      "label": "free now",
+      "event_type": "river:call",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "free_now"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:call_meeting_due",
+      "label": "meeting due",
+      "event_type": "river:call",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "meeting_due"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:gate_due_gate_due",
+      "label": "gate due",
+      "event_type": "river:gate_due",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "gate_due"},
+      "value": {"value": true},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:check_free_now",
+      "label": "free now",
+      "event_type": "river:check",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "free_now"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    },
+    {
+      "id": "river:check_gate_due",
+      "label": "gate due",
+      "event_type": "river:check",
+      "subject": {"value": "agent"},
+      "predicate": {"value": "gate_due"},
+      "value": {"value": false},
+      "recipients": {"payload": "agents.target"}
+    }
+  ],
+  "actor_settings": {"goal_hysteresis": 0},
+  "goals": [
+    {
+      "id": "goal:collect",
+      "label": "Collect his child",
+      "only_if": {"agent.free_now": true, "agent.pickup_due": true},
+      "wants": {"agent.collect_done": true},
+      "urgency": 800
+    },
+    {
+      "id": "goal:call",
+      "label": "Call his spouse",
+      "only_if": {"agent.free_now": true, "agent.meeting_due": true},
+      "wants": {"agent.call_done": true},
+      "urgency": 600
+    },
+    {
+      "id": "goal:check",
+      "label": "Check the floodgate",
+      "only_if": {"agent.free_now": true, "agent.gate_due": true},
+      "wants": {"agent.check_done": true},
+      "urgency": 400,
+      "weights": [{"belief": "agent.danger", "weight": 1000}]
+    }
+  ],
+  "actions": [
+    {
+      "id": "action:collect",
+      "label": "Collect his child",
+      "requires": {"agent.free_now": true, "agent.pickup_due": true},
+      "produces": {"agent.collect_done": true},
+      "performs": {"command": "river:collect", "params": {"target": "$actor"}}
+    },
+    {
+      "id": "action:call",
+      "label": "Call his spouse",
+      "requires": {"agent.free_now": true, "agent.meeting_due": true},
+      "produces": {"agent.call_done": true},
+      "performs": {"command": "river:call", "params": {"target": "$actor"}}
+    },
+    {
+      "id": "action:check",
+      "label": "Check the floodgate",
+      "requires": {"agent.free_now": true, "agent.gate_due": true},
+      "produces": {"agent.check_done": true},
+      "performs": {"command": "river:check", "params": {"target": "$actor"}}
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "archetype:resident",
+      "label": "Resident",
+      "goals": ["goal:collect", "goal:call", "goal:check"],
+      "actions": ["action:collect", "action:call", "action:check"]
+    }
+  ],
+  "actors": [{"id": "agent:rowan", "archetype": "archetype:resident", "entity": "individual:rowan"}],
+  "graphs": [
+    {
+      "id": "river:pickup_context",
+      "label": "Promised to collect his child",
+      "version": 1,
+      "arcs": ["father"],
+      "roles": [{"id": "river:father", "mode": "context", "context_key": "person", "replacement_allowed": false, "entity_type": "individual"}],
+      "activation_triggers": [{"id": "river:on_pickup", "event_type": "river:pickup", "context_map": {"person": "target"}}],
+      "nodes": [
+        {
+          "id": "river:raise_pickup_due",
+          "label": "Recall the pickup promise",
+          "arc_id": "father",
+          "kind": "world_action",
+          "roles": ["river:father"],
+          "eligibility": {"op": "event_matched", "event_type": "river:warning", "scope": "role", "role": "river:father"},
+          "start_effects": [{"type": "request_world_action", "action": "river:pickup_due", "parameters": {"target": "individual:rowan"}}],
+          "outcomes": [
+            {"id": "completed", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
+            {"id": "failed", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}
+          ]
+        },
+        {
+          "id": "river:saw_collect",
+          "label": "Collect his child",
+          "arc_id": "father",
+          "kind": "observe",
+          "roles": ["river:father"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "outcome_is", "node": "river:raise_pickup_due", "outcome": "completed"},
+              {"op": "event_matched", "event_type": "river:collect", "scope": "role", "role": "river:father"}
+            ]
+          },
+          "outcomes": [{"id": "acted", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [],
+      "obligations": [],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "river:raise_pickup_due", "outcome": "failed"}, {"op": "outcome_is", "node": "river:saw_collect", "outcome": "acted"}]
+      }
+    },
+    {
+      "id": "river:meeting_context",
+      "label": "Agreed to meet his spouse at the ferry",
+      "version": 1,
+      "arcs": ["husband"],
+      "roles": [{"id": "river:husband", "mode": "context", "context_key": "person", "replacement_allowed": false, "entity_type": "individual"}],
+      "activation_triggers": [{"id": "river:on_meeting", "event_type": "river:meeting", "context_map": {"person": "target"}}],
+      "nodes": [
+        {
+          "id": "river:raise_meeting_due",
+          "label": "Recall the ferry agreement",
+          "arc_id": "husband",
+          "kind": "world_action",
+          "roles": ["river:husband"],
+          "eligibility": {"op": "event_matched", "event_type": "river:warning", "scope": "role", "role": "river:husband"},
+          "start_effects": [{"type": "request_world_action", "action": "river:meeting_due", "parameters": {"target": "individual:rowan"}}],
+          "outcomes": [
+            {"id": "completed", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
+            {"id": "failed", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}
+          ]
+        },
+        {
+          "id": "river:saw_call",
+          "label": "Call his spouse",
+          "arc_id": "husband",
+          "kind": "observe",
+          "roles": ["river:husband"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "outcome_is", "node": "river:raise_meeting_due", "outcome": "completed"},
+              {"op": "event_matched", "event_type": "river:call", "scope": "role", "role": "river:husband"}
+            ]
+          },
+          "outcomes": [{"id": "acted", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [],
+      "obligations": [],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "river:raise_meeting_due", "outcome": "failed"}, {"op": "outcome_is", "node": "river:saw_call", "outcome": "acted"}]
+      }
+    },
+    {
+      "id": "river:shift_context",
+      "label": "Accepted responsibility for the floodgate",
+      "version": 1,
+      "arcs": ["engineer"],
+      "roles": [{"id": "river:engineer", "mode": "context", "context_key": "person", "replacement_allowed": false, "entity_type": "individual"}],
+      "activation_triggers": [{"id": "river:on_shift", "event_type": "river:shift", "context_map": {"person": "target"}}],
+      "nodes": [
+        {
+          "id": "river:raise_gate_due",
+          "label": "Recall the duty to check the gate",
+          "arc_id": "engineer",
+          "kind": "world_action",
+          "roles": ["river:engineer"],
+          "eligibility": {"op": "event_matched", "event_type": "river:warning", "scope": "role", "role": "river:engineer"},
+          "start_effects": [{"type": "request_world_action", "action": "river:gate_due", "parameters": {"target": "individual:rowan"}}],
+          "outcomes": [
+            {"id": "completed", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
+            {"id": "failed", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}
+          ]
+        },
+        {
+          "id": "river:saw_check",
+          "label": "Check the floodgate",
+          "arc_id": "engineer",
+          "kind": "observe",
+          "roles": ["river:engineer"],
+          "eligibility": {
+            "op": "all",
+            "args": [
+              {"op": "outcome_is", "node": "river:raise_gate_due", "outcome": "completed"},
+              {"op": "event_matched", "event_type": "river:check", "scope": "role", "role": "river:engineer"}
+            ]
+          },
+          "outcomes": [{"id": "acted", "order": 1, "effects": []}]
+        }
+      ],
+      "edges": [],
+      "obligations": [],
+      "completion_condition": {
+        "op": "any",
+        "args": [{"op": "outcome_is", "node": "river:raise_gate_due", "outcome": "failed"}, {"op": "outcome_is", "node": "river:saw_check", "outcome": "acted"}]
+      }
+    }
+  ],
+  "living_runs": [
+    {
+      "id": "run:ordinary",
+      "label": "Three commitments and one opportunity",
+      "until": 15,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 2, "command": "river:pickup", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:meeting", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:shift", "params": {"target": "individual:rowan"}},
+        {"tick": 4, "command": "river:warning", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 1, "max": 1},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 1, "max": 1},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 1, "max": 1},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "father_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.pickup_due", "equals": false},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "running", "min": 1, "max": 1},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 1, "max": 1},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 0, "max": 0},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 0, "max": 0},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "husband_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.meeting_due", "equals": true},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "running", "min": 1, "max": 1},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 1, "max": 1},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 0, "max": 0},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 0, "max": 0},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "engineer_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.gate_due", "equals": true}
+      ]
+    },
+    {
+      "id": "run:surge",
+      "label": "Only the gauge reading changes",
+      "until": 15,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 2, "command": "river:pickup", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:meeting", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:shift", "params": {"target": "individual:rowan"}},
+        {"tick": 4, "command": "river:warning", "params": {"target": "individual:rowan"}},
+        {"tick": 8, "command": "river:surge", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "running", "min": 1, "max": 1},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 1, "max": 1},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 0, "max": 0},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 0, "max": 0},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "father_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.pickup_due", "equals": true},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "running", "min": 1, "max": 1},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 1, "max": 1},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 0, "max": 0},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 0, "max": 0},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "husband_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.meeting_due", "equals": true},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 1, "max": 1},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 1, "max": 1},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 1, "max": 1},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "engineer_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.gate_due", "equals": false}
+      ]
+    },
+    {
+      "id": "run:covered",
+      "label": "No pickup promise for Rowan",
+      "until": 15,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 2, "command": "river:meeting", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:shift", "params": {"target": "individual:rowan"}},
+        {"tick": 4, "command": "river:warning", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "running", "min": 0, "max": 0},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 0, "max": 0},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 0, "max": 0},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 0, "max": 0},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 1, "max": 1},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 1, "max": 1},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 1, "max": 1},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "husband_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.meeting_due", "equals": false},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "running", "min": 1, "max": 1},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 1, "max": 1},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 0, "max": 0},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 0, "max": 0},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "engineer_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.gate_due", "equals": true}
+      ]
+    },
+    {
+      "id": "run:unbound",
+      "label": "Same flood warning without prior commitments",
+      "until": 15,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 4, "command": "river:warning", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "running", "min": 0, "max": 0},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 0, "max": 0},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 0, "max": 0},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 0, "max": 0},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "running", "min": 0, "max": 0},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 0, "max": 0},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 0, "max": 0},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 0, "max": 0},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "running", "min": 0, "max": 0},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 0, "max": 0},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 0, "max": 0},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 0, "max": 0},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 0, "max": 0}
+      ]
+    },
+    {
+      "id": "run:quiet",
+      "label": "The commitments exist but no warning reaches Rowan",
+      "until": 15,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 2, "command": "river:pickup", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:meeting", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:shift", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "running", "min": 1, "max": 1},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 0, "max": 0},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 0, "max": 0},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 0, "max": 0},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "running", "min": 1, "max": 1},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 0, "max": 0},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 0, "max": 0},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 0, "max": 0},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 0, "max": 0},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "running", "min": 1, "max": 1},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 0, "max": 0},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 0, "max": 0},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 0, "max": 0},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 0, "max": 0}
+      ]
+    },
+    {
+      "id": "run:resume",
+      "label": "Other concerns survive the first choice and a reload",
+      "until": 29,
+      "graphs": [],
+      "save_load_at": 14,
+      "steps": [
+        {"tick": 2, "command": "river:pickup", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:meeting", "params": {"target": "individual:rowan"}},
+        {"tick": 2, "command": "river:shift", "params": {"target": "individual:rowan"}},
+        {"tick": 4, "command": "river:warning", "params": {"target": "individual:rowan"}},
+        {"tick": 8, "command": "river:surge", "params": {"target": "individual:rowan"}},
+        {"tick": 10, "command": "river:free", "params": {"target": "individual:rowan"}},
+        {"tick": 17, "command": "river:free", "params": {"target": "individual:rowan"}},
+        {"tick": 24, "command": "river:free", "params": {"target": "individual:rowan"}}
+      ],
+      "expect": [
+        {"id": "father_context", "kind": "development", "graph": "river:pickup_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "pickup_due", "kind": "event_count", "event_type": "river:pickup_due", "min": 1, "max": 1},
+        {"id": "collect", "kind": "intent_count", "actor": "agent:rowan", "action": "action:collect", "status": "committed", "min": 1, "max": 1},
+        {"id": "collect_world", "kind": "event_count", "event_type": "river:collect", "min": 1, "max": 1},
+        {"id": "collect_resolved", "kind": "occurrence_count", "node": "river:saw_collect", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "father_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.pickup_due", "equals": false},
+        {"id": "husband_context", "kind": "development", "graph": "river:meeting_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "meeting_due", "kind": "event_count", "event_type": "river:meeting_due", "min": 1, "max": 1},
+        {"id": "call", "kind": "intent_count", "actor": "agent:rowan", "action": "action:call", "status": "committed", "min": 1, "max": 1},
+        {"id": "call_world", "kind": "event_count", "event_type": "river:call", "min": 1, "max": 1},
+        {"id": "call_resolved", "kind": "occurrence_count", "node": "river:saw_call", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "husband_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.meeting_due", "equals": false},
+        {"id": "engineer_context", "kind": "development", "graph": "river:shift_context", "status": "resolved", "min": 1, "max": 1},
+        {"id": "gate_due", "kind": "event_count", "event_type": "river:gate_due", "min": 1, "max": 1},
+        {"id": "check", "kind": "intent_count", "actor": "agent:rowan", "action": "action:check", "status": "committed", "min": 1, "max": 1},
+        {"id": "check_world", "kind": "event_count", "event_type": "river:check", "min": 1, "max": 1},
+        {"id": "check_resolved", "kind": "occurrence_count", "node": "river:saw_check", "outcome": "acted", "min": 1, "max": 1},
+        {"id": "engineer_pending", "kind": "belief", "actor": "agent:rowan", "fact": "agent.gate_due", "equals": false}
+      ]
+    }
+  ]
+}
