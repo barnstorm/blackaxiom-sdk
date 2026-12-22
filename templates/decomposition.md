@@ -45,13 +45,21 @@ Use only the checks relevant to this consequence.
 | shared names, delivery and authority contract | NEXUS | |
 | finding associated references when needed | optional SIGIL | |
 
-## Capability evidence
+## Test a suspected gap
 
-| [Contract](../specs/README.md) and clause | Required, proposed or deferred? | Permitted input and observed output | First unsupported handoff and remaining uncertainty |
-|---|---|---|---|
-| | | | |
+Use one comparison for each suspected limitation. What must both routes preserve? Which assumption came from the example?
 
-Which existing combination worked? Locate the first unsupported step in the specification, implementation, delivery contract, authoring tool or host. Record the control run and anything still untested.
+| Route | What the owner produces and how the next participant receives it | Run, control and downstream observation |
+|---|---|---|
+| First attempt | Last correct record and first unexpected result | |
+| Strongest existing alternative | Which declaration, message or hook connects the two sides? | |
+
+Read the guides on both sides. [Search for shared uses](../tools/README.md), then trace the actual delivery.
+If a candidate remains untested, give the blocker and the observation that would settle it.
+
+**Finding.** Which route worked and what did the host supply? What precise behavior remains unsupported
+in this profile? Cite the [contract](../specs/README.md), clause and status (required, proposed or deferred).
+Distinguish an authoring restriction from evidence about the provider. Leave unresolved questions open.
 
 ## How could we prove the idea wrong?
 

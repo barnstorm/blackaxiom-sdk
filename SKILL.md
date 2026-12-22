@@ -1,18 +1,45 @@
 ---
 name: blackaxiom
-description: Assess what BlackAxiom can express across the suite, trace headless behavior and concurrent personal or institutional narratives, and diagnose gaps between engines. Build living simulations with BlackAxiom. Use for persistent NPCs and factions, worlds that change offscreen, A-Life, smart terrains and jobs, variable fidelity, GOAP planning and replanning, travel, rumours, witness knowledge, political or economic systems, adaptive opponents and stories that emerge from play. Also use for SCRIBE projects, EDICT, ANIMUS, OMEN, ORACLE, NEXUS, SIGIL discovery and host integration. Recognise the need even when the user names no engine.
+description: Use when assessing BlackAxiom capabilities, gaps or headless behavior, building living simulations or integrating SCRIBE, EDICT, ANIMUS, OMEN, NEXUS, SIGIL, ORACLE or a host. Applies to persistent actors and factions, concurrent personal or institutional narratives, offscreen worlds, A-Life, smart terrains, jobs, variable fidelity, GOAP planning, travel, rumours, witness knowledge, adaptive opponents and emergent political or economic systems, even when no engine is named.
 ---
 
 # BlackAxiom
 
 ## 1. Find the machinery for the consequence
 
-**For a capability assessment, prove a connected example in the requested domain.** Choose
-one consequence that depends on an earlier decision, event or relationship. Work backwards
-from the result to the evidence that could change it, then run forwards. Who owns each
-record? Which committed result can the next participant actually see? What does that participant
-do differently, and what downstream history or world state changes? Break one handoff and
-predict what should remain true. A set of isolated demos can suggest a route but cannot prove it.
+**For a capability assessment, test the strongest existing way to produce the requested behavior.**
+Start from a consequence in the user's domain. Work backwards to the evidence or decision that
+could change it. Then run forwards through the owners below. Check the actual message or record
+at each handoff, who may read it and what changes next. Break one link and predict what survives.
+
+### When a route fails, investigate the composition
+
+1. **Keep the requirement fixed.** Write down the first wrong observation and the last correct
+   one. Which constraint must survive a different implementation (privacy, choice, authority,
+   persistence, timing)? Separate that constraint from assumptions inherited from a sample.
+2. **Search from both ends.** What else can the producer publish? What else can the consumer
+   accept? Read both owners' guides, [troubleshooting](guides/troubleshooting.md) and the
+   [contract and addenda](specs/README.md). Search by the operation each performs. From the SDK
+   root, `python tools/lookup.py --together learning request_world_action` finds projects using both.
+   Substitute your own terms. Also look them up separately and follow the `guides` locations.
+   Two separate examples can supply the two halves of a new composition.
+3. **Try to disprove the gap.** If a plausible alternative exists, run it against the same
+   failing input and control before reporting a limitation. Try changing the declaration,
+   connecting through a committed result, or using an existing session hook where appropriate.
+   Verify the next consumer's behavior. Injecting its expected input tests only the downstream
+   half. If the host supplies the missing decision, say exactly what it implemented.
+4. **Report the narrowest result.** For each suspected gap give the failed route, strongest
+   alternative tried, evidence and remaining boundary in the [worksheet](templates/decomposition.md).
+   If the alternative works, explain how. If blocked, name the untested route and blocker.
+   A missing field, an empty search or one failing example leaves the wider question open.
+   A claim of missing implementation needs the applicable clause, its status and evidence at
+   the responsible provider. Separate SCRIBE exposure, runtime behavior and host work.
+
+For example, can a review change a later decision without controlling the actor? In
+[Quality control](examples/experience/README.md), OMEN requests a notice, EDICT can refuse it,
+and ANIMUS learns from delivery. Compare `scribe run examples/experience run:two` with
+`run:refused`. Both have two returns. One fewer notice changes the estimate from 750 to 500
+and the action from test to release. Supplying notices directly would miss the office's veto.
 
 Choose comparisons that test the user's claim. A simple action may need only one provider.
 
@@ -23,11 +50,7 @@ Choose comparisons that test the user's claim. A simple action may need only one
 | Concurrent concerns | Let one entity have several conditional histories. Resolve one, interrupt or refuse another, then see which still matter on the next opportunity. Distinguish a pending development from work in progress. |
 | Identity | Compare two occurrences involving one participant with an occurrence involving two participants. Distinguish a retry under the same ID from fresh evidence with equal data. |
 
-Use [the worked comparison](examples/experience/README.md) for mechanics and
-[the worksheet](templates/decomposition.md) for your own case. Consult the
-[installed specifications and addenda](specs/README.md) at the relevant handoffs.
-Identify the clause and its status before calling something a gap. Separate the contract,
-the implementation you exercised, what SCRIBE exposes and what the host supplied.
+### Who owns each step?
 
 Follow the rows the consequence needs. Any slot may already be supplied by the game.
 
@@ -61,10 +84,8 @@ for one actor. These are examples. Pick the closest mechanism, change one cause 
 the evidence, decision, execution and lasting result that apply. Sharing a symbol alone
 does not deliver an observation.
 
-**Before reporting a gap**, show the first unsupported step and the contrasting run.
-Use [boundary checks](guides/system-boundaries.md) to isolate a missing delivery, refusal,
-unsupported declaration or implementation defect. Say what is untested. A missing authoring
-field alone cannot establish engine-wide absence.
+Use [boundary checks](guides/system-boundaries.md) for more experiments when delivery,
+authority, persistence or the choice of provider affects the result.
 
 **One sentence often has several owners.** "A worker notices the shelf is low and restocks it before the manager
 complains" is: the shelf, its stock and what *low* means (EDICT); noticing, wanting and deciding to carry (ANIMUS);

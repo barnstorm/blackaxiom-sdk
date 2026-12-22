@@ -38,6 +38,27 @@ class AgentLookup(unittest.TestCase):
         self.assertFalse(row["schema"] or row["uses"])
         self.assertIn("world_actions", row["nearby_names"])
 
+    def test_guide_locations_include_host_terms_without_claiming_a_declaration(self):
+        rows = self.query("binding_references", "perceive_setup", "event_occurred", code=1)
+        self.assertFalse(rows["binding_references"]["schema"])
+        for name, row in rows.items():
+            for hit in row["guides"]:
+                lines = (TOOL.parents[1] / hit["file"]).read_text(encoding="utf-8").splitlines()
+                self.assertIn(name, lines[hit["line"] - 1])
+        self.assertTrue(any(h["file"] == "guides/host-integration.md" for h in rows["binding_references"]["guides"]))
+        self.assertTrue(any(h["file"] == "guides/persistent-agency.md" for h in rows["perceive_setup"]["guides"]))
+        self.assertTrue(any("each thing" in h["section"] for h in rows["event_occurred"]["guides"]))
+
+    def test_together_searches_beyond_first_three_uses(self):
+        for terms, project in [(("perception", "core:transmit_information", "obligations"), "market"),
+                               (("learning", "request_world_action"), "experience")]:
+            rows = self.query("--together", *terms)
+            for term in terms:
+                self.assertIn(f"examples/{project}/project.json", [u["file"] for u in rows[term]["uses"]])
+        rows = self.query("--together", "learning", "no_such_operation", code=1)
+        self.assertTrue(rows["learning"]["schema"])
+        self.assertFalse(rows["learning"]["uses"])
+
 
 if __name__ == "__main__":
     unittest.main()

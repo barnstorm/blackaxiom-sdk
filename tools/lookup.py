@@ -4,6 +4,7 @@ from collections import defaultdict
 import difflib
 import json
 from pathlib import Path
+import re
 
 SDK = Path(__file__).resolve().parents[1]
 
@@ -64,26 +65,47 @@ def uses(value, term, path=""):
             yield from uses(item, term, where)
 
 
-def lookup(term, entries):
-    matches = entries.get(term, [])
-    # Prefer definitions to incidental appearances as another section's field.
-    definitions = [m for m in matches if m[2] is not None]
-    sources = []
+def guide_sections(term):
+    """One location per section. References in prose are not authoring declarations."""
+    pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)")
+    for file in sorted((SDK / "guides").glob("*.md")):
+        section, found = "", False
+        for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("#"):
+                section, found = line.lstrip("# "), False
+            if not found and pattern.search(line):
+                yield {"file": file.relative_to(SDK).as_posix(), "section": section, "line": number}
+                found = True
+
+
+def project_uses(terms, together):
+    sources = {name: [] for name in terms}
     for folder in ("templates", "examples", "domain-packs"):
         root = SDK / folder
         for file in sorted([*root.glob("*/project.json"), *root.glob("*/*/project.json")]):
-            match = next(uses(read(file), term), None)
-            if match:
-                where, sample = match
-                source = {"file": file.relative_to(SDK).as_posix(), "path": where}
-                if len(json.dumps(sample)) <= 480:
-                    source["example"] = sample
-                sources.append(source)
-                if len(sources) == 3:
-                    break
-        if len(sources) == 3:
-            break
-    result = {"term": term, "schema": definitions or matches, "uses": sources}
+            project = read(file)
+            matches = {name: next(uses(project, name), None) for name in sources
+                       if together or len(sources[name]) < 3}
+            if together and not all(matches.values()):
+                continue
+            for name, match in matches.items():
+                if match:
+                    where, sample = match
+                    source = {"file": file.relative_to(SDK).as_posix(), "path": where}
+                    if len(json.dumps(sample)) <= 480:
+                        source["example"] = sample
+                    sources[name].append(source)
+            if not together and all(len(rows) == 3 for rows in sources.values()):
+                return sources
+    return sources
+
+
+def lookup(term, entries, sources):
+    matches = entries.get(term, [])
+    # Prefer definitions to incidental appearances as another section's field.
+    definitions = [m for m in matches if m[2] is not None]
+    result = {"term": term, "schema": definitions or matches, "uses": sources[term],
+              "guides": list(guide_sections(term))}
     if not matches:
         result["nearby_names"] = difflib.get_close_matches(term, entries, n=5)
     return result
@@ -91,9 +113,13 @@ def lookup(term, entries):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--together", action="store_true", help="show all projects using every requested name")
     parser.add_argument("names", nargs="+", help="section, field, graph part, operation, event, record or operator")
     args = parser.parse_args()
     entries = index()
-    results = [lookup(term, entries) for term in args.names]
+    sources = project_uses(args.names, args.together)
+    results = [lookup(term, entries, sources) for term in args.names]
     print(json.dumps(results, ensure_ascii=True, indent=2))
+    if args.together:
+        raise SystemExit(int(not any(sources.values())))
     raise SystemExit(int(any(not (r["schema"] or r["uses"]) for r in results)))

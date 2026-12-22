@@ -49,7 +49,8 @@ scribe run examples/experience run:one --json
 A decision can survive compression while its explanation changes. Direct notices tell
 us nothing about an office refusal or an unresolved complaint. This example assumes
 one outstanding complaint and a fixed recipient for the review. For overlapping cases,
-bind a distinct case identifier and check that only the intended case closes.
+try [a development per thing](../../guides/narrative-developments.md#one-development-or-one-for-each-thing)
+and check that only the intended case closes.
 `batch` exercises two new operations. Replaying a single ID is a different test.
 
 ## One event, different decisions

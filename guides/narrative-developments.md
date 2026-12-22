@@ -108,7 +108,9 @@ A graph that the host or the run names starts **once**, at the beginning. That f
   event's subject or actor. With a field called `ticket` it never matches, and nothing warns you. Call it `target`.
 - A role can be an entity or a person, not an office or another record. For those leave the role out and ask with
   `"scope": "instance"`, which means whatever the context names (`society:vacancy` in the
-  [society sketch](../domain-packs/society/project.json)).
+  [society sketch](../domain-packs/society/project.json)). An event can match the instance ID or
+  **any** string in its context. If several instances share a participant, keep just the unique key
+  in context or match a specific role. Test with that participant present in both events.
 - A host task says which thing it is about in `binding_references[].entity_id`.
 
 A role's `mode` is `dynamic` (OMEN finds somebody fitting; the default), `fixed` (`entity`), `context`, `inherited` (from
