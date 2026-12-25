@@ -98,6 +98,9 @@ its journal says `plan.rejected`; that is harmless.
 - `targets` finds each `{target}` among what the actor believes: everything with a belief about the predicate
   `believed`, if it `equals` the value (leave `equals` out for any value), and if `also` holds:
   `"also": {"arrested": false}`. In `also`, `"$location"` is where the actor is.
+- **A target need not be declared.** An actor can believe a fact about any name an event carries (`vault:17`), and
+  that name can then be a target. Declare the kind of fact and the perception rule; the game that makes the things
+  keeps their list. An entity is for what the world keeps state about: attributes, accounts, preconditions.
 - **The best of several:** `"rank_by": "stole"` takes the one with the highest believed number first. It only decides
   between plans of equal `cost`: give travelling `"cost": 0` if distance must not outweigh it.
 - `produces` is an expectation, for planning only. It never changes the world.

@@ -1,0 +1,12 @@
+{
+  "actions": {
+    "action:carry": {"performs": {"command": "shop:carry", "params": {"who": "$actor", "to": "{place}"}}},
+    "action:sweep": {"performs": {"command": "shop:sweep", "params": {"who": "$actor"}}}
+  },
+  "actors": {
+    "agent:wren": {"entity": "worker:wren"},
+    "agent:tam": {"entity": "worker:tam"}
+  },
+  "format": "scribe.actor_bindings",
+  "perceive_setup": true
+}
