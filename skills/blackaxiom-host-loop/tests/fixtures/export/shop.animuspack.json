@@ -1,0 +1,6 @@
+{
+  "actions": [{"id": "action:carry"}, {"id": "action:sweep"}],
+  "agents": [{"id": "agent:wren"}, {"id": "agent:tam"}],
+  "goals": [{"id": "goal:stocked"}],
+  "format": "animus.agent_package"
+}

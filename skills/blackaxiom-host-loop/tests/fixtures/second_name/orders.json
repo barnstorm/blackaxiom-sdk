@@ -1,0 +1,4 @@
+{
+	"default": "tidy",
+	"actions": {"action:carry": "haul"}
+}
