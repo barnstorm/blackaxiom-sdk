@@ -86,7 +86,7 @@
   "repositories": {
     "blackaxiom-animus": {
       "access": "public",
-      "commit": "93ce1ce2956185b116383fb0176496cd41405cce",
+      "commit": "3e8a11ec11e8556c05cb0d8748b094eca3b0e4c5",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "ANIMUS",
       "remote": "https://github.com/barnstorm/blackaxiom-animus",
@@ -102,7 +102,7 @@
     },
     "blackaxiom-godot": {
       "access": "private",
-      "commit": "c8446eb652a80b53c8f3bb84b88d06026f69d959",
+      "commit": "b9082284ccec820c10b1214c7a9a87f07e35a3d7",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot",
@@ -110,7 +110,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "651880cf748e34186d57f9d0e0e2813c42c8ba8c",
+      "commit": "f0da384870e30e6a40763e32c9cc962e8ba88859",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host",
@@ -126,7 +126,7 @@
     },
     "blackaxiom-omen": {
       "access": "public",
-      "commit": "ae0fdef3675e155146ca4acb1b78f5d368c152ec",
+      "commit": "02c19236d2028a0ef1a03b6f7f2373ea71f7b510",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "OMEN",
       "remote": "https://github.com/barnstorm/blackaxiom-omen",
@@ -142,7 +142,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "eaeb988fbdabc8a89e0835d8717777233612e9a8",
+      "commit": "de68ee0a9e6bfb42b84bc44bb80b1ad4e5384982",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
