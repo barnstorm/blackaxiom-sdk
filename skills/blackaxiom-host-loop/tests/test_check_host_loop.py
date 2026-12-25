@@ -50,7 +50,7 @@ class HostLoopCheck(unittest.TestCase):
 
     def test_the_export_and_its_project_inside_the_game_are_not_read(self):
         out = subprocess.run(
-            [sys.executable, "-I", str(SCRIPT), str(FIX / "own_export"), "--export", str(FIX / "own_export" / "sim" / "dist")],
+            [sys.executable, "-I", str(SCRIPT), str(FIX / "own_export"), "--export", str(FIX / "own_export" / "sim" / "exported")],
             capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout)
 
