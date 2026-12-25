@@ -75,6 +75,25 @@ know whose act it was. `epoch` stops an old owner from finishing an action that 
 The same actor can be claimed and released in play. Nothing else in the project changes, and that is the test that your
 content is right: it must come out the same with nobody watching.
 
+## Before you write the loop
+
+Use the template's host as it is and connect one handler to it. In trials with coding agents the loop itself came
+out right every time. What went wrong was the names:
+
+- **The game has its own names** for its things and its orders. Change the game's side to the content's names. A
+  table or file that joins the two is a second vocabulary, and every new action then needs a new line in it.
+- **An action is done when the game says it ended,** not when the game took the order.
+- **One place steps each session.**
+- **What happens in the game reaches the session as a declared command,** made in the content's terms where the game
+  makes the event, and every answer is read.
+
+The [host loop skill](../skills/blackaxiom-host-loop/SKILL.md) has the handler, the cases and a check to run on
+the game's code:
+
+```text
+python -I skills/blackaxiom-host-loop/scripts/check_host_loop.py <game folder> --export <export dist folder>
+```
+
 ## How fast it is
 
 Measured on one machine (Ryzen 9 5900HX, Windows, release build) with actors who sleep, work and talk, and who see

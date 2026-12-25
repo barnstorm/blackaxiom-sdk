@@ -7,7 +7,10 @@ journals say why; do not guess.
 
 | What you see | Likely cause | Do |
 |---|---|---|
-| The actor never acts | it does not believe its goal's condition or the action's `requires`. Not known is not false. | `inspect ... state --belief <actor>=<fact>`; give it `knows` or a perception rule |
+| The actor never acts | it does not believe its goal's condition or the action's `requires`. Not known is not false. | `inspect r.json state --tick <n> --belief <actor>=<fact>`; give it `knows` or a perception rule |
+| ... and the belief reads `"true"`, in quotes | a perception rule gives the value as text. Text is never equal to `true`. `validate` passes it. | `"value": {"value": true}`, without quotes |
+| ... and the goal waits on `agent.<fact>` | nothing tells the actor that fact about itself: the belief reads `null`. `validate` does not warn. | `knows`, or a perception rule whose subject is `{"value": "agent"}` ([alife](../examples/alife/project.json)) |
+| ... and one cause is fixed | there can be two. Each alone keeps the actor idle. | read the belief for every condition of the goal and of the action before you stop |
 | It acts once, then repeats or stops | it never learns that the action worked | a perception rule for `entity.attribute_set`, or for the action's event |
 | `validate`: *nothing makes ... and no agent starts out believing it* | the same, found early | the same |
 | `ENGINE_REFUSED ... unknown command type` | A scenario step names an unrecognized command | Match `command` to a built-in or a compiled `world_actions` id. Check the action definition for errors first. |
@@ -25,6 +28,7 @@ journals say why; do not guess.
 | A run ends too early | `until` counts ticks after tick 1 | one more |
 | A story request to an actor has no effect; `NO_DECISION_HANDLER` | nobody answers for the actor | a chooser, or an execution authority ([narrative](narrative-developments.md)) |
 | A claimed actor stands still | the host claimed it and does not submit and report its intents | [host integration](host-integration.md) |
+| A claimed actor does the wrong thing in the game, or a new action needs new game code | the game has its own names and a table joins them to the content's | [host loop](../skills/blackaxiom-host-loop/SKILL.md) |
 | A host command seems ignored | it is `queued`. Nothing is done until the next step. | read `host_receipts` |
 
 ## Errors

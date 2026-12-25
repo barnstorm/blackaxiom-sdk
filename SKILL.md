@@ -126,6 +126,9 @@ Use SCRIBE's Catalog panel or `scribe sigil` for authoring. Export a public view
 | nested story exceptions in actor goals, unresolved role histories, quest flags or deadline timers | check OMEN graph instances, conditions and obligations |
 | an event bus, or direct calls from one engine to another | the session: engines meet only through NEXUS |
 | a tick loop that calls each engine in turn | `step_tick` / `step` on the session |
+| a loop over `host_intents` with a branch for each action | the SDK's host, unchanged, and one handler: [host loop](skills/blackaxiom-host-loop/SKILL.md) |
+| a table or file that maps actions or game events to the game's own words | one name for one thing, changed in the game: [host loop](skills/blackaxiom-host-loop/SKILL.md) |
+| an entity declared for every thing the game makes at run time | the kind and the fact; the name comes in the event: [persistent agency](guides/persistent-agency.md) |
 | a save format for simulation state | `save` and `load` on the session |
 | a test harness for emergent behaviour | a living run in `project.json` |
 | a fact copied into a game variable that then changes by itself | a query; change it only by submitting a command |
@@ -207,6 +210,7 @@ For exact fields use [schemas](schemas/README.md). Check what the installed vers
 | Who chooses, and how to replace it | [guides/decision-providers.md](guides/decision-providers.md) |
 | Entity histories, concurrent roles, commitments, deadlines, story | [guides/narrative-developments.md](guides/narrative-developments.md) |
 | Rust or Godot host, own world, saves | [guides/host-integration.md](guides/host-integration.md) |
+| Game code that carries out actors' decisions or tells the session what happened | [skills/blackaxiom-host-loop](skills/blackaxiom-host-loop/SKILL.md), and its check |
 | Proving behaviour, recording, comparing | [guides/simulation-testing.md](guides/simulation-testing.md) |
 | An error, or nothing happens | [guides/troubleshooting.md](guides/troubleshooting.md) |
 
