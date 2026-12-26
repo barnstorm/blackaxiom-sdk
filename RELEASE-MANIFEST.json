@@ -142,7 +142,7 @@
     },
     "blackaxiom-scribe": {
       "access": "public",
-      "commit": "de68ee0a9e6bfb42b84bc44bb80b1ad4e5384982",
+      "commit": "55f78bdd6c00b49f96e935e3b0a3bc58e4374da4",
       "needed_by": "authoring and testing",
       "part": "SCRIBE",
       "remote": "https://github.com/barnstorm/blackaxiom-scribe",
