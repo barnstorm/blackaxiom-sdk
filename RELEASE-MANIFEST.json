@@ -102,7 +102,7 @@
     },
     "blackaxiom-godot": {
       "access": "private",
-      "commit": "b9082284ccec820c10b1214c7a9a87f07e35a3d7",
+      "commit": "aa76034e7c563e9ecc5b04e0e7013cafd25917d9",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot",
