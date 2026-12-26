@@ -126,5 +126,23 @@ func _init() -> void:
 	for e in back.world_events:
 		after.append(e.type)
 	_check(back.ran.agency.ran and after.has("wh:carry"), "and at the next tick the hand learns of the shortage and carries: %s" % [after])
+	# The budget of a tick: how much one tick may do. Below 1 is "none named" and means the session's own default,
+	# so a game that passes 0 gets the same ticks as one that calls step().
+	var none := _open(dir)
+	var named := _open(dir)
+	for b in [none, named]:
+		b.submit({"type": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}})
+	var with_none = none.advance_to(4, 0)
+	var with_named = named.advance_to(4, 1000)
+	var shown_none := []
+	var shown_named := []
+	for report in with_none:
+		shown_none.append(report.ran.agency.shown.size())
+	for report in with_named:
+		shown_named.append(report.ran.agency.shown.size())
+	_check(shown_named.max() > 1, "a tick shows the actors every event it committed: %s" % [shown_named])
+	_check(shown_none == shown_named, "a budget of 0 is the default, not a budget of one: %s against %s" % [shown_none, shown_named])
+	_check(none.step_tick(5, 0).ran.agency.shown == named.step_tick(5, 1000).ran.agency.shown, "and so for step_tick")
+	_check(none.step_tick_as(none.clock_owner() if none.clock_owner() != null else "", 6, -3).has("tick"), "and for step_tick_as")
 	print("PASS" if _bad == 0 else "FAIL")
 	quit(0 if _bad == 0 else 1)
