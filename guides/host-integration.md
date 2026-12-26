@@ -15,6 +15,9 @@ not write a loop that steps them one by one: you would lose the ordering, the au
 | open an export | `Session::open`, then `Session::set_action_route` with `"performs"` | `open`, `set_action_route` |
 | let actors know how things are at the start | `Session::perceive_setup`, before the first tick | `perceive_setup`, before the first `step` |
 | advance one tick | `Session::step_tick` | `step` |
+| advance to the game's own tick, however many that is | `Session::advance_to` | `advance_to` |
+| have actors or the story take part less often than the world ticks | `Session::set_schedule`, `Session::set_wake_policy`, `Session::wake` | `set_schedule`, `set_wake_policy`, `wake` |
+| have something done at a given tick | `Session::submit_at` | `submit_at` |
 | have something done | `Session::submit` | `submit` |
 | ask what is true | `Session::query` | `query` |
 | carry out an actor's actions yourself | `Session::claim`, `Session::host_intents`, `Session::report_outcome_as` | `claim`, `host_intents`, `report_outcome` |
@@ -120,6 +123,27 @@ everyone in the place they are in. A tick runs on the thread that calls it.
   2.2 s after 30: the world keeps every event. A tick does not slow down with age.
 
 These are examples, not promises: measure your own project, with its busiest place full.
+
+## Whose turn, and how often
+
+One place in the game steps a session, and nothing else does. Inside the session the parts need not all take part in
+every tick:
+
+- **The world takes part in every tick.** It has no interval. Tick it as often as game time moves.
+- **Actors and the story can have an interval:** `set_schedule("agency", 15, 0)` asks the actors every fifteenth tick,
+  `set_schedule("narrative", 30, 7)` the story every thirtieth, seven ticks off. A part that is not due is asked
+  nothing, and what happened meanwhile is handed to it at its next tick, each event once.
+- **A wake brings a part in early.** `set_wake_policy("agency", ["wh:shortage"])`: when the world commits one of those
+  events, the actors take part in the next tick, and that tick's report names the event under `ran.agency.woken_by`.
+  A woken actor perceives, decides and acts in that tick. `wake(part, reason)` is the game's own.
+- **`advance_to(tick)` visits every tick** up to the one given and returns one report for each, so a frame that
+  covers five ticks gets the same result as five frames that cover one. Give it the game's tick and the session's
+  time is the game's time: content can then say "within 90 ticks" and mean it.
+- **`submit_at(tick, command)`** has a command take effect in a tick the game names. Its receipt is in that tick's
+  report, under `host_receipts`.
+
+A new session stands at tick 1, so the first `step` is tick 2. [schedule_check.gd](../templates/host-godot/schedule_check.gd)
+runs all of this on the warehouse.
 
 ## Your own world
 

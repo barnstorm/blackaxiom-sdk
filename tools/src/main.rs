@@ -161,6 +161,8 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
             let _ = run(Path::new(&godot), &["--headless", "--path", ".", "--import"], &dir);
             let (_, out) = run(Path::new(&godot), &["--headless", "--path", ".", "-s", "res://check.gd", "--", &e], &dir);
             r.check(out.lines().any(|l| l.trim() == "PASS"), "templates/host-godot runs the warehouse, with EDICT and with world.gd", &out);
+            let (_, out) = run(Path::new(&godot), &["--headless", "--path", ".", "-s", "res://schedule_check.gd", "--", &e], &dir);
+            r.check(out.lines().any(|l| l.trim() == "PASS"), "templates/host-godot sets a part's interval and wake policy and visits every tick", &out);
         }
     }
     r.failed
