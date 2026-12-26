@@ -148,6 +148,10 @@ every tick:
 - **One caller owns the clock.** `set_clock_owner("game:clock")` names it. `step`, `step_tick` and `advance_to` tick in
   its name, so they do not catch a second stepper; a game that wants one to fail has every caller name itself with
   `step_tick_as(caller, tick, budget)`, which refuses anyone but the owner.
+- **The budget is how much one tick may do,** not how long it may take: how many events a part is shown, how much
+  the world and the actors work. What is over waits for a later tick. `step()` uses 1000, and in Godot a budget
+  below 1 means that default. A budget of 1 shows the actors one event a tick: they fall further behind every tick,
+  react late, and nobody is promoted until they reach the event that promotes them. No report says they are behind.
 - **Under load, delay and do not drop.** `set_agency_queue_depth(n)` bounds what the actors perceive in one tick and
   carries the rest to the next. `set_limits` bounds what may wait; a command over a limit is refused, not lost.
   `set_observation_demand(actor, 0..1000)` tells an actor's fidelity policy how closely it is being watched.
