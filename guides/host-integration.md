@@ -18,6 +18,7 @@ not write a loop that steps them one by one: you would lose the ordering, the au
 | advance to the game's own tick, however many that is | `Session::advance_to` | `advance_to` |
 | have actors or the story take part less often than the world ticks | `Session::set_schedule`, `Session::set_wake_policy`, `Session::wake` | `set_schedule`, `set_wake_policy`, `wake` |
 | have something done at a given tick | `Session::submit_at` | `submit_at` |
+| hold the actors or the story out of the ticks | `Session::suspend_part`, `Session::resume_part` | `suspend_part`, `resume_part` |
 | have something done | `Session::submit` | `submit` |
 | ask what is true | `Session::query` | `query` |
 | carry out an actor's actions yourself | `Session::claim`, `Session::host_intents`, `Session::report_outcome_as` | `claim`, `host_intents`, `report_outcome` |
@@ -141,6 +142,15 @@ every tick:
   time is the game's time: content can then say "within 90 ticks" and mean it.
 - **`submit_at(tick, command)`** has a command take effect in a tick the game names. Its receipt is in that tick's
   report, under `host_receipts`.
+
+- **Hold a part out altogether** with `suspend_part("agency")`, in a menu or a cutscene: the world goes on, the
+  actors are asked nothing, and `resume_part` shows them everything they missed, in order and once.
+- **One caller owns the clock.** `set_clock_owner("game:clock")` names it. `step`, `step_tick` and `advance_to` tick in
+  its name, so they do not catch a second stepper; a game that wants one to fail has every caller name itself with
+  `step_tick_as(caller, tick, budget)`, which refuses anyone but the owner.
+- **Under load, delay and do not drop.** `set_agency_queue_depth(n)` bounds what the actors perceive in one tick and
+  carries the rest to the next. `set_limits` bounds what may wait; a command over a limit is refused, not lost.
+  `set_observation_demand(actor, 0..1000)` tells an actor's fidelity policy how closely it is being watched.
 
 A new session stands at tick 1, so the first `step` is tick 2. [schedule_check.gd](../templates/host-godot/schedule_check.gd)
 runs all of this on the warehouse.

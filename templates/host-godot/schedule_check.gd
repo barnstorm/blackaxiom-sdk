@@ -22,7 +22,9 @@ func _open(dir: String) -> BlackAxiomSession:
 func _init() -> void:
 	var dir: String = OS.get_cmdline_user_args()[0]
 	var s := _open(dir)
-	for m in ["set_schedule", "schedules", "set_wake_policy", "wake_policy", "wake", "advance_to", "set_clock_owner", "submit_at"]:
+	for m in ["set_schedule", "schedules", "set_wake_policy", "wake_policy", "wake", "advance_to", "set_clock_owner", "submit_at",
+			"clock_owner", "step_tick_as", "due_commands", "suspend_part", "resume_part", "suspended_parts", "limits", "set_limits",
+			"coordinator_limits", "set_coordinator_limits", "set_agency_queue_depth", "set_observation_demand"]:
 		_check(s.has_method(m), "the session has %s" % m)
 	if _bad > 0:
 		print("FAIL")
@@ -65,6 +67,8 @@ func _init() -> void:
 	var at := int(s.tick()) + 2
 	var receipt = s.submit_at(at, {"type": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}})
 	_check(not receipt.has("error"), "submit_at takes a command for a later tick: %s" % [receipt])
+	var due = s.due_commands()
+	_check(due.size() == 1 and int(due[0].tick) == at and due[0].command.type == "wh:pick", "due_commands lists it until its tick")
 	var woken := []
 	var types := []
 	for report in s.advance_to(at + 6, 64):
@@ -87,8 +91,40 @@ func _init() -> void:
 	# The clock owner is named; the session's own step still ticks.
 	_check(s.set_clock_owner("game:clock") == {"clock_owner": "game:clock"}, "set_clock_owner answers with the owner")
 	_check(s.set_clock_owner("").has("error"), "an empty owner is refused")
+	_check(s.clock_owner() == "game:clock", "clock_owner reads it back")
 	var before := int(s.tick())
 	s.step()
-	_check(int(s.tick()) == before + 1, "the owner's tick is authorized")
+	_check(int(s.tick()) == before + 1, "step ticks in the owner's name")
+	var stray = s.step_tick_as("game:someone_else", before + 2, 64)
+	_check(stray.has("error") and stray.error == "NOT_AUTHORISED" and int(s.tick()) == before + 1, "a tick called for in another name is refused, and nothing moves: %s" % [stray.get("error")])
+	_check(not s.step_tick_as("game:clock", before + 2, 64).has("error") and int(s.tick()) == before + 2, "and in the owner's name it is taken")
+	_check(s.due_commands() == [], "nothing is left waiting")
+
+	# Limits: how much may wait, and how much the actors perceive in one tick.
+	_check(s.limits().keys() == ["max_due_commands", "max_host_commands", "max_retained_outcomes"], "limits names the three session limits")
+	_check(s.set_limits({"max_due_commands": 8, "max_host_commands": 8, "max_retained_outcomes": 8}) == s.limits() and s.limits().max_due_commands == 8, "set_limits sets them")
+	_check(s.set_limits({"max_due_commands": 0, "max_host_commands": 8, "max_retained_outcomes": 8}).has("error"), "a limit of nothing is refused")
+	_check(not s.set_coordinator_limits(16, 32).has("error") and s.coordinator_limits() == {"max_in_flight": 16, "max_queue_depth": 32}, "the coordinator's limits are set and read back")
+	_check(not s.set_agency_queue_depth(64).has("error") and s.set_agency_queue_depth(0).has("error"), "the actors' perception is bounded for a tick, and not to nothing")
+	_check(s.set_observation_demand("agent:wren", 500) == {"actor": "agent:wren", "demand": 500}, "the game says how closely an actor is watched")
+	_check(s.set_observation_demand("agent:nobody", 500).has("error"), "and not for an actor there is none of")
+
+	# A held part: the actors are asked nothing while the world goes on, and catch up when let back.
+	var h := _open(dir)
+	_check(not h.suspend_part("agency").has("error") and h.suspended_parts() == ["agency"], "the game holds the actors out of the ticks")
+	h.submit_at(3, {"type": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}})
+	var asked := 0
+	var seen := []
+	for report in h.advance_to(7, 64):
+		asked += 1 if report.ran.agency.ran else 0
+		for e in report.world_events:
+			seen.append(e.type)
+	_check(asked == 0 and seen.has("wh:shortage") and not seen.has("wh:carry") and int(h.tick()) == 7, "held, they are asked nothing; the shelf runs short and stays short")
+	_check(not h.resume_part("agency").has("error") and h.suspended_parts() == [], "the game lets them back")
+	var back = h.step()
+	var after := []
+	for e in back.world_events:
+		after.append(e.type)
+	_check(back.ran.agency.ran and after.has("wh:carry"), "and at the next tick the hand learns of the shortage and carries: %s" % [after])
 	print("PASS" if _bad == 0 else "FAIL")
 	quit(0 if _bad == 0 else 1)

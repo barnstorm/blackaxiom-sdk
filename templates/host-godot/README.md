@@ -36,8 +36,9 @@ chooses for actors, or is the world itself.
 & $env:GODOT --headless --path . -s res://check.gd -- ../../examples/warehouse/dist
 ```
 
-`schedule_check.gd` does the same for the session's intervals and wakes: actors asked every third tick, the story every
-fourth, an actor woken by an event, every tick visited up to a target, a command due at a tick.
+`schedule_check.gd` does the same for the session's clock: actors asked every third tick, the story every fourth, an
+actor woken by an event, every tick visited up to a target, a command due at a tick, a tick refused from anyone but the
+clock owner, the limits, and actors held out of the ticks and let back.
 
 ```powershell
 & $env:GODOT --headless --path . -s res://schedule_check.gd -- ../../examples/warehouse/dist
