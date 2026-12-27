@@ -31,6 +31,9 @@ func _init() -> void:
 		quit(1)
 		return
 
+	var policy = s.set_retention_policy({"agency_receipts": 0})
+	_check(policy.get("agency_receipts") == 0, "retire actor receipts after delivery")
+
 	# An interval: the agency takes part every third tick, the world in every tick.
 	var set = s.set_schedule("agency", 3, 0)
 	_check(set == {"every_n_ticks": 3, "offset": 0}, "set_schedule answers with the interval: %s" % [set])
@@ -79,6 +82,12 @@ func _init() -> void:
 	_check(types.has("wh:shortage@%d" % at), "the command took effect in the tick it was given for: %s" % [types])
 	_check(woken.size() >= 1 and woken[0][0] == at + 1 and woken[0][1].size() == 1, "the shortage woke the agency in the next tick, and the report names it: %s" % [woken])
 	_check(types.has("wh:carry@%d" % (at + 1)), "the woken hand carried in that tick")
+
+	var restored := BlackAxiomSession.new()
+	var loaded = restored.load(dir, "warehouse", s.save(), null, false)
+	_check(not loaded.has("error") and restored.retention_policy().get("agency_receipts") == 0,
+			"restore the receipt policy after the actor carried")
+	_check(restored.state_hashes() == s.state_hashes(), "restore the same world after receipt retirement")
 
 	# The host's own wake, and clearing a policy.
 	_check(s.set_wake_policy("agency", []) == {}, "no types, no policy")

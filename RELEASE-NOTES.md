@@ -1,5 +1,26 @@
 # BlackAxiom release notes
 
+## 2026-12-26 · Actor receipt retention
+
+Rebuild with EDICT `a43a3c08` and Host `e165e986` together. In a session that uses both
+EDICT and ANIMUS, `set_retention_policy({"agency_receipts": 128})` keeps the last 128
+delivered actor results in memory and in saves. Zero retires each answer on delivery.
+The default keeps full retry history. See [choosing a receipt window](guides/host-integration.md#choosing-a-receipt-window).
+
+- An identical retry of a retained command returns its original answer. A different payload under
+  that ID still fails. The session protects pending work, delayed executors and game-issued commands.
+- Retired numbers cannot run again. They return `STALE_CURSOR` even after reload. Keep the
+  default for producers that can supply older, previously unseen observations out of order.
+- EDICT writes checkpoint format 6 once it records acknowledgements. Upgrade every reader first.
+  Existing saves still load. Receipts from before the change stay available because they lack
+  proof of delivery. Resetting the window leaves the closed numbers in force.
+
+The ten-actor village kept 158 receipts on days 7, 60 and 365, including 30 setup receipts.
+With the same 24-tick journals, the day-365 save fell from 16,649,069 to 1,745,034 bytes.
+Receipts used 23,408 bytes and the delivery order and closed numbers used another 8,481 bytes.
+Each sample retained the expected 28 daily actions and matched the next tick after restore.
+These figures measure the village save. They exclude live replay logs and historical snapshots.
+
 ## 2026-12-26 · Main branch update
 
 One story can now act on a different subject each time it starts. Actors remember
@@ -7,7 +28,7 @@ which goals they cannot currently reach. Hosts can limit journal history, migrat
 compatible saves and see when an actor is still waiting for time to decide.
 
 This source update starts at SDK commit `60fbc2d`. The [release manifest](RELEASE-MANIFEST.json)
-records the full revisions. The changes below use these sibling checkouts.
+tracks the latest revisions. The original update used these sibling checkouts.
 
 | Component | Commit |
 |---|---|

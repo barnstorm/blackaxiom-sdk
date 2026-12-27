@@ -69,6 +69,7 @@ An absent slot cannot honor a limit. A game that owns the world manages its own 
 |---|---|
 | `world_ticks` | Saved EDICT events. A paused reader can require an older suffix. Live history remains available until reload. |
 | `agency_ticks` | ANIMUS closed intents and outcomes. Allow at least the longest retry interval of any executor, including disconnected clients. Older retries can appear new or name a forgotten intent. |
+| `agency_receipts` | Number of final EDICT answers to retain after delivery to ANIMUS. Zero releases them immediately. Leave unset to keep the full retry history. |
 | `agency_events`, `coordinator_events` | Counts of decision and coordination events. Allow room for bursts between a reader's polls. |
 | `max_selection_traces`, `max_activation_trace`, `max_journal_events` | OMEN diagnostic and narrative history. Keep at least two journal entries to accommodate a compaction summary. |
 
@@ -76,11 +77,29 @@ If a reader gets `HISTORY_GAP`, refresh the permitted state at a current frontie
 its cursor. The world's error includes `details.retained_from` and `details.head`. Reading just the
 remaining suffix cannot reconstruct missing effects. `STALE_CURSOR` reports a cursor beyond the head.
 
-EDICT writes checkpoint version 5 when a world history window is set or the save already has a trimmed
-prefix. Install a compatible reader before enabling this feature. A full-history world with no window
-still writes version 4. Both preserve operation IDs, payload hashes and responses so retries cannot
-repeat completed actions. Receipts, current state, pending work and active recordings can grow. Measure
-the complete save at the intended campaign length before choosing a storage budget.
+### Choosing a receipt window
+
+For games that run ANIMUS with EDICT, call `session.set_retention_policy({"agency_receipts": 128})`
+to keep the latest 128 delivered actor answers across the roster. The count is independent of ticks.
+Enable it before running the simulation. Existing saves retain earlier receipts whose delivery the
+session cannot prove. Leave the window unset if you need arbitrary historical queries by operation ID.
+
+The session acknowledges numbered actor actions, goal changes and belief updates after delivery.
+These streams use ascending sequence numbers or ticks. Keep full history if your producer
+can send previously unseen, older observations for the same actor and fact out of order.
+Use your own prefix for game commands. The agency owns `intent.` and the goal and belief streams
+under its instance ID. Game submissions, held commands and pending answers retain their retry keys.
+For a retained key, the original payload returns its original receipt and a changed payload gives
+`DUPLICATE_CONFLICT`. An expired key returns `STALE_CURSOR` even after restore. Never resubmit
+that action under a fresh ID. Increasing the count or resetting it to null cannot recover expired results.
+
+Rebuild the library before enabling the window. EDICT writes checkpoint version 6 once the first
+acknowledgement is recorded. It saves recent answers, the highest closed number per stream and
+outstanding exceptions. With no acknowledgements, trimmed histories use version 5 and full histories
+use version 4. All three load in the updated reader. Game commands, new streams, live world state,
+pending work and recordings can still grow. Measure the entire save at the intended campaign length.
+
+### Checking the actor backlog
 
 For actor scheduling, `actor_backlog()` reports work still due at the boundary. A completed action
 may wake an actor again in the same tick. Track the oldest due tick across updates to distinguish a

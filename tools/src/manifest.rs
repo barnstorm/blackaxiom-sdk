@@ -47,6 +47,8 @@ pub fn build(workspace: &Path, held: Option<&Value>) -> Value {
         format(edict::package::PACKAGE_FORMAT, edict::package::PACKAGE_FORMAT_VERSION),
         format(animus::content::PACKAGE_FORMAT, animus::content::PACKAGE_FORMAT_VERSION),
         format("edict checkpoint", edict::state::FORMAT_VERSION),
+        format("edict checkpoint (trimmed history)", edict::state::RETAINED_FORMAT_VERSION),
+        format("edict checkpoint (acknowledged receipts)", edict::state::ACK_FORMAT_VERSION),
         format("animus snapshot schema", animus::SCHEMA_VERSION),
         format("omen checkpoint", omen::domain::CHECKPOINT_FORMAT_VERSION),
         format("omen content schema (default)", omen::load::DEFAULT_CONTENT_SCHEMA_VERSION),

@@ -55,6 +55,14 @@
       "version": 4
     },
     {
+      "format": "edict checkpoint (trimmed history)",
+      "version": 5
+    },
+    {
+      "format": "edict checkpoint (acknowledged receipts)",
+      "version": 6
+    },
+    {
       "format": "animus snapshot schema",
       "version": 3
     },
@@ -94,7 +102,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "52931a68a2728269ff3ef6a76770678004db2da2",
+      "commit": "a43a3c086e7817d67fdf8ed866060324e75e4ec1",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -110,7 +118,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "4f8d9675edcb248687fd8bf73f2f7d02821f4613",
+      "commit": "e165e9860def4b79bd2e475cd289df2f887e5ec5",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host",
