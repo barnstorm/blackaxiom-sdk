@@ -32,6 +32,7 @@ filled in, with the assumptions put back to the designer; [project.json](project
 | go somewhere, then act | `action:go`, and `agent.location` in `action:arrest` |
 | take the best of several | `rank_by` in `action:arrest` |
 | start one development for each event | `activation_triggers` in `market:theft_followup` |
+| ask the world about the thing a development is about | `market:the_stall`, and `{"role": "market:the_stall"}` in the request of `market:week_passed`; `run:two_stalls` |
 | let the story ask and the merchant decide | `market:go_unanswered`, then `goal:close_up` |
 
 Run `scribe validate` to check the action names and declared parameter types. Run the scenario to see which actions the world permits at each tick.

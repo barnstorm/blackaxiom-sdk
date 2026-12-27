@@ -13,7 +13,7 @@ No quest system and no NPC AI need to be written. The content is in [project.jso
 
 | Name | Kind | Means |
 |---|---|---|
-| `market:stall` | thing | a stall; `stall:fruit` is the one here |
+| `market:stall` | thing | a stall; `stall:fruit` is the one the story follows, `stall:bread` stands beside it |
 | `place`, `merchant`, `trading`, `unanswered` | facts of a stall | where it stands; who runs it; open for business; robbed, and a week passed with no arrest |
 | `market:goods` | amount | what a stall has, counted in coppers' worth |
 | `guard`, `arrested` | facts of a person | one of the watch; under arrest |
@@ -62,9 +62,11 @@ session have them. Walking, animation and the quest screen are the game engine's
 
 Missing or limited, and where:
 
-- **Not in the engine (OMEN):** a `request_world_action` cannot take a parameter from a role or the triggering event,
-  except the actor. So `market:theft_followup` names `stall:fruit`; a second stall needs its own copy, and a goal for
-  its merchant.
+- **In this content:** `market:theft_followup` names no stall. Its trigger takes the stall from the theft
+  (`context_map`), the role `market:the_stall` is that stall, and the request reads it:
+  `"parameters": {"stall": {"role": "market:the_stall"}}`. So one graph serves every stall (`run:two_stalls`). The
+  merchant's `goal:close_up` still names `stall:fruit`: a second merchant who should lose patience needs a goal of
+  their own.
 - **Not in the engine (ANIMUS):** two things learned in one tick about the same fact of the same person: the first one
   stays. The thief who steals and leaves within one hour is remembered where he stole.
 - **In this content:** a belief holds one value, so of two thefts by one thief the witness remembers the later.
@@ -81,7 +83,8 @@ Missing or limited, and where:
 | `run:best_target`, `run:both_thieves` | the worse thief first, then the other, each once |
 | `run:worst_though_farther` | the worse thief although another is at hand |
 | `run:fled` | a refusal: the thief is gone, the world refuses the arrest, nobody is arrested, the stall closes |
-| `run:unseen` | the bad ending, and nobody who knows: no word, no guard, no arrest; after a week the merchant closes |
+| `run:unseen` | the bad ending, and nobody who knows: no word, no guard, no arrest; after a week the merchant closes. The stall that was not robbed is not marked. |
+| `run:two_stalls` | two thefts at two stalls: each starts its own week, and each week asks the world about its own stall |
 | `run:not_yet` | the same an hour earlier: still trading |
 | `run:on_screen` | a host carries out the guard's actions and it comes out the same |
 | `scenario:refusals` | everything the world refuses, whoever asks |

@@ -44,7 +44,8 @@
   ],
 
   "entities": [
-    {"id": "stall:fruit", "type": "market:stall", "attrs": {"place": "place:market", "merchant": "individual:osk", "trading": true, "unanswered": false}, "balances": {"market:goods": 20}}
+    {"id": "stall:fruit", "type": "market:stall", "attrs": {"place": "place:market", "merchant": "individual:osk", "trading": true, "unanswered": false}, "balances": {"market:goods": 20}},
+    {"id": "stall:bread", "type": "market:stall", "attrs": {"place": "place:market", "merchant": "individual:nell", "trading": true, "unanswered": false}, "balances": {"market:goods": 20}}
   ],
   "society": [
     {"id": "setup:market", "command": "core:create_place", "params": {"id": "place:market", "name": "The market"}},
@@ -150,22 +151,23 @@
 
   "graphs": [
     {
-      "id": "market:theft_followup", "label": "A theft at the fruit stall must be answered within a week", "version": 1, "arcs": ["main"], "roles": [],
-      "activation_triggers": [{"id": "market:on_theft", "label": "Each theft starts its own week", "event_type": "market:steal"}],
+      "id": "market:theft_followup", "label": "A theft at a stall must be answered within a week", "version": 1, "arcs": ["main"],
+      "roles": [{"id": "market:the_stall", "label": "The stall that was robbed", "entity_type": "market:stall", "mode": "context", "context_key": "stall", "replacement_allowed": false}],
+      "activation_triggers": [{"id": "market:on_theft", "label": "Each theft starts its own week, about its own stall", "event_type": "market:steal", "context_map": {"stall": "stall"}}],
       "completion_condition": {"op": "any", "args": [
         {"op": "outcome_is", "node": "market:answered", "outcome": "arrested"},
         {"op": "outcome_is", "node": "market:week_passed", "outcome": "unanswered"},
         {"op": "outcome_is", "node": "market:week_passed", "outcome": "already"}]},
       "nodes": [
         {"id": "market:robbed", "label": "The stall is robbed", "arc_id": "main", "kind": "observe", "priority": 100,
-         "eligibility": {"op": "event_matched", "event_type": "market:steal", "payload_equals": {"stall": "stall:fruit"}},
+         "eligibility": {"op": "event_matched", "event_type": "market:steal"},
          "outcomes": [{"id": "robbed", "order": 1, "effects": []}]},
         {"id": "market:answered", "label": "Somebody is arrested in time", "arc_id": "main", "kind": "narrative", "priority": 50,
          "eligibility": {"op": "all", "args": [{"op": "event_occurred", "event_type": "market:arrest"}, {"op": "obligation_is", "obligation": "market:arrest_due", "status": "open"}]},
          "outcomes": [{"id": "arrested", "order": 1, "effects": [{"type": "dispose_obligation", "obligation": "market:arrest_due", "disposition": "arrested", "status": "fulfilled"}]}]},
-        {"id": "market:week_passed", "label": "A week, and nobody", "arc_id": "main", "kind": "world_action", "priority": 50,
+        {"id": "market:week_passed", "label": "A week, and nobody", "arc_id": "main", "kind": "world_action", "priority": 50, "roles": ["market:the_stall"],
          "eligibility": {"op": "obligation_is", "obligation": "market:arrest_due", "status": "broken"},
-         "start_effects": [{"type": "request_world_action", "action": "market:go_unanswered", "parameters": {"stall": "stall:fruit"}}],
+         "start_effects": [{"type": "request_world_action", "action": "market:go_unanswered", "parameters": {"stall": {"role": "market:the_stall"}}}],
          "outcomes": [
            {"id": "unanswered", "order": 1, "when": {"op": "request_result_is", "value": "completed"}, "effects": []},
            {"id": "already", "order": 2, "when": {"op": "request_result_is", "value": "failed"}, "effects": []}]}
@@ -278,9 +280,23 @@
        {"id": "free", "label": "Rook is free", "kind": "attribute", "entity": "individual:rook", "key": "arrested", "absent": true},
        {"id": "duty_broken", "label": "The arrest that was due: broken", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "broken", "disposition": "nobody", "min": 1, "max": 1},
        {"id": "unanswered", "label": "The theft went unanswered", "kind": "attribute", "entity": "stall:fruit", "key": "unanswered", "equals": true},
+       {"id": "other_stall", "label": "at the stall that was robbed, and not at the other", "kind": "attribute", "entity": "stall:bread", "key": "unanswered", "equals": false},
        {"id": "osk_closes", "label": "Osk closes the stall himself, once", "kind": "intent_count", "action": "action:close_stall", "actor": "agent:osk", "status": "committed", "min": 1, "max": 1},
        {"id": "his_reason", "label": "to close up, which he only wants once a theft has gone unanswered", "kind": "intent_count", "action": "action:close_stall", "goal": "goal:close_up", "status": "committed", "min": 1, "max": 1},
        {"id": "closed", "label": "The stall is closed", "kind": "attribute", "entity": "stall:fruit", "key": "trading", "equals": false}]},
+    {"id": "run:two_stalls", "label": "Two thefts at two stalls, unseen: each starts its own week, and each week marks its own stall", "until": 178, "graphs": [],
+     "steps": [
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:nell", "place": "place:gatehouse"}},
+       {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:osk", "place": "place:gatehouse"}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:rook", "stall": "stall:fruit", "worth": 5}},
+       {"tick": 4, "command": "market:steal", "params": {"thief": "individual:magpie", "stall": "stall:bread", "worth": 3}}],
+     "expect": [
+       {"id": "thefts", "label": "There were two thefts", "kind": "event_count", "event_type": "market:steal", "min": 2, "max": 2},
+       {"id": "two_weeks", "label": "Each started its own week, and both ended", "kind": "development", "graph": "market:theft_followup", "status": "resolved", "min": 2, "max": 2},
+       {"id": "duties_broken", "label": "Neither was answered", "kind": "obligation_count", "obligation": "market:arrest_due", "status": "broken", "disposition": "nobody", "min": 2, "max": 2},
+       {"id": "asked_twice", "label": "The story asked the world twice, and the world did it twice", "kind": "event_count", "event_type": "market:go_unanswered", "min": 2, "max": 2},
+       {"id": "fruit", "label": "once about the fruit stall", "kind": "attribute", "entity": "stall:fruit", "key": "unanswered", "equals": true},
+       {"id": "bread", "label": "and once about the bread stall", "kind": "attribute", "entity": "stall:bread", "key": "unanswered", "equals": true}]},
     {"id": "run:not_yet", "label": "The same, an hour before the week is over", "until": 170, "graphs": [],
      "steps": [
        {"tick": 2, "command": "core:relocate_individual", "params": {"individual": "individual:nell", "place": "place:gatehouse"}},

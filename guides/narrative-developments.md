@@ -94,7 +94,7 @@ A graph that the host or the run names starts **once**, at the beginning. That f
 
 ```json
 {"activation_triggers": [{"id": "my:on_open", "event_type": "my:open_ticket",
-   "context_map": {"ticket": "target"}, "dedup_key": ["ticket"], "max_instances": 1}],
+   "context_map": {"ticket": "target", "opened_by": "$actor"}, "dedup_key": ["ticket"], "max_instances": 1}],
  "roles": [{"id": "my:the_ticket", "entity_type": "my:ticket", "mode": "context", "context_key": "ticket",
    "replacement_allowed": false}]}
 ```
@@ -112,6 +112,33 @@ A graph that the host or the run names starts **once**, at the beginning. That f
   **any** string in its context. If several instances share a participant, keep just the unique key
   in context or match a specific role. Test with that participant present in both events.
 - A host task says which thing it is about in `binding_references[].entity_id`.
+- **A request can be about this thing too.** In the `parameters` of `request_world_action`, `request_host_task` and
+  `request_disclosure`, write a reference where the value would go:
+
+  ```json
+  {"id": "my:close", "kind": "world_action", "roles": ["my:the_ticket"],
+   "start_effects": [{"type": "request_world_action", "action": "my:close_ticket",
+     "parameters": {"ticket": {"role": "my:the_ticket"}, "opened_by": {"context": "opened_by"}, "reason": "timed out"}}]}
+  ```
+
+  `{"role": "my:the_ticket"}` becomes the ID of the entity that role is bound to in this instance.
+  `{"context": "opened_by"}` becomes what this instance's context holds under `opened_by`: what `context_map` took
+  from the event that started it. Anything else is the value as written, here `"timed out"`. The world and the host
+  receive plain values and cannot tell that they were not written out.
+  - The node must list the role in its `roles`, and the role must bind one entity. A context key must be one that a
+    trigger's `context_map` fills or a context role reads. `validate` refuses anything else at the effect
+    (`UNKNOWN_REFERENCE`, `AMBIGUOUS_REFERENCE`), and names what is known.
+  - It is a reference to the whole value of one parameter, and nothing more: no arithmetic, no text built from parts,
+    not inside a list or a nested object.
+  - If an instance has no value under a context key that a request of a node reads (the event had no such field), that
+    node is never selected in that instance, and the reason says `BINDING_UNAVAILABLE: missing context key`. A request
+    is never sent with a hole in it. Take from the event only fields its type always carries.
+  - Where a world action declares `parameter_types`, a role fits `string` and `value`, not `integer` or `bool`:
+    `validate` says `TYPE_MISMATCH`.
+
+  The [market example](../examples/market/README.md) does this: `market:theft_followup` names no stall, and
+  `run:two_stalls` shows two thefts each marking its own stall. More: `blackaxiom-omen/README.md`, "A request about
+  the instance's own subject".
 
 A role's `mode` is `dynamic` (OMEN finds somebody fitting; the default), `fixed` (`entity`), `context`, `inherited` (from
 another node) or `collective`. More: `blackaxiom-omen/README.md`, "A role in data" and "Templates the world starts".
@@ -134,9 +161,11 @@ when comparing the declaration with the contract.
   ```
 
   Use it rarely. Each one takes a choice away from an actor.
-- **The parameters of a request are fixed values.** They cannot take the thing a role is bound to, or a value from the
-  event. A host task still says which thing it is about (`binding_references`), but a *world* action for "this stall"
-  needs the stall written out, so a graph that changes the world is written for each one. This is a limit of OMEN today.
+- **A request's parameters are fixed values, or references to what this instance is about:** `{"role": "my:the_stall"}`
+  for the thing a role of the node is bound to, `{"context": "key"}` for a value its trigger took from the event. So
+  one graph that changes the world serves every stall: see "One development, or one for each thing?" above. A
+  reference is not a calculation. What the world must work out, it works out in the action's own `parameters` and
+  `effects`.
 - A request made at tick T takes effect at T+1 at the earliest. Test for "by tick", not "at once".
 
 ## Good habits
