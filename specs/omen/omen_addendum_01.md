@@ -274,6 +274,17 @@ owner ratification (`OWNER OM-R04.T1`):
      `node.failure_policy: "substitute" | { kind: "substitute", role, max_substitutions }` (spec §8, §11),
      `edge.instance_scope` / `edge.binding_correlation` (spec §10), `outcome_group.resolution_scope` (spec §7.1) and
      `outcome_group.fallback` (spec §13: "A required milestone shall define ... a fallback policy").
+6. **References in a request's parameters (`ParameterSource` in `src/schema.rs`, `CRequest` in `src/compiled.rs`):**
+   - a parameter value `{"role": <role of the node>}` is made into the id of the entity the occurrence bound to the
+     role, and `{"context": <key>}` into the value the instance's context has under the key (spec §8.2 names roles in a
+     request; §7.2 "context parameters"; §16 "parameters, binding references"). The request record holds the values.
+     Validation requires the node to bind exactly one entity to a referenced role, including the request actor.
+     The actor supplies `actor_id` and a second assignment is refused. Validation refuses a context key nothing
+     in the graph fills or reads (§25.1 steps 2 and 3; §10 "Reject ambiguous references"); a node whose request
+     reads a context key its instance does not have is not selected (§9.1, §16.1 step 3). Described in `README.md`,
+     "A request about the instance's own subject".
+     A compensation resolves those references against the original attempt's bindings and instance context
+     when a result arrives late (§16.2). Missing data blocks that compensation and leaves the occurrence terminal.
 
 ## 15. Checkpoint format 2 and its declared migration (27.1, 27.3, 27.4; OM-R04.T5)
 

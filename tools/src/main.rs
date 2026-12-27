@@ -28,6 +28,30 @@ impl Report {
     }
 }
 
+// Cargo owns the build layout (including target-dir, target triple and profile).
+// Only an artifact reported by this successful build is eligible to run.
+fn scribe_artifact(messages: &str) -> Option<PathBuf> {
+    messages.lines().find_map(|line| {
+        let event = json::parse(line).ok()?;
+        let target = event.get("target")?;
+        if event.get("reason")?.as_str()? != "compiler-artifact"
+            || target.get("name")?.as_str()? != "scribe"
+            || !target.get("kind")?.as_list()?.iter().any(|kind| kind.as_str() == Some("bin"))
+        {
+            return None;
+        }
+        Some(PathBuf::from(event.get("executable")?.as_str()?))
+    })
+}
+
+#[test]
+fn use_only_the_binary_reported_by_cargo_even_when_fresh() {
+    let unrelated = r#"{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"scribe"},"executable":"other"}"#;
+    assert_eq!(scribe_artifact(unrelated), None);
+    let bin = r#"{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"scribe"},"fresh":true,"executable":"custom dir/debug/scribe.exe"}"#;
+    assert_eq!(scribe_artifact(&format!("{unrelated}\n{bin}")), Some(PathBuf::from("custom dir/debug/scribe.exe")));
+}
+
 /// Runs a command and gives whether it succeeded, and what it printed.
 fn run(program: &Path, args: &[&str], dir: &Path) -> (bool, String) {
     match Command::new(program).args(args).current_dir(dir).output() {
@@ -64,6 +88,37 @@ fn project(r: &mut Report, scribe: &Path, dir: &Path, label: &str, allowed: &[&s
     r.check(ok, &format!("{label} exports"), &out);
 }
 
+fn build_scribe(workspace: &Path) -> Result<PathBuf, String> {
+    let result = Command::new("cargo")
+        .args(["build", "--quiet", "--bin", "scribe", "--message-format=json-render-diagnostics"])
+        .current_dir(workspace.join("blackaxiom-scribe"))
+        .output();
+    match result {
+        Ok(output) if output.status.success() => scribe_artifact(&String::from_utf8_lossy(&output.stdout))
+            .filter(|path| path.is_absolute() && path.is_file())
+            .ok_or_else(|| "Cargo reported no usable scribe executable".to_owned()),
+        Ok(output) => Err(String::from_utf8_lossy(&output.stderr).into_owned()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+/// The SDK and SCRIBE may be built in a shared target directory. Exercise
+/// both a rebuilt binary and Cargo's "fresh" response against real content.
+#[test]
+fn check_uses_cargos_selected_scribe_to_run_the_two_stall_case() {
+    let sdk = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let workspace = sdk.parent().unwrap();
+    let Some(target) = std::env::var_os("CARGO_TARGET_DIR") else { return };
+    let target = PathBuf::from(target);
+    if !target.is_absolute() { return; }
+    let binary = build_scribe(workspace).unwrap();
+    assert!(binary.starts_with(&target), "{}", binary.display());
+    assert_eq!(build_scribe(workspace).unwrap(), binary);
+    let example = sdk.join("examples/market");
+    let (ok, out) = run(&binary, &["run", ".", "run:two_stalls"], &example);
+    assert!(ok && out.lines().any(|line| line.starts_with("PASS")), "{out}");
+}
+
 fn check(sdk: &Path, workspace: &Path) -> usize {
     let mut r = Report { failed: 0 };
     for (file, v) in schemas::all() {
@@ -92,12 +147,9 @@ fn check(sdk: &Path, workspace: &Path) -> usize {
         println!("skip optional SIGIL comparison (blackaxiom-sigil absent)");
     }
 
-    let (built, out) = run(Path::new("cargo"), &["build", "--quiet", "--bin", "scribe"], &workspace.join("blackaxiom-scribe"));
-    let scribe = workspace.join("blackaxiom-scribe/target/debug").join(format!("scribe{}", std::env::consts::EXE_SUFFIX));
-    r.check(built && scribe.exists(), "scribe builds", &out);
-    if !scribe.exists() {
-        return r.failed;
-    }
+    let scribe = build_scribe(workspace);
+    r.check(scribe.is_ok(), "scribe builds", scribe.as_ref().err().map_or("", String::as_str));
+    let Ok(scribe) = scribe else { return r.failed };
     for dir in ["templates", "examples", "examples/senses", "domain-packs", "domain-packs/one-idea-four-ways"].iter().flat_map(|d| holding(&sdk.join(d), "project.json")) {
         project(&mut r, &scribe, &dir, &name(&dir), &[]);
     }

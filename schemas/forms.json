@@ -1312,6 +1312,13 @@
               "label": "Of entity type",
               "opts": "entityTypes",
               "type": "pick"
+            },
+            {
+              "help": "The host accepts a request without this parameter.",
+              "key": "optional",
+              "label": "",
+              "text": "Optional",
+              "type": "bool"
             }
           ],
           "help": "What the host is given.",

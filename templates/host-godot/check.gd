@@ -55,5 +55,8 @@ func _init() -> void:
 	_check(world.setup(dir, "warehouse"), "reads the same export")
 	_run(dir, world)
 	_check(world.balances["account:bay:shelf"]["wh:crate"] == 2, "its own shelf holds 2 crates")
+	var args := OS.get_cmdline_user_args()
+	var alife := args[1] if args.size() > 1 else dir.path_join("../../alife/dist").simplify_path()
+	_check(preload("res://backlog_check.gd").run(alife), "actors report and recover from spent decision and delivery budgets")
 	print("PASS" if _bad == 0 else "FAIL")
 	quit(0 if _bad == 0 else 1)

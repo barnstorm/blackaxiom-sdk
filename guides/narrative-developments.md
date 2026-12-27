@@ -105,7 +105,8 @@ A graph that the host or the run names starts **once**, at the beginning. That f
   `{"op": "event_matched", "event_type": "my:answer_ticket", "scope": "role", "role": "my:the_ticket"}`. With
   `event_occurred`, answering one ticket would close them all.
 - **`scope: role` finds the thing only in a payload field called `target`, `entity`, `subject` or `actor`,** or as the
-  event's subject or actor. With a field called `ticket` it never matches, and nothing warns you. Call it `target`.
+  event's subject or actor. A field called `ticket` alone cannot match. SCRIBE warns with
+  `EVENT_SCOPE_UNMATCHED` when the declared payload lacks all four names. The same applies to instance scope.
 - A role can be an entity or a person, not an office or another record. For those leave the role out and ask with
   `"scope": "instance"`, which means whatever the context names (`society:vacancy` in the
   [society sketch](../domain-packs/society/project.json)). An event can match the instance ID or
@@ -134,7 +135,8 @@ A graph that the host or the run names starts **once**, at the beginning. That f
     node is never selected in that instance, and the reason says `BINDING_UNAVAILABLE: missing context key`. A request
     is never sent with a hole in it. Take from the event only fields its type always carries.
   - Where a world action declares `parameter_types`, a role fits `string` and `value`, not `integer` or `bool`:
-    `validate` says `TYPE_MISMATCH`.
+    `validate` says `TYPE_MISMATCH`. Fixed values must fit their declared types, and the names must match
+    the action's declared `inputs`. Each typed field needs a value or an action default.
 
   The [market example](../examples/market/README.md) does this: `market:theft_followup` names no stall, and
   `run:two_stalls` shows two thefts each marking its own stall. More: `blackaxiom-omen/README.md`, "A request about
@@ -151,7 +153,7 @@ Trace the [intervention and decision handler](decision-providers.md#which-route-
 when comparing the declaration with the contract.
 
 - `request_world_action` without an actor goes to the world, which applies its own rules.
-- With an actor (`actor` names a *role* of the graph; `actor_id` in the parameters names an actor), it goes to **that actor's decision**, which may decline. If no
+- With an actor (`actor` names a role binding one entity on this node, or `actor_id` in the parameters names an actor), it goes to **that actor's decision**, which may decline. If no
   chooser is set it is refused, `NO_DECISION_HANDLER`, and `validate` warns `NO_EXECUTION_AUTHORITY` in advance.
 - If it must happen whatever the actor decides, give the progression the execution authority, for those operations only:
 

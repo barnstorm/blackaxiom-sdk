@@ -43,8 +43,9 @@ func command(type: String, params: Dictionary) -> Dictionary:
 	return session.submit({"type": type, "params": params})
 
 
-func step() -> void:
-	var report = session.step()
+## One simulation tick. Zero uses the session's default work budget.
+func step(budget: int = 0) -> void:
+	var report = session.step() if budget <= 0 else session.step_tick(int(session.tick()) + 1, budget)
 	if not _ok(report):
 		return
 	for event in report.world_events:
@@ -62,6 +63,11 @@ func step() -> void:
 		if not _asked.has(request.request_id):
 			_asked[request.request_id] = true
 			task_wanted.emit(request)
+
+
+## Read after stepping when a deadline depends on whether the actors had time to respond.
+func actor_backlog() -> Dictionary:
+	return session.actor_backlog()
 
 
 ## The animation of a claimed actor's action has ended. `happened` false: it could not be carried out (the way was

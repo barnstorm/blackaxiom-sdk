@@ -29,11 +29,18 @@ chooses for actors, or is the world itself.
    host.step()
    ```
 
-`check.gd` proves all of this without a window, on the warehouse example: once with EDICT as the world and once with
-`world.gd`. Both give the same result at the same ticks.
+Use `host.step(1)` to limit the tick's work and `host.step()` for the default budget. Before treating an actor's
+silence as a decision, read `host.actor_backlog()`. A positive `missed_decision_windows` counts actors still due,
+sets `decision_starvation_risk` and gives the earliest due tick in `oldest_due_decision_tick`. Delivery has
+separate counts in `deferred_events` and `deferred_observations`. Their `oldest_age_ticks` is null when both
+queues are empty. These figures cover the whole agency. A session without an agency reports `MISSING_CAPABILITY`.
+
+`check.gd` runs the warehouse example with EDICT and with `world.gd`. It then runs `backlog_check.gd` against the
+alife export, exhausts a decision budget, fills a bounded perception queue, and checks recovery after each.
+Export both examples first. The second path defaults to the alife example beside the warehouse example.
 
 ```powershell
-& $env:GODOT --headless --path . -s res://check.gd -- ../../examples/warehouse/dist
+& $env:GODOT --headless --path . -s res://check.gd -- ../../examples/warehouse/dist ../../examples/alife/dist
 ```
 
 `schedule_check.gd` does the same for the session's clock: actors asked every third tick, the story every fourth, an

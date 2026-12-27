@@ -59,6 +59,75 @@ from the template, and leave `animus` out of the features.
 4. **Saves are the session's.** Keep your own state (positions, camera) beside its block, never instead of it. Code is
    not saved: set the chooser and providers again after a load.
 
+## Choosing history windows
+
+Use `set_retention_policy` on the session and read the effective overrides with
+`retention_policy()`. Pass only the keys to change. Use null to reset a key.
+An absent slot cannot honor a limit. A game that owns the world manages its own history.
+
+| Window | What to account for |
+|---|---|
+| `world_ticks` | Saved EDICT events. A paused reader can require an older suffix. Live history remains available until reload. |
+| `agency_ticks` | ANIMUS closed intents and outcomes. Allow at least the longest retry interval of any executor, including disconnected clients. Older retries can appear new or name a forgotten intent. |
+| `agency_events`, `coordinator_events` | Counts of decision and coordination events. Allow room for bursts between a reader's polls. |
+| `max_selection_traces`, `max_activation_trace`, `max_journal_events` | OMEN diagnostic and narrative history. Keep at least two journal entries to accommodate a compaction summary. |
+
+If a reader gets `HISTORY_GAP`, refresh the permitted state at a current frontier and resume from
+its cursor. The world's error includes `details.retained_from` and `details.head`. Reading just the
+remaining suffix cannot reconstruct missing effects. `STALE_CURSOR` reports a cursor beyond the head.
+
+EDICT writes checkpoint version 5 when a world history window is set or the save already has a trimmed
+prefix. Install a compatible reader before enabling this feature. A full-history world with no window
+still writes version 4. Both preserve operation IDs, payload hashes and responses so retries cannot
+repeat completed actions. Receipts, current state, pending work and active recordings can grow. Measure
+the complete save at the intended campaign length before choosing a storage budget.
+
+For actor scheduling, `actor_backlog()` reports work still due at the boundary. A completed action
+may wake an actor again in the same tick. Track the oldest due tick across updates to distinguish a
+fresh wake from a stalled decision. Deferred event and observation counts describe delivery separately.
+
+## Loading a save from an earlier export
+
+**Keep the original export with every shipped release.** Keep the save block and an untouched backup too.
+`Session::load` and Godot `load` check the export and the individual packages. A matching version string
+alone is insufficient. If the game has no approved transition for this save, open its original export.
+
+For a compatible transition, the game selects the archive by the save's `export_hash`. Use trusted release
+files for that archive. Finish any recording against its original export first. Pass the target export folder,
+the saved block and a migration object to `Session::load_migrated` or Godot `load_migrated`. Supply the
+**parsed original JSON objects** for changed files. Omitted files must still match the old export.
+
+| Migration key | Original file | Changes the host accepts |
+|---|---|---|
+| `previous_world` | `.edictpack.json` | Report titles and bodies, same-type scalar values for existing initial entity attributes, package version |
+| `previous_agency` | `.animuspack.json` | Initial values for existing actor needs and preferences, perception confidence, belief decay rates and thresholds, package version |
+| `previous_symbols` | `.symbols.json` | Version and corresponding file hash with the same vocabulary and bindings |
+| `previous_pack` | `.cngpack.json` | OMEN's archive and replacement rules under sections 27.3 and 27.4 of its specification |
+
+For example, an update to report text and perception confidence can use the following Rust call.
+Here `old_world` and `old_actors` are the two archived package objects.
+
+```rust
+let migration = nexus::Value::map([
+    ("previous_world", old_world),
+    ("previous_agency", old_actors),
+]);
+let (session, report) = Session::load_migrated(dir, world_id, &save, None, false, &migration)?;
+```
+
+The saved world and actors keep their progress. New starting values apply to new sessions. Future
+observations and reports use the updated rules. The host refuses removed, reordered or incompatible
+world and actor definitions, naming the record when possible, for example
+`agency.agents[agent:ada].archetype`. The actor bindings file must stay identical.
+
+For an OMEN rename, include `graph_replacements` keyed by the old graph ID. Key `node_replacements`,
+`role_replacements` and `obligation_replacements` by the destination graph ID, then by the old record ID.
+Each value is the new ID. OMEN validates the resulting records before play resumes.
+
+Check `mismatched` in the report. An actor or narrative content identity change can change that slot's hash.
+Write a new save and confirm that ordinary load opens it against the target export before replacing a slot.
+A refusal leaves the original block available to the previous release.
+
 ## Carrying out an actor's action
 
 By default the world carries out what actors decide, unseen. Claim an actor when its actions must happen on screen:
