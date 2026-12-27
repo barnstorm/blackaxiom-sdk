@@ -21,7 +21,8 @@ func _run(dir: String, own_world: Node) -> void:
 			when[e.type] = e.tick)
 	host.action_wanted.connect(func(i): acted.append(i.action); host.action_shown(i.id))
 	host.task_wanted.connect(func(r): host.task_done(r.request_id))
-	_check(host.start(dir, "warehouse", ["wh:shortage_followup"], own_world, load("res://chooser.gd").new()), "opens")
+	var chooser = load("res://chooser.gd").new()
+	_check(host.start(dir, "warehouse", ["wh:shortage_followup"], own_world, chooser), "opens")
 	_check(host.claim("agent:wren"), "the host claims the actor")
 	host.step()
 	host.command("wh:pick", {"target": "bay:shelf", "quantity": 3})
@@ -42,7 +43,12 @@ func _run(dir: String, own_world: Node) -> void:
 	var fresh = null if own_world == null else load("res://world.gd").new()
 	var loaded = again.load(dir, "warehouse", saved, fresh, false)
 	_check(not loaded.has("error") and again.state_hashes() == host.session.state_hashes(), "and loads to the same state %s" % loaded.get("message", ""))
+	# Release the sessions before freeing their borrowed adapters.
+	again = null
+	if fresh != null:
+		fresh.free()
 	host.free()
+	chooser.free()
 
 
 func _init() -> void:
@@ -55,6 +61,7 @@ func _init() -> void:
 	_check(world.setup(dir, "warehouse"), "reads the same export")
 	_run(dir, world)
 	_check(world.balances["account:bay:shelf"]["wh:crate"] == 2, "its own shelf holds 2 crates")
+	world.free()
 	var args := OS.get_cmdline_user_args()
 	var alife := args[1] if args.size() > 1 else dir.path_join("../../alife/dist").simplify_path()
 	_check(preload("res://backlog_check.gd").run(alife), "actors report and recover from spent decision and delivery budgets")

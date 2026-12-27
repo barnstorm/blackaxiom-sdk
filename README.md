@@ -1,5 +1,7 @@
 # BlackAxiom SDK
 
+[Release notes and upgrade steps](RELEASE-NOTES.md) · [Pinned repositories](RELEASE-MANIFEST.json)
+
 Build a world that keeps moving when the player leaves. Give places work to offer,
 people reasons to compete for it, and institutions decisions of their own. Let a witness
 carry news across town. What happens next can depend on who heard it in time.

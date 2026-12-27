@@ -1,0 +1,98 @@
+# BlackAxiom release notes
+
+## 2026-12-26 · Main branch update
+
+One story can now act on a different subject each time it starts. Actors remember
+which goals they cannot currently reach. Hosts can limit journal history, migrate
+compatible saves and see when an actor is still waiting for time to decide.
+
+This source update starts at SDK commit `60fbc2d`. The [release manifest](RELEASE-MANIFEST.json)
+records the full revisions. The changes below use these sibling checkouts.
+
+| Component | Commit |
+|---|---|
+| EDICT | `52931a68` |
+| ANIMUS | `26b68fb7` |
+| OMEN | `07281d29` |
+| Host | `4f8d9675` |
+| SCRIBE | `e058288a` |
+| Godot binding | `fe6a861c` |
+| NEXUS | `7a1c2a7f` |
+| ORACLE | `b08b2f54` |
+
+### Upgrading a game
+
+1. **Keep the old export, save and working library together.** A changed export
+   still fails ordinary `load`. For a supported change, supply the original
+   packages to [`load_migrated`](guides/host-integration.md#loading-a-save-from-an-earlier-export).
+   Inspect `mismatched`, save to a new slot and reopen it before retiring the old one.
+   Removed or incompatible definitions can still prevent migration.
+2. **Check the game clock.** `step_tick` and `step_tick_as` reject jumps over logical
+   ticks. Use `advance_to(target, budget)` and process every report in order, including
+   each tick's events and receipts. This preserves scheduled work and deadlines.
+3. **Rebuild against the matching pins.** Host now defaults to `main`. For Godot
+   4.7, rebuild the [GDExtension](templates/host-godot/README.md) in release mode
+   with the game's usual features. Add the optional `oracle` feature for
+   `BlackAxiomOracle`. Check the loaded library, run a representative action and
+   test save and restore before replacing the deployed DLL.
+4. **Validate content again.** SCRIBE checks fixed inputs and types, including
+   required and optional host arguments. `sdk check` runs the SCRIBE executable
+   identified by the successful Cargo build, including with a custom target directory.
+
+### Story requests and event matching
+
+- A request parameter can read a single role or an instance context key.
+  In the [market example](examples/market/README.md), two instances of the
+  same story can each close their own stall. Review any existing literal objects
+  shaped like `{"role":"…"}` or `{"context":"…"}`, which now denote references.
+- The actor role must belong to the requesting node. Substituting another role
+  preserves the actor. Late compensation resolves the original bindings and
+  context. Analysis without a response invalidates a blocked selection and
+  releases its reservations.
+- SCRIBE warns with `EVENT_SCOPE_UNMATCHED` when a scoped event declares none
+  of `subject`, `actor`, `target` or `entity`. An arbitrary field such as
+  `ticket` still cannot identify the participant by itself. See
+  [scoped events and request parameters](guides/narrative-developments.md).
+- The host uses the tick budget in place of the previous 64-occurrence limit.
+  EDICT keeps the world frontier needed to resume a limited epoch. Large bursts
+  may now finish earlier, so recheck timing-sensitive story assertions.
+
+### Actors and host execution
+
+- ANIMUS tracks each unreachable goal separately. A relevant change, such as a
+  new observation or the end of a cooldown, can reopen it. Finding no plan
+  consumes zero retry attempts. An actor restricted to addressed observations
+  can receive a public event naming it as a recipient. Private visibility still applies.
+- The host checks execution authority once per distinct command for each claimed
+  actor. Godot exposes `actor_backlog()` for late decisions, missed windows,
+  starvation risk and deferred delivery. See the [budget example](templates/host-godot/backlog_check.gd).
+- Use `report_progress_as` and `report_outcome_as` with the executor and epoch
+  from the handoff. `report_outcome_measured` records measurements under the
+  original lease. For actions that change the world, submit the held intent
+  and wait for its completed receipt before reporting success.
+- The optional Godot ORACLE class exposes planning, search and assignment.
+  Games can continue to supply their own decision code.
+
+### Save size and compatibility
+
+[History windows](guides/host-integration.md#choosing-history-windows) are opt-in.
+Set them with `set_retention_policy` or use `set_history_retention` for world and
+actor tick windows. A trimmed EDICT checkpoint requires a version 5 reader.
+Full history without a window continues to use version 4. Readers that fall behind
+the retained journal must refresh state after `HISTORY_GAP`.
+
+In the ten-actor village test with 24-tick windows, retained journal data grew
+from 236,270 bytes on day 7 to 239,211 bytes on day 365. The full day-365 save
+was 16,649,069 bytes, including 13,883,981 bytes of world receipts kept for
+safe retries. **Journal limits do not cap total save size.** Measure a campaign
+with the game's own action rate and retry requirements.
+
+### Verification
+
+The SDK check validated the pinned specifications, schemas, templates and
+examples. The Godot 4.7.2 checks ran the warehouse with both EDICT and a
+GDScript world, exercised scheduling and recovered from exhausted actor
+budgets. The warehouse test now frees the adapters it creates before exit.
+The all-features smoke test also exercised ORACLE and execution leases.
+These checks cover the SDK fixtures. Each game still needs to test its own
+DLL, content and saves.
