@@ -12,7 +12,7 @@
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
     "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",
-    "Deferred by the owner: network transports, remote deployment, language bindings beyond C, dynamic plugin loading, ORACLE's scheduler and pipelines."
+    "Deferred by the owner: network transports, remote deployment, language bindings beyond C and Python, dynamic plugin loading, ORACLE's scheduler and pipelines."
   ],
   "repositories": {
     "blackaxiom-nexus": {"part": "NEXUS", "needed_by": "everything", "access": "public"},
@@ -23,7 +23,8 @@
     "blackaxiom-host": {"part": "the host session library", "needed_by": "SCRIBE; every host", "access": "public"},
     "blackaxiom-sigil": {"part": "SIGIL", "needed_by": "optional association catalog and comparative examples", "access": "private"},
     "blackaxiom-scribe": {"part": "SCRIBE", "needed_by": "authoring and testing", "access": "public"},
-    "blackaxiom-godot": {"part": "the Godot 4.7 binding", "needed_by": "Godot hosts", "access": "private"}
+    "blackaxiom-godot": {"part": "the Godot 4.7 binding", "needed_by": "Godot hosts", "access": "private"},
+    "blackaxiom-python": {"part": "the Python binding", "needed_by": "Python hosts", "access": "public"}
   },
   "not_part_of_the_sdk": {
     "blackaxiom-link": "retired stopgap. Never use it.",

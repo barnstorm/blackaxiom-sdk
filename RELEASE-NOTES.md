@@ -1,5 +1,23 @@
 # BlackAxiom release notes
 
+## 2026-12-28 · Python joins the release
+
+The [release manifest](RELEASE-MANIFEST.json) now names the Python binding, version 0.6.0. Its wheel is
+built and tested at the manifest's engine pins. The engines have not changed, so a game that does not use
+Python has nothing to do. Existing saves still load.
+
+- `Session.load_migrated` opens a save in a changed export, given the archived packages that changed.
+  See [loading a save from an earlier export](guides/host-integration.md#loading-a-save-from-an-earlier-export).
+- `Session.narrative_requests` lists every open request of a story, with those the host library sends to the
+  world. `host_requests` still lists only the ones the game must answer.
+- `Session.narrative_input` sends a command straight to a story, such as `core:instantiate_graph`.
+- The build now fails when the host library or SCRIBE offers something that Python neither covers nor lists.
+  `capabilities.json` in the Python repository lists what is not bound yet, including clock ownership,
+  promotions, recording replay and callbacks into Python.
+
+The wheel is tested on Windows x64 with CPython 3.11 and targets its stable ABI. Rebuild from source for 0.6.0. Code written for
+0.5.0 needs no change.
+
 ## 2026-12-26 · Actor receipt retention
 
 Rebuild with EDICT `a43a3c08` and Host `e165e986` together. In a session that uses both
