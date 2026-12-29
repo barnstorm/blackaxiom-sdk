@@ -1,5 +1,30 @@
 # BlackAxiom release notes
 
+## 2026-12-29 · Python 0.7.0
+
+The Python binding now covers 40 more session methods. The engines, the host library and the Godot binding
+behave as before, so a game that does not use Python has nothing to do. Existing saves still load.
+
+- **Replay:** `Session.replay_recording` checks that a recorded run repeats, and `Session.compare_recordings`
+  finds where two runs part. Read `identical` in the answer, because a call that finds a difference still succeeds.
+- **Running a world:** name a clock owner, hold a failed part and resume it, set queue limits and open a session
+  under a deployment profile.
+- **Actors:** set promotion rules, hand over execution, reserve resources and change how cohorts are represented.
+- **Generated classes** now type and check `fixed`, `symbol`, `list` and `map` fields.
+
+**Before upgrading Python code from 0.6.0:** a value of the wrong type in one of those four kinds of field used
+to pass and now raises an error. Fix the value, then generate your modules again to get the new types.
+
+**Before you rely on a replay:** direct calls to `hand_off`, `start_activity`, `submit_agency`,
+`acquire_reservation` and `release_reservation` are not recorded, so a replay can part from a run that made them
+midway. Make those calls before you start recording. Saves are not affected.
+
+Python still cannot supply a decision or promotion callback, or set a timeout for one. The Python repository's
+`SESSION.md` groups every method by task.
+
+The manifest is now updated by a nightly run that tests the engines, Python and Godot first. The Godot binding
+has an MIT licence, and it and SIGIL are public.
+
 ## 2026-12-28 · Python joins the release
 
 The [release manifest](RELEASE-MANIFEST.json) now names the Python binding, version 0.6.0. Its wheel is
