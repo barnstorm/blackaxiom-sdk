@@ -28,7 +28,7 @@ cargo run --locked --manifest-path blackaxiom-sdk/examples/sigil/nexus-only/Carg
 cargo test --locked --manifest-path blackaxiom-sdk/examples/sigil/nexus-only/Cargo.toml
 ```
 
-If the SDK is already checked out on this branch, skip the clone. The public NEXUS dependency suffices for the independent reader. To compare it with SIGIL, use the private repository if you have access.
+If the SDK is already checked out on this branch, skip the clone. The public NEXUS dependency suffices for the independent reader. To compare it with SIGIL, clone that repository too.
 
 ```powershell
 ./blackaxiom-sdk/installation/get-repositories.ps1 -Sigil

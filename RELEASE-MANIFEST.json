@@ -86,7 +86,6 @@
   },
   "open": [
     "BA-CAR-002's report calls the release verified, while its own release manifest is still a candidate awaiting the owner's approval and several of its review files still say NOT MET. Treat the release as not approved.",
-    "blackaxiom-godot is private and has no licence file. Ask the owner before you distribute anything built on it.",
     "The crates are not published: they are used as path dependencies between sibling folders.",
     "Deferred by the owner: network transports, remote deployment, language bindings beyond C and Python, dynamic plugin loading, ORACLE's scheduler and pipelines."
   ],
@@ -109,8 +108,8 @@
       "version": "0.1.0"
     },
     "blackaxiom-godot": {
-      "access": "private",
-      "commit": "fe6a861ce7d46d7800cf5afd684a36839c7ecb55",
+      "access": "public",
+      "commit": "5f5bbfa01cb9a628c4a149416eba38837266db17",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot",
@@ -150,7 +149,7 @@
     },
     "blackaxiom-python": {
       "access": "public",
-      "commit": "0c6bf3a35eaede1219a064c15a3bc8116de867e1",
+      "commit": "73cb7e0dc47f0133f203f6b3d52f033f97010fc1",
       "needed_by": "Python hosts",
       "part": "the Python binding",
       "remote": "https://github.com/barnstorm/blackaxiom-python",
@@ -165,7 +164,7 @@
       "version": "0.1.0"
     },
     "blackaxiom-sigil": {
-      "access": "private",
+      "access": "public",
       "commit": "3568477668e4a9dff47eda01e033f3c8add65d30",
       "needed_by": "optional association catalog and comparative examples",
       "part": "SIGIL",
@@ -178,7 +177,7 @@
     "name": "blackaxiom-sdk",
     "version": "0.1.0-composition.1"
   },
-  "status": "SDK with pinned specifications, conditional histories and actor learning. Use the pinned commits. SIGIL is optional and private. The independent reader requires only NEXUS.",
+  "status": "SDK with pinned specifications, conditional histories and actor learning. Use the pinned commits. SIGIL is optional. The independent reader requires only NEXUS.",
   "verified": [
     "The SIGIL candidate passed 16 SDK integration tests with both providers and five tests with NEXUS alone. SCRIBE exported a catalog that SIGIL opened after a live Studio edit, undo, redo and reload.",
     "The earlier 0.1.0 baseline passed `sdk check`: every template, domain pack and example validates, runs and exports; the Rust host runs; the Godot host runs with EDICT and with a GDScript world (Godot 4.7.2).",

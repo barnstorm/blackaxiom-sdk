@@ -42,6 +42,6 @@ Try [six examples](guides/association-discovery.md). A ring behind a shutter can
 | Goal | Start here |
 |---|---|
 | Run the examples with public dependencies | [NEXUS-only client](examples/sigil/nexus-only/README.md) |
-| Compare both readers with access to the private SIGIL repository | [SIGIL examples](examples/sigil/README.md) |
+| Compare both readers with the SIGIL repository present | [SIGIL examples](examples/sigil/README.md) |
 | Build a catalog in SCRIBE | [Lookout walkthrough](guides/association-discovery.md#author-an-observation-catalog) |
 | Review the integration | [Qualification summary](installation/sigil/README.md) |

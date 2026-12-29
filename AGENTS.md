@@ -16,7 +16,10 @@ the block at its top is only for tools that load skills. Decompose the requireme
   cargo run --manifest-path tools/Cargo.toml -- check
   ```
 
-  Set `GODOT` to the Godot console executable to include the Godot host.
+  Set `GODOT` to the Godot console executable to include the Godot host. `python tools/release_check.py` runs `check`
+  and then Godot from its release archive.
+- The Release workflow on GitHub names tested commits in the manifest every night (`tools/nightly.py`). It commits only
+  generated files. Release notes are still written by hand.
 - `check` also refuses a dead link, a JSON block that does not parse, a `core:` name no engine has, and a session method
   the host library does not have. A statement it cannot check, check by running it before you write it.
 - Say "actors", and "roster" for the list of them.
