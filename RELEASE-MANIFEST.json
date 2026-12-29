@@ -149,11 +149,11 @@
     },
     "blackaxiom-python": {
       "access": "public",
-      "commit": "73cb7e0dc47f0133f203f6b3d52f033f97010fc1",
+      "commit": "dd154a17ffceccbd4716d4aff6702315b73f9d54",
       "needed_by": "Python hosts",
       "part": "the Python binding",
       "remote": "https://github.com/barnstorm/blackaxiom-python",
-      "version": "0.6.0"
+      "version": "0.7.0"
     },
     "blackaxiom-scribe": {
       "access": "public",
