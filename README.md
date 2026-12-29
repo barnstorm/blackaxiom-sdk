@@ -44,4 +44,5 @@ Try [six examples](guides/association-discovery.md). A ring behind a shutter can
 | Run the examples with public dependencies | [NEXUS-only client](examples/sigil/nexus-only/README.md) |
 | Compare both readers with the SIGIL repository present | [SIGIL examples](examples/sigil/README.md) |
 | Build a catalog in SCRIBE | [Lookout walkthrough](guides/association-discovery.md#author-an-observation-catalog) |
+| Place or audit objects indoors and outdoors in a game engine or modeling tool | [Placement skill](skills/blackaxiom-placement/SKILL.md) and [algorithm design](skills/blackaxiom-placement/references/placement-design.md) |
 | Review the integration | [Qualification summary](installation/sigil/README.md) |

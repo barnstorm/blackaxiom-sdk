@@ -1,0 +1,4 @@
+interface:
+  display_name: "BlackAxiom Placement"
+  short_description: "Place and validate objects in game engines and modeling tools"
+  default_prompt: "Use $blackaxiom-placement to compose or audit a scene in my host tool."

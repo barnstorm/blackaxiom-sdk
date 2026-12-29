@@ -46,6 +46,10 @@ ln -s "$(pwd)/blackaxiom-sdk" ~/.claude/skills/blackaxiom
 
 For one project only, put the link in that project's `.claude/skills/` instead.
 
+For a separate `$blackaxiom-placement` entry, link [the placement folder](../skills/blackaxiom-placement/SKILL.md)
+using `blackaxiom-sdk/skills/blackaxiom-placement` as the source and `blackaxiom-placement` as the link name.
+Keep its `references/` and `agents/` directories together with `SKILL.md`. The main SDK skill also links to it directly.
+
 Codex and other agents that read `AGENTS.md`: add this line to the project's own `AGENTS.md`, with the right path.
 
 ```text

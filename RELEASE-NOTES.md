@@ -1,5 +1,11 @@
 # BlackAxiom release notes
 
+## Unreleased · Scene placement
+
+The [placement skill](skills/blackaxiom-placement/SKILL.md) includes a host algorithm design for indoor and
+outdoor scene authoring in game engines and modeling tools. It adds guidance and worked examples only.
+Games need no changes or new dependencies. Existing saves still load.
+
 ## 2026-12-29 · ORACLE typed decision utilities
 
 ORACLE now ships standalone typed operations for assignment, scheduling, search and dense planning.

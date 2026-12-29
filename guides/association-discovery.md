@@ -2,6 +2,15 @@
 
 Use SIGIL for a question such as “Which placements support net repair?” Keep three answers distinct. The catalog identifies possible objects. An observer receives only permitted evidence. The world decides whether an attempted action can happen now.
 
+## From catalog matches to a scene
+
+Use the [placement skill](../skills/blackaxiom-placement/SKILL.md) to check a candidate in the host.
+The [worked examples](../skills/blackaxiom-placement/references/placement-design.md) cover a kit whose lid
+hits a shutter and a drying rack that narrows the cart route. The same checks apply to hand-placed and generated objects.
+
+For the contracts see [NEXUS §25](../specs/nexus/SPECIFICATION.md), [SIGIL SG01–03](../specs/sigil/SPECIFICATION.md)
+and [ANIMUS §8](../specs/animus/SPECIFICATION.md).
+
 ## Pick an example
 
 Each row has an editable catalog. The [host code](../examples/sigil/src/contrasts.rs) runs both sides of each change. The [quay host](../examples/sigil/src/host.rs) also records and replays the result.

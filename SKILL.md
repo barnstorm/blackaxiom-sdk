@@ -5,6 +5,9 @@ description: Use when assessing BlackAxiom capabilities, gaps or headless behavi
 
 # BlackAxiom
 
+For scene dressing, spatial checks or controlled regeneration in a game engine or modeling tool, start with the
+[placement skill](skills/blackaxiom-placement/SKILL.md). A host can use it without a simulation session.
+
 ## 1. Find the machinery for the consequence
 
 **For a capability assessment, test the strongest existing way to produce the requested behavior.**
@@ -229,6 +232,7 @@ For exact fields use [schemas](schemas/README.md). Check what the installed vers
 | Task | Read |
 |---|---|
 | Discover related assets, placements, documents or actors | [SIGIL examples and authoring](guides/association-discovery.md) |
+| Fit a prop, composition or outdoor structure into a scene | [Placement algorithm and worked examples](skills/blackaxiom-placement/references/placement-design.md) |
 | Install, or first run | [QUICKSTART.md](QUICKSTART.md), [installation/](installation/README.md) |
 | What exists, limits, actions, refusals, rules | [guides/world-modeling.md](guides/world-modeling.md) |
 | Actors, beliefs, goals, plans and their boundary with conditional developments | [guides/persistent-agency.md](guides/persistent-agency.md) |
