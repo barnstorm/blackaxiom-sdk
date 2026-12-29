@@ -1,5 +1,31 @@
 # BlackAxiom release notes
 
+## 2026-12-29 · ORACLE typed decision utilities
+
+ORACLE now ships standalone typed operations for assignment, scheduling, search and dense planning.
+A game can use these without the full provider runtime. The Godot binding exposes them as
+`BlackAxiomUtilities`. Existing saves still load; no engine formats changed.
+
+Rebuild ORACLE from `81e7415`, the Godot binding from `3b6f0b6`, and regenerate lockfiles
+in the host and settlement repositories (`cargo generate-lockfile`).
+
+- **Assignment** (bounded, interruptible, cancellable): augmenting-path, greedy and Hungarian
+  solvers behind a typed registry. A pending job keeps its recorded solver across table changes (U12).
+- **Scheduling:** flow-based with bounded memory. Serves but claims no live bound.
+- **Offline search:** belief-stack with hidden-information model. Live search through a real
+  provider is unproven; the release notes the offline case only.
+- **Dense planning:** behind the `typed-planning` feature, bounded memory.
+- **Provider adapter framework:** typed adapter trait with `begin_restart` for save/restore.
+  Selection tables, solver registration, cancellation (1-3 us response).
+- **Bindings:** C (`oracle_utilities.h`) and Python (`oracle` package) cover assignment, scheduling,
+  search, planning and validation. Conformance fixtures in `tests/fixtures/conformance/`.
+
+Placement, optimization, `planning::plan` and public search refuse every call. These are
+declared in the specification and not yet implemented.
+
+509 tests passed with all features, zero failures on default and minimal builds.
+Speed budgets (EDICT benchmarks, OMEN routing performance, host system acceptance) all within budget.
+
 ## 2026-12-29 · Python 0.7.0
 
 The Python binding now covers 40 more session methods. The engines, the host library and the Godot binding

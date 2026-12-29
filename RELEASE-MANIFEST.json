@@ -109,7 +109,7 @@
     },
     "blackaxiom-godot": {
       "access": "public",
-      "commit": "5f5bbfa01cb9a628c4a149416eba38837266db17",
+      "commit": "3b6f0b608818ffbed3b4b64ab59266faf674fe60",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot",
@@ -141,7 +141,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "b08b2f54bf3d61ebebfc1b483868bf1865a0cf3f",
+      "commit": "81e741556ba8ef13d3dd637723eab8ef2c73d072",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
@@ -149,7 +149,7 @@
     },
     "blackaxiom-python": {
       "access": "public",
-      "commit": "dd154a17ffceccbd4716d4aff6702315b73f9d54",
+      "commit": "767c91b729f3bdada96ac6aee9005647d2eca771",
       "needed_by": "Python hosts",
       "part": "the Python binding",
       "remote": "https://github.com/barnstorm/blackaxiom-python",
