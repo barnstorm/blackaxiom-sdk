@@ -7,31 +7,43 @@ outdoor scene authoring in game engines and modeling tools. The [Python examples
 extend a workshop and a quay using the BlackAxiom wheel and SCRIBE. Blender and Godot are optional preview hosts.
 Games need no changes or new runtime dependencies. Existing saves still load.
 
+## 2026-12-29 · ORACLE search memory estimates and belief digests
+
+The Rust calls `search_table` and `search_belief` now count inline work counters once.
+They no longer reserve space for separate counter maps. Some searches fit smaller
+memory limits as a result. These figures remain estimates, with no hard memory guarantee.
+
+Rebuild consumers of these calls against ORACLE `06b1a1e`, pinned in the release manifest.
+If you cache belief input digests, invalidate or recompute them. Both `search_belief`
+and `search_belief_in` now hash inputs under `oracle.search.belief/1`.
+Ordinary table digests and offline sampling job digests are unchanged.
+
+No save migration is required. The saved-job format is unchanged, and completed
+jobs keep their recorded digest. This update adds no new live provider or binding.
+
 ## 2026-12-29 · ORACLE typed decision utilities
 
 ORACLE now ships standalone typed operations for assignment, scheduling, search and dense planning.
 A game can use these without the full provider runtime. The Godot binding exposes them as
 `BlackAxiomUtilities`. Existing saves still load; no engine formats changed.
 
-Rebuild ORACLE from `81e7415`, the Godot binding from `3b6f0b6`, and regenerate lockfiles
-in the host and settlement repositories (`cargo generate-lockfile`).
+This release used ORACLE `81e7415` and the Godot binding `3b6f0b6`. Use the
+release manifest for current commits.
 
 - **Assignment** (bounded, interruptible, cancellable): augmenting-path, greedy and Hungarian
   solvers behind a typed registry. A pending job keeps its recorded solver across table changes (U12).
-- **Scheduling:** flow-based with bounded memory. Serves but claims no live bound.
+- **Scheduling** uses a flow solver with no live memory or latency guarantee.
 - **Offline search:** belief-stack with hidden-information model. Live search through a real
   provider is unproven; the release notes the offline case only.
-- **Dense planning:** behind the `typed-planning` feature, bounded memory.
+- **Dense planning** is experimental behind the `typed-planning` feature.
 - **Provider adapter framework:** typed adapter trait with `begin_restart` for save/restore.
-  Selection tables, solver registration, cancellation (1-3 us response).
+  Selection tables, solver registration and cooperative cancellation between units of work.
 - **Bindings:** C (`oracle_utilities.h`) and Python (`oracle` package) cover assignment, scheduling,
   search, planning and validation. Conformance fixtures in `tests/fixtures/conformance/`.
 
-Placement, optimization, `planning::plan` and public search refuse every call. These are
-declared in the specification and not yet implemented.
-
-509 tests passed with all features, zero failures on default and minimal builds.
-Speed budgets (EDICT benchmarks, OMEN routing performance, host system acceptance) all within budget.
+In this release the bounded placement and optimization solvers, `planning::plan`
+and the general model-based `search` entry point refuse requests. Owned-table
+search and the explicitly offline search interface are available separately.
 
 ## 2026-12-29 · Python 0.7.0
 

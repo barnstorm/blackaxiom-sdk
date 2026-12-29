@@ -141,7 +141,7 @@
     },
     "blackaxiom-oracle": {
       "access": "public",
-      "commit": "81e741556ba8ef13d3dd637723eab8ef2c73d072",
+      "commit": "06b1a1e85f3b5edae7bd1512c0f3e027f888430e",
       "needed_by": "optional; but Cargo needs the folder present to resolve blackaxiom-host's optional dependency",
       "part": "ORACLE",
       "remote": "https://github.com/barnstorm/blackaxiom-oracle",
