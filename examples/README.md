@@ -1,5 +1,8 @@
 # Examples
 
+For scene authoring, [extend a workshop and a quay from Python](placement/README.md).
+Inspect the exported drafts directly or reopen both scenes in Blender or Godot.
+
 ## Start with the consequence you want to see
 
 From the SDK directory with [SCRIBE installed](../QUICKSTART.md), run the two cases below.

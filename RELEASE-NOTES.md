@@ -3,8 +3,9 @@
 ## Unreleased · Scene placement
 
 The [placement skill](skills/blackaxiom-placement/SKILL.md) includes a host algorithm design for indoor and
-outdoor scene authoring in game engines and modeling tools. It adds guidance and worked examples only.
-Games need no changes or new dependencies. Existing saves still load.
+outdoor scene authoring in game engines and modeling tools. The [Python examples](examples/placement/README.md)
+extend a workshop and a quay using the BlackAxiom wheel and SCRIBE. Blender and Godot are optional preview hosts.
+Games need no changes or new runtime dependencies. Existing saves still load.
 
 ## 2026-12-29 · ORACLE typed decision utilities
 

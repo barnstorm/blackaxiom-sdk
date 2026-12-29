@@ -7,6 +7,18 @@ description: Place, dress, generate or audit indoor and outdoor scenes in a game
 
 Read [the placement algorithm](references/placement-design.md) for the search, host boundaries and worked examples. Apply it to the user's actual host. The algorithm is a design. Discover the available commands and schemas before writing code or data.
 
+## Extend authored work from Python
+
+When the SDK is available, follow `examples/placement/README.md` from its root. Run
+`python -B examples/placement/place.py .work/placement` with a fresh destination and the matching
+BlackAxiom wheel and SCRIBE. Use the workshop for protected spaces and the quay for contact and route
+constraints. Either fixture can be inspected without a 3D application. Select the adapter the user uses.
+
+1. Read the existing SCRIBE source with `Project.read` and take its fingerprint. Capture the host revision separately. Use `Project.edit()` for each alternative. Keep candidate transforms in a host preview.
+2. Propose additions against existing placements and explicit exclusions. Resolve each accepted object's `Reference(instance_id, namespace, local_id)`. Inspect current contributions before calling `draft.asset.represents(ref, mark, scope=owner)`. Preserve other scopes. Adding a mark cannot express a deletion.
+3. Run `draft.export(fresh_directory)`. Check the SIGIL associations against the proposed references in both directions. Keep the output provisional until the host verifies the geometry. A mark alone cannot create a physical object or establish an actor's knowledge.
+4. Reopen the host preview, check retained and added objects, then change one constraint to force a different choice or no addition. For a live document, apply only the approved delta after checking revisions. Use the host's own scene operations and preserve undo.
+
 ## Start from the existing scene
 
 1. Identify the requested outcome, host, units, axes, active selection, scale, project conventions and whether this is an audit, preview, authored edit, bake or live action. Respect read-only and review gates. If the user requested execution and the host is available, carry out the work and inspect the result.

@@ -1,0 +1,14 @@
+{
+  "id": "quay",
+  "mark": "coast:waterfront",
+  "existing": [
+    {"id":"A", "mark":"coast:landing", "parts":[["stone",-2000,1050,-100, 1900,2100,200]]},
+    {"id":"B", "mark":"coast:landing", "parts":[["stone",0,1250,-100, 1900,2500,200]]},
+    {"id":"C", "mark":"coast:landing", "parts":[["stone",2000,1200,-100, 1900,2400,200]]}
+  ],
+  "add": {"id":"rack", "mark":"coast:drying_rack"},
+  "depth": 850,
+  "route": 1400,
+  "adjustment": 40,
+  "pads": {"A":[0,0,0,0], "B":[0,70,0,70], "C":[0,30,0,30]}
+}

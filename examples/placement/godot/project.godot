@@ -1,0 +1,8 @@
+; Standalone scene adapter. No native extension required.
+config_version=5
+
+[application]
+config/name="Placement preview"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

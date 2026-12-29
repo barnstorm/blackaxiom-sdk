@@ -7,6 +7,7 @@ description: Use when assessing BlackAxiom capabilities, gaps or headless behavi
 
 For scene dressing, spatial checks or controlled regeneration in a game engine or modeling tool, start with the
 [placement skill](skills/blackaxiom-placement/SKILL.md). A host can use it without a simulation session.
+For Python authoring, run the [interior and exterior examples](examples/placement/README.md).
 
 ## 1. Find the machinery for the consequence
 
