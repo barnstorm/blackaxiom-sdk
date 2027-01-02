@@ -62,6 +62,28 @@ fn report(s: &mut Session, intent: &Value, receipt: &Value) -> Outcome<()> {
     Ok(())
 }
 
+fn terminal(receipt: &Value) -> bool {
+    matches!(text(receipt, "status"), "completed" | "failed" | "rejected" | "cancelled" | "expired")
+}
+
+/// Rebuild the executor's waiting list once from the restored session. An unsubmitted action still
+/// belongs to the physical executor. A submitted one must never be performed a second time.
+fn recover(s: &mut Session) -> Outcome<BTreeMap<String, Value>> {
+    let held = s.host_intents();
+    let by_id: BTreeMap<_, _> = held.as_list().unwrap_or(&[]).iter().map(|i| (text(i, "id"), i)).collect();
+    let mut pending = BTreeMap::new();
+    for receipt in s.host_intent_receipts().as_list().unwrap_or(&[]) {
+        let id = text(receipt, "operation_id");
+        let intent = *by_id.get(id).ok_or("receipt without a held intent")?;
+        if terminal(receipt) {
+            report(s, intent, receipt)?;
+        } else {
+            pending.insert(id.to_owned(), intent.clone());
+        }
+    }
+    Ok(pending)
+}
+
 /// One tick, then what is the host's to carry out. `at_world` holds the claimed actors' intents the world has taken and
 /// not yet answered, by id.
 fn tick(s: &mut Session, at_world: &mut BTreeMap<String, Value>) -> Outcome<()> {
@@ -72,7 +94,7 @@ fn tick(s: &mut Session, at_world: &mut BTreeMap<String, Value>) -> Outcome<()> 
 
     // The world's final answers to what the host submitted. Queued is not done: only these say what happened.
     for receipt in list(&done, "host_receipts") {
-        if !matches!(text(receipt, "status"), "completed" | "failed" | "rejected" | "cancelled" | "expired") {
+        if !terminal(receipt) {
             continue;
         }
         if let Some(intent) = at_world.remove(text(receipt, "operation_id")) {
@@ -90,9 +112,10 @@ fn tick(s: &mut Session, at_world: &mut BTreeMap<String, Value>) -> Outcome<()> 
         }
         let command = Value::map([("intent", id.as_str().into()), ("executor", text(&intent, "executor").into()), ("epoch", intent.get("epoch").cloned().unwrap_or(Value::Null))]);
         let receipt = s.submit(&command).map_err(|e| e.message)?;
-        match text(&receipt, "status") {
-            "completed" | "failed" | "rejected" => report(s, &intent, &receipt)?,
-            _ => drop(at_world.insert(id, intent)),
+        if terminal(&receipt) {
+            report(s, &intent, &receipt)?;
+        } else {
+            at_world.insert(id, intent);
         }
     }
 
@@ -114,21 +137,26 @@ fn main() -> Outcome<()> {
     tick(&mut s, &mut at_world)?;
     let receipt = s.submit(&parse(r#"{"type": "wh:pick", "params": {"target": "bay:shelf", "quantity": 3}}"#)?).map_err(|e| e.message)?;
     println!("picked: {}", text(&receipt, "status"));
-    for _ in 0..2 {
+    for _ in 0..7 {
         tick(&mut s, &mut at_world)?;
+        if !at_world.is_empty() {
+            break;
+        }
     }
+    assert_eq!(at_world.len(), 1, "save while the carry is waiting for the world");
 
-    // A save is one block of data. Loading gives a session that carries on as this one would. A decision point is code:
-    // the host sets it again, and keeps its own note of what it has at the world.
+    // Re-register code, then recover from the checkpoint alone before the first dispatch.
     let save = s.save().map_err(|e| e.message)?;
     let (mut again, _) = Session::load(&dir, WORLD_ID, &save, None, false).map_err(|e| e.message)?;
     again.set_decision_point(Box::new(choose)).map_err(|e| e.message)?;
-    let mut at_world_again = at_world.clone();
+    let mut at_world_again = recover(&mut again)?;
+    assert_eq!(at_world_again, at_world);
     for _ in 0..4 {
         tick(&mut s, &mut at_world)?;
         tick(&mut again, &mut at_world_again)?;
     }
     assert_eq!(s.state_hashes(), again.state_hashes(), "the loaded session is the same session");
+    assert!(at_world_again.is_empty() && again.host_intent_receipts().as_list().unwrap().is_empty());
 
     let q = parse(r#"{"kind": "entity_attr", "entity_id": "bay:shelf", "key": "short"}"#)?;
     println!("is the shelf short? {}", json::encode(&s.query("world", &q).map_err(|e| e.message)?));

@@ -1,5 +1,22 @@
 # BlackAxiom release notes
 
+## 2027-01-01 · Reserved settlement and action recovery
+
+EDICT now settles an accepted commitment from its own matching reservation and charges only
+any shortfall to free stock. Other commitments keep their holds. Rebuild the world provider
+or its binding. Existing accepted commitments can settle without an extra deposit.
+
+Rust, Godot and Python 0.8.0 expose `host_intent_receipts()`. After loading, reconcile
+submitted work before dispatch as shown in the [host guide](guides/host-integration.md).
+For Godot, update the extension and `host.gd` together and use `host.restore` for saved sessions.
+The game still restores physical progress and registers any required providers.
+
+Existing saves load without migration. The session now keeps a submitted action's answer until
+executor confirmation. For earlier saves it uses the saved queue and the restored world's receipt
+lookup. If a custom world discarded a delivered receipt before an old save, the session cannot
+distinguish that action from unsubmitted physical work. Reconcile that case with the executor
+before resuming. The EDICT checkpoint and C ABI versions are unchanged.
+
 ## Unreleased · Scene placement
 
 The [placement skill](skills/blackaxiom-placement/SKILL.md) includes a host algorithm design for indoor and

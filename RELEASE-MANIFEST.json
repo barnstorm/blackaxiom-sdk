@@ -101,7 +101,7 @@
     },
     "blackaxiom-edict": {
       "access": "public",
-      "commit": "a43a3c086e7817d67fdf8ed866060324e75e4ec1",
+      "commit": "6ed70703d89b7560e45d05400fbd837befaa1dde",
       "needed_by": "SCRIBE; a host that uses it",
       "part": "EDICT",
       "remote": "https://github.com/barnstorm/blackaxiom-edict",
@@ -109,7 +109,7 @@
     },
     "blackaxiom-godot": {
       "access": "public",
-      "commit": "3b6f0b608818ffbed3b4b64ab59266faf674fe60",
+      "commit": "c61612c5f0fd869dcf9e3c9ea2b8551712bfebec",
       "needed_by": "Godot hosts",
       "part": "the Godot 4.7 binding",
       "remote": "https://github.com/barnstorm/blackaxiom-godot",
@@ -117,7 +117,7 @@
     },
     "blackaxiom-host": {
       "access": "public",
-      "commit": "f3fff084000a26c6edb4ba5c4fe3fa2f9bbdb096",
+      "commit": "69b46e6bdc6d485aa2946e9c3e1b7ea34cbe1291",
       "needed_by": "SCRIBE; every host",
       "part": "the host session library",
       "remote": "https://github.com/barnstorm/blackaxiom-host",
@@ -149,11 +149,11 @@
     },
     "blackaxiom-python": {
       "access": "public",
-      "commit": "512711579f2410b8282c319d9fb6c5c9faba1bb5",
+      "commit": "7552b73a2348be378c51657a18a08a89787ee356",
       "needed_by": "Python hosts",
       "part": "the Python binding",
       "remote": "https://github.com/barnstorm/blackaxiom-python",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "blackaxiom-scribe": {
       "access": "public",

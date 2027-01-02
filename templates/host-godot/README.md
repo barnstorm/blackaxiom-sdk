@@ -35,6 +35,28 @@ sets `decision_starvation_risk` and gives the earliest due tick in `oldest_due_d
 separate counts in `deferred_events` and `deferred_observations`. Their `oldest_age_ticks` is null when both
 queues are empty. These figures cover the whole agency. A session without an agency reports `MISSING_CAPABILITY`.
 
+## Restore an action in progress
+
+Save `host.session.save()` at a tick boundary alongside your physical state. On a fresh host, reconnect
+signals and use `restore` in place of `start`. Pass a fresh world node if your game supplies the world.
+
+```gdscript
+var result := host.restore(export_dir, "warehouse", saved)
+if result.has("error"):
+    return
+# Check the load report, restore physical progress and register any required providers before stepping.
+host.step()
+```
+
+Inspect `mismatched`, `claims_lapsed` and `decision_providers_to_register` before continuing. The first
+step reconciles submitted actions using the session's receipts. A pending submission waits for its answer.
+An answered submission goes straight to executor confirmation. Neither emits `action_wanted` again.
+For an unsubmitted action, resume or refuse the physical work from its saved progress when the original
+intent ID is offered. A game that uses its own loader can assign the restored session to `host.session`
+before the first step. Replacing a session clears the previous session's presentation state.
+
+## Check the template
+
 `check.gd` runs the warehouse example with EDICT and with `world.gd`. It then runs `backlog_check.gd` against the
 alife export, exhausts a decision budget, fills a bounded perception queue, and checks recovery after each.
 Export both examples first. The second path defaults to the alife example beside the warehouse example.

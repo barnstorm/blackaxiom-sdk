@@ -22,6 +22,7 @@ not write a loop that steps them one by one: you would lose the ordering, the au
 | have something done | `Session::submit` | `submit` |
 | ask what is true | `Session::query` | `query` |
 | carry out an actor's actions yourself | `Session::claim`, `Session::host_intents`, `Session::report_outcome_as` | `claim`, `host_intents`, `report_outcome` |
+| recover a submitted action | `Session::host_intent_receipts` | `host_intent_receipts` |
 | answer the story's requests | `Session::host_requests`, `Session::report_outcome` | `host_requests`, `report_outcome` |
 | choose for the actors | `Session::set_decision_point` | `set_host_chooser` |
 | save, load | `Session::save`, `Session::load` | `save`, `load` |
@@ -163,6 +164,20 @@ release(actor)           when nobody is watching any more
 
 Submit the held intent by its id, as above. Do not build the same command again under the host's name: the world would not
 know whose act it was. `epoch` stops an old owner from finishing an action that has been handed to someone else.
+
+After loading, restore the physical executor and re-register providers before dispatch. Match each receipt in
+`host_intent_receipts()` by `operation_id` to the held intent's `id` in `host_intents()`. This works in
+Rust, Godot and Python. The [Godot helper](../templates/host-godot/README.md) does this on its first step.
+
+| What survived the checkpoint | What to do |
+|---|---|
+| Held intent without a submission | Reconcile physical progress and resume or refuse under the current lease. |
+| Pending or reconciling receipt | Wait for the same operation in a subsequent tick's `host_receipts`. Never replay the physical action or submit another operation. |
+| Final receipt | Report the outcome once using the held executor and epoch. Only `completed` means success. |
+
+Receipt lookup leaves the world untouched. The receipt remains available until executor confirmation.
+An old save may require looking up the original operation at the restored world provider. A custom world
+must preserve its operation IDs and answers across checkpoints.
 
 The same actor can be claimed and released in play. Nothing else in the project changes, and that is the test that your
 content is right: it must come out the same with nobody watching.
